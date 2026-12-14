@@ -40,9 +40,9 @@ def norm(text: str) -> str:
     """Lowercase, no accents, decimal comma as point ("29,50%" = "29.5%"), no space before %, single spaces."""
     text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).lower()
     text = re.sub(r"(\d),(\d)", r"\1.\2", text)
-    text = re.sub(r"(\d+\.\d*?)0+%", r"\1%", text)
-    text = re.sub(r"\.%", "%", text)
     text = re.sub(r"\s+%", "%", text)
+    text = re.sub(r"(\d+\.\d*?)0+%", r"\1%", text)
+    text = re.sub(r"(\d)\.%", r"\1%", text)
     return " ".join(text.split())
 
 
