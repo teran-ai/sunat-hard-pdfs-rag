@@ -4,10 +4,12 @@ from src.extract import PageExtraction
 
 
 def result_of_scan():
-    p = PageExtraction(1, "", "", 0, 1.0, needs_ocr=True, ocr_text="Hasta 15 UIT 10% vence 15-02")
+    p = PageExtraction(1, "", "", 0, 1.0, needs_ocr=True, ocr_text="Hasta 15 UIT 10% vence 15-02",
+                       ocr_raw_text="Hasta 159 UIT 10% vence 15-02")
     r = DocResult(by_num(5), "scanned/x.pdf", [p])
     reference = "Hasta 15 UIT 10% vence 15/02 y 300 UIT"
     r.page_scores[1] = r.doc_score = score(reference, p.ocr_text)
+    r.page_scores_raw[1] = r.doc_score_raw = score(reference, p.ocr_raw_text)
     return r
 
 
@@ -33,3 +35,10 @@ def test_report_has_one_summary_row_per_document_and_page_details():
 def test_report_never_contains_extracted_text():
     md = render([result_of_scan()], "5.4.0", "2026-12-14")
     assert "vence" not in md and "Hasta 15 UIT" not in md
+
+
+def test_report_gives_recall_without_and_with_the_degree_fix_and_its_caveats():
+    md = render([result_of_scan()], "5.4.0", "2026-12-14")
+    assert "50,0 % (2/4) | 75,0 % (3/4) |" in md          # summary: without -> with the correction
+    assert "**#5:** 50,0 % (2/4) sin corrección → 75,0 % (3/4) con corrección." in md
+    assert "sobreajuste" in md and "artículo 119." in md and "Descartadas" in md

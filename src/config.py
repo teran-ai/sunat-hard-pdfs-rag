@@ -20,9 +20,11 @@ SCAN_JPEG_QUALITY = 75
 TESSERACT_CMD = os.environ.get("TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 OCR_LANG = "spa"
 OCR_DPI = SCAN_DPI          # render pages for OCR at the scans' own resolution (no resampling)
-# exp-ocr (docs/exp-ocr.md): switched off until approved
-OCR_SCALE = 1.0             # render at OCR_DPI * OCR_SCALE (option a: 2.0)
-OCR_PSM: int | None = None  # Tesseract page segmentation mode; None = its default, 3 (option b: 4 or 6)
-OCR_FIX_DEGREE = False      # src/ocr_fix.py after OCR (option c)
+# exp-ocr (docs/exp-ocr.md, docs/bitacora.md 2026-12-14). Number recall #2 / #5, default = 74.0 % / 92.3 %.
+OCR_SCALE = 1.0             # option a (2.0) DISCARDED: 73.2 % / 81.7 %, twice the time
+OCR_PSM: int | None = None  # option b DISCARDED: psm 4 = 74.0 % / 91.3 %, psm 6 = 74.0 % / 90.4 %; None = default 3
+# option c ADOPTED: src/ocr_fix.py on OCR output only (never on text layers): #2 74.0 % -> 94.3 %, #5 unchanged.
+# Tuned on #2 itself (overfitting risk); known false positive: "artículo 119." written without °, as in #1.
+OCR_FIX_DEGREE = True
 OCR_MIN_CHARS = 50          # a page with fewer extracted characters is OCR'd
 OCR_MIN_IMAGE_AREA = 0.5    # a page whose images cover more than this share of its area is OCR'd

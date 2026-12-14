@@ -22,3 +22,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   originales de #2 y #5. Riesgo: cambia "artículo 119." en el original de #1.
 - **Decisión pendiente (usuario):** nada adoptado; todo sigue apagado en `src/config.py`.
 - **Tablas:** CSV de pdfplumber en `data/processed/tables/` para revisar a mano; #6 p. 14 da 0 tablas (es una lista).
+
+## Lunes 14/12 (cierre) · Decisión sobre exp-ocr
+
+- **Adoptada c)** como default (`OCR_FIX_DEGREE = True`), solo sobre texto que pasó por OCR, nunca sobre capa
+  digital (test en `tests/test_extract.py`). Recall de números #2: **74,0 % sin corrección → 94,3 % con
+  corrección**; #5 sin cambio (92,3 %). El reporte muestra ambas cifras.
+- **Riesgo de sobreajuste:** la regla se ajustó sobre los errores del mismo #2 con que se mide; falta confirmarla
+  en un documento no visto. **Caso conocido:** "artículo 119." sin ° (original del #1) se rompería si pasara por OCR.
+- **Descartadas:** a) imagen 2x: #2 73,2 %, #5 81,7 %, ~2x tiempo; b) psm 4: 74,0 / 91,3 %; psm 6: 74,0 / 90,4 %.

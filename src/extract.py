@@ -20,7 +20,8 @@ class PageExtraction:
     tables: int                   # tables found by pdfplumber
     image_share: float            # share of the page area covered by images (overlaps counted once)
     needs_ocr: bool = False
-    ocr_text: str | None = None
+    ocr_text: str | None = None       # OCR as used (with the adopted post-corrections)
+    ocr_raw_text: str | None = None   # Tesseract's output before any post-correction
 
     @property
     def empty(self) -> bool:
@@ -67,7 +68,8 @@ def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
 def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI, scale: float = config.OCR_SCALE,
               psm: int | None = config.OCR_PSM, fix_degree: bool = config.OCR_FIX_DEGREE) -> None:
     """Fill ocr_text on the pages that need it, with Tesseract (config.OCR_LANG) on the page rendered at dpi * scale.
-    psm: Tesseract's --psm (None = its default). fix_degree: apply src/ocr_fix.py afterwards."""
+    psm: Tesseract's --psm (None = its default). fix_degree: apply src/ocr_fix.py to the OCR output.
+    Corrections only ever touch ocr_text: the text layers (pypdf_text, plumber_text) are never changed."""
     import pytesseract
 
     from src.ocr_fix import fix_degree_after_article
@@ -79,6 +81,7 @@ def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI
             if p.needs_ocr:
                 img = pdf[p.page - 1].render(scale=dpi * scale / 72, grayscale=True).to_pil()
                 text = pytesseract.image_to_string(img, lang=config.OCR_LANG, config=options)
+                p.ocr_raw_text = text
                 p.ocr_text = fix_degree_after_article(text)[0] if fix_degree else text
     finally:
         pdf.close()

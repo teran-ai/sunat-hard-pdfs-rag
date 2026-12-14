@@ -22,16 +22,30 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 
 ## Resumen por documento
 
-| # | Rol | Archivo analizado | Págs. | Vacías | Chars pypdf | Chars pdfplumber | Tablas | Págs. OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall números |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| #1 | indexable | `raw/rmt-dl1269-sunat.pdf` | 11 | 0 | 19 801 | 19 222 | 1 | 0 | 0 | — | — | — | — | — |
-| #2 | indexable (escaneado) | `scanned/rmt-ds403-2016-ef-reglamento.pdf` | 9 | 9 | 0 | 0 | 0 | 9 | 17 980 | 0,4 % | 2,1 % | 0,3 % | 1,6 % | 74,0 % (91/123) |
-| #3 | fixture | `raw/rmt-dl1269-el-peruano.pdf` | 4 | 0 | 25 522 | 25 096 | 1 | 0 | 0 | — | — | — | — | — |
-| #4 | indexable | `raw/rs386-2025-cronograma-renta-anual-2025.pdf` | 3 | 0 | 18 028 | 17 738 | 2 | 0 | 0 | — | — | — | — | — |
-| #5 | indexable (escaneado) | `scanned/rs281-2022-anexo1-cronograma-mensual.pdf` | 1 | 1 | 0 | 0 | 0 | 1 | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) |
-| #6 | indexable | `raw/carpeta-tributaria-rmt.pdf` | 20 | 1 | 24 389 | 24 221 | 18 | 4 | 3 948 | — | — | — | — | — |
-| #7 | indexable | `raw/cartilla-tercera-categoria-2025.pdf` | 72 | 0 | 211 521 | 208 303 | 56 | 1 | 75 | — | — | — | — | — |
-| #8 | indexable | `raw/caso-practico-rmt.pdf` | 20 | 0 | 32 440 | 31 619 | 29 | 1 | 171 | — | — | — | — | — |
+| # | Rol | Archivo analizado | Págs. | Vacías | Chars pypdf | Chars pdfplumber | Tablas | Págs. OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall sin corr. | Recall números |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| #1 | indexable | `raw/rmt-dl1269-sunat.pdf` | 11 | 0 | 19 801 | 19 222 | 1 | 0 | 0 | — | — | — | — | — | — |
+| #2 | indexable (escaneado) | `scanned/rmt-ds403-2016-ef-reglamento.pdf` | 9 | 9 | 0 | 0 | 0 | 9 | 17 980 | 0,4 % | 2,1 % | 0,3 % | 1,6 % | 74,0 % (91/123) | 94,3 % (116/123) |
+| #3 | fixture | `raw/rmt-dl1269-el-peruano.pdf` | 4 | 0 | 25 522 | 25 096 | 1 | 0 | 0 | — | — | — | — | — | — |
+| #4 | indexable | `raw/rs386-2025-cronograma-renta-anual-2025.pdf` | 3 | 0 | 18 028 | 17 738 | 2 | 0 | 0 | — | — | — | — | — | — |
+| #5 | indexable (escaneado) | `scanned/rs281-2022-anexo1-cronograma-mensual.pdf` | 1 | 1 | 0 | 0 | 0 | 1 | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) | 92,3 % (96/104) |
+| #6 | indexable | `raw/carpeta-tributaria-rmt.pdf` | 20 | 1 | 24 389 | 24 221 | 18 | 4 | 3 948 | — | — | — | — | — | — |
+| #7 | indexable | `raw/cartilla-tercera-categoria-2025.pdf` | 72 | 0 | 211 521 | 208 303 | 56 | 1 | 75 | — | — | — | — | — | — |
+| #8 | indexable | `raw/caso-practico-rmt.pdf` | 20 | 0 | 32 440 | 31 619 | 29 | 1 | 171 | — | — | — | — | — | — |
+
+## Corrección del ° tras "artículo" (adoptada)
+
+Tesseract lee el ° de "artículo 85°" como `9` o `%`. `src/ocr_fix.py` lo repone **solo en el texto que pasó
+por OCR**, nunca en una capa de texto digital (lo garantiza `tests/test_extract.py`). "Recall sin corr." es
+la salida de Tesseract tal cual; "Recall números", con la corrección.
+
+- **#2:** 74,0 % (91/123) sin corrección → 94,3 % (116/123) con corrección.
+- **#5:** 92,3 % (96/104) sin corrección → 92,3 % (96/104) con corrección.
+- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide. La
+  mejora no está confirmada en un documento no visto.
+- **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° ("artículo 119.", como
+  en el original del #1) se cambiaría a "11°" si ese documento pasara por OCR.
+- **Descartadas** (`docs/exp-ocr.md`): imagen 2x y `--psm` 4 / 6.
 
 ## Detalle por página
 
@@ -55,17 +69,17 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 
 <details><summary><b>#2 · D.S. 403-2016-EF, Reglamento del RMT</b> (<code>scanned/rmt-ds403-2016-ef-reglamento.pdf</code>)</summary>
 
-| Pág. | pypdf | pdfplumber | Tablas | % imagen | OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall números |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 555 | 0,3 % | 1,7 % | 0,2 % | 1,3 % | 100,0 % (18/18) |
-| 2 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 570 | 1,0 % | 4,2 % | 0,5 % | 2,7 % | 75,0 % (6/8) |
-| 3 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 758 | 0,2 % | 1,0 % | 0,1 % | 0,7 % | 85,7 % (12/14) |
-| 4 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 854 | 0,2 % | 0,9 % | 0,1 % | 0,7 % | 70,0 % (7/10) |
-| 5 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 359 | 0,2 % | 1,0 % | 0,0 % | 0,2 % | 88,9 % (8/9) |
-| 6 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 256 | 0,8 % | 2,6 % | 0,6 % | 2,5 % | 68,4 % (13/19) |
-| 7 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 341 | 0,4 % | 2,1 % | 0,3 % | 1,8 % | 75,0 % (18/24) |
-| 8 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 553 | 0,5 % | 2,6 % | 0,4 % | 2,3 % | 52,9 % (9/17) |
-| 9 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 734 | 1,0 % | 5,0 % | 0,6 % | 3,3 % | 0,0 % (0/4) |
+| Pág. | pypdf | pdfplumber | Tablas | % imagen | OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall sin corr. | Recall números |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 555 | 0,3 % | 1,7 % | 0,2 % | 1,3 % | 100,0 % (18/18) | 100,0 % (18/18) |
+| 2 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 570 | 1,0 % | 4,2 % | 0,5 % | 2,7 % | 75,0 % (6/8) | 75,0 % (6/8) |
+| 3 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 1 758 | 0,2 % | 1,0 % | 0,1 % | 0,7 % | 85,7 % (12/14) | 100,0 % (14/14) |
+| 4 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 854 | 0,2 % | 0,9 % | 0,1 % | 0,7 % | 70,0 % (7/10) | 90,0 % (9/10) |
+| 5 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 359 | 0,2 % | 1,0 % | 0,0 % | 0,2 % | 88,9 % (8/9) | 100,0 % (9/9) |
+| 6 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 256 | 0,8 % | 2,6 % | 0,6 % | 2,5 % | 68,4 % (13/19) | 94,7 % (18/19) |
+| 7 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 341 | 0,4 % | 2,1 % | 0,3 % | 1,8 % | 75,0 % (18/24) | 91,7 % (22/24) |
+| 8 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 553 | 0,5 % | 2,6 % | 0,4 % | 2,3 % | 52,9 % (9/17) | 94,1 % (16/17) |
+| 9 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 734 | 1,0 % | 5,0 % | 0,6 % | 3,3 % | 0,0 % (0/4) | 100,0 % (4/4) |
 
 </details>
 
@@ -92,9 +106,9 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 
 <details><summary><b>#5 · R.S. 281-2022/SUNAT, Anexo I: cronograma mensual</b> (<code>scanned/rs281-2022-anexo1-cronograma-mensual.pdf</code>)</summary>
 
-| Pág. | pypdf | pdfplumber | Tablas | % imagen | OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall números |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) |
+| Pág. | pypdf | pdfplumber | Tablas | % imagen | OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall sin corr. | Recall números |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) | 92,3 % (96/104) |
 
 </details>
 
