@@ -32,3 +32,15 @@ OCR_PREPROCESS: str | None = None   # None | "otsu" (binarize) | "degray" (shade
 OCR_GRAY_THRESHOLD = 150            # degray: lighter pixels become white. #5 shaded cells measure ~190, text < 128
 OCR_MIN_CHARS = 50          # a page with fewer extracted characters is OCR'd
 OCR_MIN_IMAGE_AREA = 0.5    # a page whose images cover more than this share of its area is OCR'd
+
+# Chunking (docs/bitacora.md, plan of 2026-12-14). Tokens are counted with the tokenizer of the embedding model.
+EMBEDDING_MODEL = "BAAI/bge-m3"
+TOKENIZER_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"   # commit of the model repo, pinned
+TOKENIZER_SHA256 = "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08"
+TOKENIZER_URL = f"https://huggingface.co/{EMBEDDING_MODEL}/resolve/{TOKENIZER_REVISION}/tokenizer.json"
+TOKENIZER_PATH = DATA_DIR / "models" / "bge-m3" / "tokenizer.json"
+CHUNK_MAX_TOKENS = 600      # starting point of the previous project; adjusted with data
+CHUNK_OVERLAP_TOKENS = 80
+CHUNK_MIN_TOKENS = 100      # guide sections below this are merged with the next one (articles never are)
+TABLE_CONTEXT_MAX_TOKENS = 80
+CHUNKS_PATH = DATA_DIR / "processed" / "chunks.jsonl"
