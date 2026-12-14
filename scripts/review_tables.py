@@ -71,12 +71,12 @@ def write_table(ws, table: list[list[str | None]]) -> tuple[int, int]:
     return n_rows, n_cols
 
 
-def write_checks(ws, first_row: int, verdicts: DataValidation) -> int:
+def write_checks(ws, first_row: int, verdicts: DataValidation, checks: tuple[str, ...] = CHECKS) -> int:
     """Rows to fill in by hand below the table. Returns the row of the verdict."""
     title = ws.cell(row=first_row, column=1, value="Revisión")
     title.font = Font(bold=True)
     verdict_row = 0
-    for i, label in enumerate(CHECKS, 1):
+    for i, label in enumerate(checks, 1):
         r = first_row + i
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=2)
         lab = ws.cell(row=r, column=1, value=label)
@@ -95,13 +95,13 @@ def write_checks(ws, first_row: int, verdicts: DataValidation) -> int:
     return verdict_row
 
 
-def add_image(ws, page, bbox, anchor_col: int) -> None:
+def add_image(ws, page, bbox, anchor_col: int, anchor_row: int = 2) -> None:
     x0, top, x1, bottom = bbox
     box = (max(0, x0 - MARGIN), max(0, top - MARGIN), min(page.width, x1 + MARGIN), min(page.height, bottom + MARGIN))
     buf = io.BytesIO()
     page.crop(box).to_image(resolution=DPI).original.save(buf, format="PNG")
     buf.seek(0)
-    ws.add_image(XLImage(buf), f"{get_column_letter(anchor_col)}2")
+    ws.add_image(XLImage(buf), f"{get_column_letter(anchor_col)}{anchor_row}")
 
 
 def schedule_rows(text: str) -> list[tuple[str, str]]:
