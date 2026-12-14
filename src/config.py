@@ -19,5 +19,6 @@ SCAN_JPEG_QUALITY = 75
 # Tesseract binary: not on PATH on purpose. Set TESSERACT_CMD to tesseract.exe.
 TESSERACT_CMD = os.environ.get("TESSERACT_CMD", r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 OCR_LANG = "spa"
+OCR_DPI = SCAN_DPI          # render pages for OCR at the scans' own resolution (no resampling)
 OCR_MIN_CHARS = 50          # a page with fewer extracted characters is OCR'd
 OCR_MIN_IMAGE_AREA = 0.5    # a page whose images cover more than this share of its area is OCR'd
