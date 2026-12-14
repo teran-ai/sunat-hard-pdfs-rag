@@ -12,3 +12,22 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   30 de 32 pérdidas. #5 (tabla): CER 10,1 %, WER 26,8 %, recall 84,6 %; pierde dígitos sueltos del encabezado del RUC.
 - **Lección:** el CER bajo esconde números de artículo corruptos; el recall de números es la cifra que importa aquí.
 - **Pendiente:** el reporte no mide el orden de lectura en columnas (#3, #4); decidir cómo tratar `°` antes del chunking.
+
+## Lunes 14/12 (tarde) · exp-ocr, rama `exp/ocr-fixes`
+
+- **Métrica corregida:** un decimal del OCR ("0,1") cuenta solo si el original lo tiene. Recall #5: 84,6 % → 92,3 %;
+  #2 sigue en 74,0 %. Los 8 que faltan en #5 son encabezados del RUC que Tesseract no lee.
+- **exp-ocr** (`docs/exp-ocr.md`, una corrida): a) 2x empeora (#5 81,7 %, el doble de tiempo); b) psm 4/6 no cambia
+  #2 y baja #5 a 91,3 / 90,4 %; c) corrección de `9`/`%` tras "artículo": #2 74,0 % → **94,3 %**, 0 cambios en los
+  originales de #2 y #5. Riesgo: cambia "artículo 119." en el original de #1.
+- **Decisión pendiente (usuario):** nada adoptado; todo sigue apagado en `src/config.py`.
+- **Tablas:** CSV de pdfplumber en `data/processed/tables/` para revisar a mano; #6 p. 14 da 0 tablas (es una lista).
+
+## Lunes 14/12 (cierre) · Decisión sobre exp-ocr
+
+- **Adoptada c)** como default (`OCR_FIX_DEGREE = True`), solo sobre texto que pasó por OCR, nunca sobre capa
+  digital (test en `tests/test_extract.py`). Recall de números #2: **74,0 % sin corrección → 94,3 % con
+  corrección**; #5 sin cambio (92,3 %). El reporte muestra ambas cifras.
+- **Riesgo de sobreajuste:** la regla se ajustó sobre los errores del mismo #2 con que se mide; falta confirmarla
+  en un documento no visto. **Caso conocido:** "artículo 119." sin ° (original del #1) se rompería si pasara por OCR.
+- **Descartadas:** a) imagen 2x: #2 73,2 %, #5 81,7 %, ~2x tiempo; b) psm 4: 74,0 / 91,3 %; psm 6: 74,0 / 90,4 %.

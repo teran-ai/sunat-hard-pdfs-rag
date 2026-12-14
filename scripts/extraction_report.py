@@ -44,6 +44,8 @@ class DocResult:
     pages: list[PageExtraction]
     page_scores: dict[int, OcrScore] = field(default_factory=dict)
     doc_score: OcrScore | None = None
+    page_scores_raw: dict[int, OcrScore] = field(default_factory=dict)   # OCR before the post-corrections
+    doc_score_raw: OcrScore | None = None
 
 
 def analyze(spec: DocSpec) -> DocResult:
@@ -55,8 +57,10 @@ def analyze(spec: DocSpec) -> DocResult:
         reference = extract_layers(spec.raw_path)
         for p, ref in zip(pages, reference):
             result.page_scores[p.page] = score(ref.plumber_text, p.ocr_text or "")
-        result.doc_score = score("\n".join(r.plumber_text for r in reference),
-                                 "\n".join(p.ocr_text or "" for p in pages))
+            result.page_scores_raw[p.page] = score(ref.plumber_text, p.ocr_raw_text or "")
+        ref_text = "\n".join(r.plumber_text for r in reference)
+        result.doc_score = score(ref_text, "\n".join(p.ocr_text or "" for p in pages))
+        result.doc_score_raw = score(ref_text, "\n".join(p.ocr_raw_text or "" for p in pages))
         save_texts(spec, reference, suffix="ref", attr="plumber_text")
     save_texts(spec, pages)
     return result
@@ -106,6 +110,7 @@ def summary_row(r: DocResult) -> str:
         str(sum(p.tables for p in ps)), str(len(ocr)), num(sum(chars(p.ocr_text) for p in ocr)),
         pct(s.cer) if s else "—", pct(s.wer) if s else "—",
         pct(s.cer_loose) if s else "—", pct(s.wer_loose) if s else "—",
+        recall_cell(r.doc_score_raw.numbers) if r.doc_score_raw else "—",
         recall_cell(s.numbers) if s else "—",
     ]
     return "| " + " | ".join(cells) + " |"
@@ -114,7 +119,7 @@ def summary_row(r: DocResult) -> str:
 def page_table(r: DocResult) -> list[str]:
     head = ["Pág.", "pypdf", "pdfplumber", "Tablas", "% imagen", "OCR", "Chars OCR"]
     if r.page_scores:
-        head += ["CER", "WER", "CER norm.", "WER norm.", "Recall números"]
+        head += ["CER", "WER", "CER norm.", "WER norm.", "Recall sin corr.", "Recall números"]
     lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for p in r.pages:
         cells = [str(p.page), num(chars(p.pypdf_text)), num(chars(p.plumber_text)) + (" ⚠️" if p.empty else ""),
@@ -122,8 +127,36 @@ def page_table(r: DocResult) -> list[str]:
                  num(chars(p.ocr_text)) if p.needs_ocr else "—"]
         if r.page_scores:
             s = r.page_scores[p.page]
-            cells += [pct(s.cer), pct(s.wer), pct(s.cer_loose), pct(s.wer_loose), recall_cell(s.numbers)]
+            cells += [pct(s.cer), pct(s.wer), pct(s.cer_loose), pct(s.wer_loose),
+                      recall_cell(r.page_scores_raw[p.page].numbers), recall_cell(s.numbers)]
         lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+def degree_fix_section(results: list[DocResult]) -> list[str]:
+    """The adopted post-OCR correction, with the recall without and with it (decision of 2026-12-14)."""
+    if not config.OCR_FIX_DEGREE:
+        return ["La corrección posterior del ° está **apagada** (`OCR_FIX_DEGREE = False`).", ""]
+    lines = [
+        "## Corrección del ° tras \"artículo\" (adoptada)",
+        "",
+        "Tesseract lee el ° de \"artículo 85°\" como `9` o `%`. `src/ocr_fix.py` lo repone **solo en el texto que pasó",
+        "por OCR**, nunca en una capa de texto digital (lo garantiza `tests/test_extract.py`). \"Recall sin corr.\" es",
+        "la salida de Tesseract tal cual; \"Recall números\", con la corrección.",
+        "",
+    ]
+    for r in results:
+        if r.doc_score_raw:
+            lines.append(f"- **#{r.spec.num}:** {recall_cell(r.doc_score_raw.numbers)} sin corrección → "
+                         f"{recall_cell(r.doc_score.numbers)} con corrección.")
+    lines += [
+        "- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide. La",
+        "  mejora no está confirmada en un documento no visto.",
+        "- **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° (\"artículo 119.\", como",
+        "  en el original del #1) se cambiaría a \"11°\" si ese documento pasara por OCR.",
+        "- **Descartadas** (`docs/exp-ocr.md`): imagen 2x y `--psm` 4 / 6.",
+        "",
+    ]
     return lines
 
 
@@ -147,17 +180,19 @@ def render(results: list[DocResult], tesseract: str, today: str) -> str:
         "  documento. Primero normalizando solo espacios; después (\"norm.\") además en minúsculas, sin tildes y sin",
         "  puntuación.",
         "- **Recall de números:** % de los números y fechas del original que aparecen en el OCR, sin importar el orden",
-        "  y contando repeticiones (normalizados: 1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02).",
+        "  y contando repeticiones (normalizados: 1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02). Un decimal del OCR",
+        "  (\"0,1\") solo cuenta como decimal si el original lo tiene; si no, sus dígitos cuentan por separado.",
         "- **Ojo con el #5:** es una tabla. Si el OCR la lee en otro orden que el original, el CER y el WER suben aunque",
         "  cada celda esté bien; por eso el recall de números es la cifra más útil ahí.",
         "",
         "## Resumen por documento",
         "",
         "| # | Rol | Archivo analizado | Págs. | Vacías | Chars pypdf | Chars pdfplumber | Tablas | Págs. OCR "
-        "| Chars OCR | CER | WER | CER norm. | WER norm. | Recall números |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Chars OCR | CER | WER | CER norm. | WER norm. | Recall sin corr. | Recall números |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         *(summary_row(r) for r in results),
         "",
+        *degree_fix_section(results),
         "## Detalle por página",
     ]
     for r in results:

@@ -36,3 +36,15 @@ def test_number_recall_ignores_order_and_counts_repetitions():
     assert (r.found, r.total) == (4, 5)          # one of the two "15" is missing
     assert r.recall == pytest.approx(0.8)
     assert number_recall("sin cifras", "1 2 3").recall is None
+
+
+def test_a_decimal_counts_as_such_only_if_the_reference_has_it():
+    # the OCR dropped the space of "0, 1": two digits, not the decimal 0.1
+    r = number_recall("RUC 0, 1, 2 y 3", "RUC 0,1, 2y 3")
+    assert (r.found, r.total) == (4, 4)
+    # a real decimal of the reference still has to be read as one
+    assert number_recall("tasa 29,50%", "tasa 29.50%").recall == 1
+    assert number_recall("tasa 29,50%", "tasa 29 50%").recall == 0
+    # without a reference, numbers() keeps the old reading
+    assert numbers("0,1") == Counter({"0.1": 1})
+    assert numbers("0,1", decimals=set()) == Counter({"0": 1, "1": 1})

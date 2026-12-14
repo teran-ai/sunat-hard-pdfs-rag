@@ -7,7 +7,9 @@ from src.extract import PageExtraction, extract_layers, needs_ocr, ocr_pages, te
 
 def text_pdf(path, lines):
     """A minimal one-page PDF with a real text layer (Helvetica), xref offsets computed."""
-    stream = "BT /F1 12 Tf 72 720 Td 14 TL " + " ".join(f"({t}) '" for t in lines) + " ET"
+    def literal(t):
+        return t.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    stream = "BT /F1 12 Tf 72 720 Td 14 TL " + " ".join(f"({literal(t)}) '" for t in lines) + " ET"
     objs = [
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -63,3 +65,26 @@ def test_ocr_reads_an_image_page(tmp_path):
     pages = extract_layers(path)
     ocr_pages(path, pages)
     assert "300 UIT" in pages[0].ocr_text
+
+
+def test_the_degree_fix_is_on_by_default_and_only_touches_ocr_output(tmp_path, monkeypatch):
+    """Option c (adopted): never applied to a text layer, only to pages that went through OCR."""
+    import pytesseract
+    assert config.OCR_FIX_DEGREE is True
+    monkeypatch.setattr(pytesseract, "image_to_string", lambda img, lang, config: "el articulo 859 del Reglamento")
+
+    # a digital page with a real "articulo 119." (no degree sign): the rule would break it, so it must not run there
+    digital = text_pdf(tmp_path / "t.pdf", ["Segun el inciso b) del articulo 119.", "En dicho caso: tasa 10 por ciento."])
+    pages = extract_layers(digital)
+    before = (pages[0].pypdf_text, pages[0].plumber_text)
+    ocr_pages(digital, pages)
+    assert not pages[0].needs_ocr and pages[0].ocr_text is None
+    assert (pages[0].pypdf_text, pages[0].plumber_text) == before and "articulo 119." in before[1]
+
+    # an image page goes through OCR: the output is fixed, and the raw output is kept to report both figures
+    scan = image_pdf(tmp_path / "i.pdf", "articulo 85")
+    pages = extract_layers(scan, scanned=True)
+    ocr_pages(scan, pages)
+    assert pages[0].ocr_raw_text == "el articulo 859 del Reglamento"
+    assert pages[0].ocr_text == "el articulo 85° del Reglamento"
+    assert pages[0].plumber_text == ""

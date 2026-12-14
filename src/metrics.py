@@ -51,9 +51,30 @@ def _normalize_number(token: str) -> str:
     return token.replace(",", ".")     # 29,50 and 29.50 are the same number
 
 
-def numbers(text: str) -> Counter:
-    """Numbers and dates of a text, normalized (1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02), with their counts."""
-    return Counter(_normalize_number(m.group(0)) for m in _NUMBER_RX.finditer(text))
+_DECIMAL = re.compile(r"\d+[.,]\d+")
+
+
+def numbers(text: str, decimals: set[str] | None = None) -> Counter:
+    """Numbers and dates of a text, normalized (1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02), with their counts.
+
+    decimals: when given, a decimal such as "0,1" only counts as a decimal if its normalized value is in the set (the
+    decimals of the reference text); otherwise it is read as separate integers, "0" and "1". An OCR that drops the
+    space of "0, 1" must not turn two digits into a number the reference never had.
+    """
+    found = Counter()
+    for m in _NUMBER_RX.finditer(text):
+        token = m.group(0)
+        value = _normalize_number(token)
+        if decimals is not None and _DECIMAL.fullmatch(token) and value not in decimals:
+            found.update(re.findall(r"\d+", token))
+        else:
+            found[value] += 1
+    return found
+
+
+def decimals_of(counts: Counter) -> set[str]:
+    """The decimal values (29.50, 0.5) among normalized numbers; thousands and dates are never decimals here."""
+    return {k for k in counts if re.fullmatch(r"\d+\.\d+", k)}
 
 
 @dataclass(frozen=True)
@@ -67,6 +88,8 @@ class NumberRecall:
 
 
 def number_recall(reference: str, hypothesis: str) -> NumberRecall:
-    """Share of the reference's numbers (with repetitions) that appear in the hypothesis, in any order."""
-    ref, hyp = numbers(reference), numbers(hypothesis)
+    """Share of the reference's numbers (with repetitions) that appear in the hypothesis, in any order.
+    A decimal of the hypothesis counts as such only if the reference has it; otherwise its digits count apart."""
+    ref = numbers(reference)
+    hyp = numbers(hypothesis, decimals=decimals_of(ref))
     return NumberRecall(sum(min(n, hyp[k]) for k, n in ref.items()), sum(ref.values()))
