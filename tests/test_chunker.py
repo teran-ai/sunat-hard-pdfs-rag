@@ -53,10 +53,11 @@ def test_guide_headings_need_their_style_and_caps_headings_do_not_swallow_the_bo
 
 @needs_tokenizer
 def test_short_guide_sections_merge_into_the_next_but_articles_never_do():
-    lines = [ln("1. UNO", 50, 16), ln("Breve.", 80, 11), ln("2. DOS", 100, 16), ln("Otra breve.", 130, 11)]
+    lines = [ln("1. UNO", 50, 16), ln("1.1 A", 60, 11), ln("Breve.", 80, 11), ln("1.2 B", 100, 11),
+             ln("Otra breve.", 130, 11)]
     units = parse_units(lines, GUIDE)
     merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
-    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO"] and "2. DOS" in merged[0][1]
+    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO", "1.1 A"] and "1.2 B" in merged[0][1]
     arts = parse_units([ln("Artículo 1.- A"), ln("Breve."), ln("Artículo 2.- B"), ln("Breve.")], NORM)
     assert len(merge_short(arts, [paragraph_texts(u, frozenset()) for u in arts], NORM)) == 2
 
@@ -100,3 +101,15 @@ def test_end_to_end_the_table_is_its_own_chunk_and_not_in_the_text(tmp_path):
         "Contexto: Los sujetos presentan la declaracion jurada anual de acuerdo con el siguiente cronograma:"]
     assert "27 de mayo" not in text[0]["text"] and text[0]["tables"] == [table["chunk_id"]]
     assert all(c["text"].startswith(c["route"]) for c in chunks)
+
+
+@needs_tokenizer
+def test_short_sections_do_not_merge_across_top_level_sections_and_tables_keep_their_own_route():
+    from src.chunker import TableItem
+    from src.tables import Table
+    table = TableItem(Table(1, 1, (0, 0, 1, 1), [["a", "b"], ["1", "2"]]), None, "none", [["a", "b"], ["1", "2"]])
+    lines = [ln("1. UNO", 50, 16), ln("Breve.", 80, 11), ln("2. DOS", 100, 16), ln("Otra breve.", 130, 11), table]
+    units = parse_units(lines, GUIDE)
+    merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
+    assert [m[0].route for m in merged] == [["Guía", "1. UNO"], ["Guía", "2. DOS"]]
+    assert table.route == ["Guía", "2. DOS"]

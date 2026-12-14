@@ -35,6 +35,7 @@ class TableItem:
     context: str | None
     context_source: str
     rows: list[list[str | None]]
+    route: list[str] = field(default_factory=list)     # route of the unit where the table was found
 
 
 @dataclass
@@ -183,6 +184,7 @@ def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
         it = items[i]
         i += 1
         if isinstance(it, TableItem):
+            it.route = units[-1].route
             units[-1].tables.append(it)
             continue
         if not it.text:
@@ -194,7 +196,7 @@ def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
             units[-1].add(it)
             continue
         text, last, extra = it.text, it, 0
-        while i < len(items) and extra < 2 and isinstance(items[i], Line) \
+        while i < len(items) and extra < 4 and isinstance(items[i], Line) \
                 and _continues_heading(last, items[i], level, rules, body, h.style):
             text, last, extra, i = f"{text} {items[i].text}", items[i], extra + 1, i + 1
         stack = {lv: h for lv, h in stack.items() if lv < level}
@@ -260,11 +262,15 @@ def split_paragraphs(paragraphs: list[str], budget: int, overlap: int = config.C
 
 
 def merge_short(units: list[Unit], paras: list[list[str]], rules: DocRules) -> list[tuple[Unit, list[str]]]:
-    """Guides: a section under CHUNK_MIN_TOKENS joins the next one; the route kept is the more general one."""
+    """Guides: a section under CHUNK_MIN_TOKENS joins the next one of the same top-level section; the route kept is
+    the more general one. Unlike the previous project, never across top-level sections (#6: 1.2 would take 2.1)."""
     out: list[tuple[Unit, list[str]]] = []
     carry: tuple[Unit, list[str]] | None = None
     kept = [(u, ps) for u, ps in zip(units, paras) if ps or u.tables]       # headings with nothing under them
     for unit, ps in kept:
+        if carry and carry[0].route[:2] != unit.route[:2]:
+            out.append(carry)
+            carry = None
         if carry:
             prev, prev_ps = carry
             head = [unit.heading] if unit.heading else []
@@ -317,10 +323,11 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
                                         sources, part=k, parts=len(groups), tables=[]))
         for item in unit.tables:
             t = item.table
-            texts = table_chunks(route, label, t, item.context, item.rows)
+            t_route = item.route or unit.route
+            texts = table_chunks(" > ".join(t_route), label, t, item.context, item.rows)
             ids = []
             for k, text in enumerate(texts, 1):
-                c = emit("table", text, unit, [t.page], {"pdfplumber"}, part=k, parts=len(texts),
+                c = emit("table", text, Unit(t_route, unit.level), [t.page], {"pdfplumber"}, part=k, parts=len(texts),
                          table={"page": t.page, "index": t.index, "bbox": [round(v, 1) for v in t.bbox]},
                          context=item.context, context_source=item.context_source,
                          table_rows=[[" ".join((c or "").split()) for c in r] for r in item.rows])
