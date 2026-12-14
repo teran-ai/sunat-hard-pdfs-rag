@@ -51,3 +51,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **° validado en el #1 escaneado:** 93,5 % → 96,4 %, 16 reemplazos correctos y 1 falso (art. 119). En el reporte.
 - **Defecto conocido:** celda "Buenos Contribuyentes… RUC" del #4 p. 3 partida alrededor de la fecha; sin corregir.
 - **Revisión de tablas:** `data/processed/tables/revision-tablas.xlsx` (6 tablas + cronograma del #4 por columnas).
+
+## Lunes 14/12 (noche 2) · Revisión manual de tablas
+
+- `revision-tablas.xlsx`: las 6 tablas de pdfplumber (`find_tables`, configuración por defecto) tienen datos correctos ✅.
+- 4_p3_a y 4_p3_b: ⚠️ por falta de contexto. Son dos cronogramas con encabezados idénticos; a quién aplica cada uno
+  está en el párrafo de arriba, no en la tabla. La tabla sola no basta como fragmento.
+- #4 p. 3 leído por columnas como texto: ⚠️ (encabezado y última fila partidos). Como tabla sale ✅.
+- **Regla adoptada:** en páginas a columnas, el texto se lee por columnas y las tablas se extraen aparte con
+  `find_tables` y se quitan del flujo de texto, para que no salgan duplicadas ni rotas.
+- Siguiente: plan de chunking con tablas (pendiente de aprobar).
