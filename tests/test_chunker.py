@@ -113,3 +113,35 @@ def test_short_sections_do_not_merge_across_top_level_sections_and_tables_keep_t
     merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
     assert [m[0].route for m in merged] == [["Guía", "1. UNO"], ["Guía", "2. DOS"]]
     assert table.route == ["Guía", "2. DOS"]
+
+
+class FakePage:
+    def __init__(self, text, image_share):
+        self.text, self.images = text, [{"x0": 0, "x1": 600, "top": 0, "bottom": 800}] * (image_share > 0.5)
+
+    def extract_text(self):
+        return self.text
+
+
+def test_ocr_only_for_scans_and_pages_without_a_text_layer_never_for_screenshots():
+    from src.chunker import needs_ocr
+    text = "Texto exacto de la capa digital de la página, más de cincuenta caracteres."
+    assert not needs_ocr(FakePage(text, image_share=0.9), scanned=False)    # screenshots: keep the layer
+    assert needs_ocr(FakePage("", image_share=0.0), scanned=False)
+    assert needs_ocr(FakePage(text, image_share=0.0), scanned=True)
+
+
+def test_an_article_title_continues_while_its_line_ends_on_a_word_that_cannot_close_a_title():
+    lines = [ln("Artículo 2.- Aplicación supletoria del reglamento de la Ley del Impuesto a la"), ln("Renta"), ln(""),
+             ln("En lo no previsto se aplica el reglamento."),
+             ln("PRIMERA.- Pagos a cuenta de tercera categoría del"), ln("ejercicio 2017 y de los meses de enero y"),
+             ln("febrero de 2017"), ln("Los sujetos del RMT que superen 300 UIT."),
+             ln("Artículo 3.- Del acogimiento"), ln("Para efectos de lo dispuesto en el artículo 7.")]
+    units = [u for u in parse_units(lines, NORM) if u.paragraphs]
+    assert [u.heading for u in units] == [
+        "Artículo 2.- Aplicación supletoria del reglamento de la Ley del Impuesto a la Renta",
+        "PRIMERA.- Pagos a cuenta de tercera categoría del ejercicio 2017 y de los meses de enero y febrero de 2017",
+        "Artículo 3.- Del acogimiento"]
+    assert units[1].lines()[0].text == "Los sujetos del RMT que superen 300 UIT."
+    assert [u.heading for u in parse_units([ln("Artículo 9.- Tasa A"), ln("Texto.")], NORM) if u.heading] == [
+        "Artículo 9.- Tasa A"]                                   # a capital letter is not a preposition

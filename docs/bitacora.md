@@ -73,3 +73,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   - #6: la 1.2 absorbía la 2.1 con sus tablas → no se fusiona entre secciones distintas (cambio respecto de la base).
 - **Pendiente:** el #6 p. 7, 9 y 10 pasa por OCR (imagen > 50 %, decisión 4), que reemplaza su capa de texto; los títulos del #2 escaneado quedan cortados en la primera línea.
 - **Revisión:** `data/processed/chunks/revision-chunks.xlsx`.
+
+## Lunes 14/12 (noche 4) · OCR solo sin capa de texto y títulos completos
+
+- **#6 p. 7, 9 y 10:** se usa su capa de texto; el OCR queda solo para escaneados y páginas sin texto. Los pantallazos de la web de SUNAT no se indexan.
+  - Caracteres por página, capa de texto frente a OCR: p. 7 139 / 1104, p. 9 393 / 1420, p. 10 338 / 1350.
+  - El reporte de extracción conserva sus propios disparadores.
+- **Títulos de artículo partidos:** una línea de título que termina en artículo, preposición o conjunción en minúscula, o en guion, sigue en la siguiente (máximo 5 líneas). Es una regla general, sin casos fijos, y tiene test.
+  - Cambian 4 de las 16 unidades del #2 y ninguna de los documentos digitales.
+  - La PRIMERA transitoria del #2 queda sin su última línea, porque la línea anterior termina en un año.
+- 292 fragmentos (194 de texto, 98 de tabla); `report_chunks` en verde.
