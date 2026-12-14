@@ -31,3 +31,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Riesgo de sobreajuste:** la regla se ajustó sobre los errores del mismo #2 con que se mide; falta confirmarla
   en un documento no visto. **Caso conocido:** "artículo 119." sin ° (original del #1) se rompería si pasara por OCR.
 - **Descartadas:** a) imagen 2x: #2 73,2 %, #5 81,7 %, ~2x tiempo; b) psm 4: 74,0 / 91,3 %; psm 6: 74,0 / 90,4 %.
+
+## Lunes 14/12 (noche) · exp-ocr-round2 y columnas, rama `exp/ocr-round2`
+
+- **#5, encabezados del RUC:** quitar el fondo gris (> 150 → blanco) recupera 2 de 8 ("6 y 7"), recall 92,3 % →
+  94,2 %, pero el #2 de control baja 94,3 % → 93,5 % (pierde un 85 y un 119). Otsu: 0 de 8, baja ambos. Nada adoptado.
+- **Validación del ° en un escaneado no visto (#1, misma receta y semilla, no se indexa):** recall 93,5 % sin
+  corrección → 96,4 % con corrección; 17 reemplazos: 16 correctos, **1 falso** ("artículo 119."). Regla sin ajustar.
+- **Columnas (#3, #4 p. 3):** recortar por columna (bbox) sube la continuidad del #3 frente al #1 de 46,5 % a
+  **90,3 %**; en el #4 el art. 5 y su cronograma salen enteros (por defecto se intercalan con otra norma). Defecto:
+  una celda de dos líneas se parte alrededor de la fecha. Nada adoptado.
