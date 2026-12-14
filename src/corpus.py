@@ -7,6 +7,11 @@ Roles (docs/corpus.md, "Decisiones"):
 - indexable: goes to the index. If scanned=True, what is indexed is the synthetic scan in data/scanned/, and the
   official file in data/raw/ is kept only as ground truth to measure OCR.
 - fixture: loader test only (#3, column layout), never indexed.
+
+layout="columns" turns on column-cropped extraction (src/columns.py) for that document only. It is set by hand per
+document, never detected (decision of 2026-12-14, docs/exp-columns.md).
+Validation scans (VALIDATION_SCANS): made with the same recipe and seed to test OCR rules on a document they were not
+tuned on; never indexed.
 """
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +30,7 @@ class DocSpec:
     pages: int
     sha256: str         # of the official file, fixed on 2026-12-14
     scanned: bool = False
+    layout: str = "single"   # "single" | "columns"
 
     @property
     def raw_path(self) -> Path:
@@ -33,6 +39,10 @@ class DocSpec:
     @property
     def scanned_path(self) -> Path:
         return SCANNED_DIR / self.file
+
+    @property
+    def validation_scan_path(self) -> Path:
+        return SCANNED_DIR / "validation" / self.file
 
     @property
     def indexed_path(self) -> Path | None:
@@ -54,11 +64,11 @@ DOCS: tuple[DocSpec, ...] = (
     DocSpec(3, "dl1269-ep", "D. Leg. 1269, edición de El Peruano (copia del Congreso)", "fixture",
             "https://www.leyes.congreso.gob.pe/Documentos/DecretosLegislativos/01269.pdf",
             "rmt-dl1269-el-peruano.pdf", 4,
-            "e747e113aa855c452ed155156c10df8bb74f86d8bbe3e260bbdefaaa185f7542"),
+            "e747e113aa855c452ed155156c10df8bb74f86d8bbe3e260bbdefaaa185f7542", layout="columns"),
     DocSpec(4, "rs386", "R.S. 386-2025/SUNAT, cronograma Renta Anual 2025", "indexable",
             "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf",
             "rs386-2025-cronograma-renta-anual-2025.pdf", 3,
-            "5de1e4833f0b8559660c5731f928f934ffd62b782f1b2d71541295da66028460"),
+            "5de1e4833f0b8559660c5731f928f934ffd62b782f1b2d71541295da66028460", layout="columns"),
     DocSpec(5, "rs281-a1", "R.S. 281-2022/SUNAT, Anexo I: cronograma mensual", "indexable",
             "https://www.sunat.gob.pe/legislacion/superin/2022/anexo1-281-2022.pdf",
             "rs281-2022-anexo1-cronograma-mensual.pdf", 1,
@@ -80,5 +90,11 @@ DOCS: tuple[DocSpec, ...] = (
 SCANNED: tuple[DocSpec, ...] = tuple(d for d in DOCS if d.scanned)
 
 
+LAYOUTS = ("single", "columns")
+
+
 def by_num(num: int) -> DocSpec:
     return next(d for d in DOCS if d.num == num)
+
+
+VALIDATION_SCANS: tuple[DocSpec, ...] = (by_num(1),)   # has a real "artículo 119." without the degree sign

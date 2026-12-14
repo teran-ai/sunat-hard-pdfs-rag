@@ -47,8 +47,13 @@ def needs_ocr(p: PageExtraction, scanned: bool) -> bool:
     return scanned or p.empty or p.image_share > config.OCR_MIN_IMAGE_AREA
 
 
-def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
-    """Text layers and tables of every page, and which pages need OCR (not run here)."""
+def extract_layers(path: Path, scanned: bool = False, layout: str = "single") -> list[PageExtraction]:
+    """Text layers and tables of every page, and which pages need OCR (not run here).
+    layout="columns": pdfplumber's text is read column by column (src/columns.py). Set per document in src/corpus.py,
+    never detected here."""
+    from src.columns import extract_by_columns
+    if layout not in ("single", "columns"):
+        raise ValueError(f"unknown layout: {layout!r}")
     reader = pypdf.PdfReader(path)
     pages = []
     with pdfplumber.open(path) as pdf:
@@ -56,7 +61,7 @@ def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
             p = PageExtraction(
                 page=i + 1,
                 pypdf_text=reader.pages[i].extract_text() or "",
-                plumber_text=page.extract_text() or "",
+                plumber_text=(extract_by_columns(page) if layout == "columns" else page.extract_text()) or "",
                 tables=len(page.find_tables()),
                 image_share=image_share(page),
             )
