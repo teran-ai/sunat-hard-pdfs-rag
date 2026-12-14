@@ -15,7 +15,8 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
   documento. Primero normalizando solo espacios; después ("norm.") además en minúsculas, sin tildes y sin
   puntuación.
 - **Recall de números:** % de los números y fechas del original que aparecen en el OCR, sin importar el orden
-  y contando repeticiones (normalizados: 1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02).
+  y contando repeticiones (normalizados: 1 000 = 1000, 29,50 = 29.50, 15/02 = 15-02). Un decimal del OCR
+  ("0,1") solo cuenta como decimal si el original lo tiene; si no, sus dígitos cuentan por separado.
 - **Ojo con el #5:** es una tabla. Si el OCR la lee en otro orden que el original, el CER y el WER suben aunque
   cada celda esté bien; por eso el recall de números es la cifra más útil ahí.
 
@@ -27,7 +28,7 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 | #2 | indexable (escaneado) | `scanned/rmt-ds403-2016-ef-reglamento.pdf` | 9 | 9 | 0 | 0 | 0 | 9 | 17 980 | 0,4 % | 2,1 % | 0,3 % | 1,6 % | 74,0 % (91/123) |
 | #3 | fixture | `raw/rmt-dl1269-el-peruano.pdf` | 4 | 0 | 25 522 | 25 096 | 1 | 0 | 0 | — | — | — | — | — |
 | #4 | indexable | `raw/rs386-2025-cronograma-renta-anual-2025.pdf` | 3 | 0 | 18 028 | 17 738 | 2 | 0 | 0 | — | — | — | — | — |
-| #5 | indexable (escaneado) | `scanned/rs281-2022-anexo1-cronograma-mensual.pdf` | 1 | 1 | 0 | 0 | 0 | 1 | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 84,6 % (88/104) |
+| #5 | indexable (escaneado) | `scanned/rs281-2022-anexo1-cronograma-mensual.pdf` | 1 | 1 | 0 | 0 | 0 | 1 | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) |
 | #6 | indexable | `raw/carpeta-tributaria-rmt.pdf` | 20 | 1 | 24 389 | 24 221 | 18 | 4 | 3 948 | — | — | — | — | — |
 | #7 | indexable | `raw/cartilla-tercera-categoria-2025.pdf` | 72 | 0 | 211 521 | 208 303 | 56 | 1 | 75 | — | — | — | — | — |
 | #8 | indexable | `raw/caso-practico-rmt.pdf` | 20 | 0 | 32 440 | 31 619 | 29 | 1 | 171 | — | — | — | — | — |
@@ -93,7 +94,7 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 
 | Pág. | pypdf | pdfplumber | Tablas | % imagen | OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall números |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 84,6 % (88/104) |
+| 1 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) |
 
 </details>
 
