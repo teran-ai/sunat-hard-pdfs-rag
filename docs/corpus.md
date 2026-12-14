@@ -50,7 +50,9 @@ Página de gob.pe que publica el #6: https://www.gob.pe/institucion/sunat/inform
    - Si SUNAT publica antes del 21/12/2026 los cronogramas para 2027, se revisan el #4 y el #5. Si no, el corpus no se toca y las preguntas se responden con esta foto.
 
 5. **Los PDFs no se versionan.**
-   - Se descargan a `data/`, que está en `.gitignore`, a partir de las URLs de este archivo.
+   - Se descargan a `data/raw/`, que está en `.gitignore`, con `python -m scripts.download`.
+   - Los enlaces, nombres de archivo y SHA-256 (fijados el 14/12/2026) están en `src/corpus.py`. Una descarga cuyo
+     SHA-256 no coincide no se escribe: significa que el emisor cambió el archivo.
 
 ## Preguntas de ejemplo: BORRADOR – sin verificar
 
