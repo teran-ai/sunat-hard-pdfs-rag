@@ -1,0 +1,115 @@
+import pytest
+
+from src import config
+from src.chunker import chunk_document, merge_short, paragraph_texts, parse_units, split_paragraphs
+from src.corpus import DOCS, DocSpec
+from src.doc_rules import NORM_HEADINGS, RULES, DocRules
+from src.lines import Line
+from tests.pdfs import grid, make_pdf
+
+needs_tokenizer = pytest.mark.skipif(not config.TOKENIZER_PATH.exists(), reason="run scripts.download_tokenizer")
+NORM = DocRules("D. Leg. 1", "norm", first_part="Decreto",
+                headings=((0, r"REGLAMENTO DEL DECRETO N° 1\b.*", "none", "Reglamento"), *NORM_HEADINGS))
+GUIDE = DocRules("Guía", "guide", headings=((1, r"\d+\.\s+[A-Z].*", "larger"), (2, r"\d+\.\d+\s+\S.*", "caps")))
+
+
+def ln(text, top=None, size=None, bold=False, page=1):
+    return Line(page, text, top, None if top is None else top + (size or 10), 40, 400, size, bold)
+
+
+def routes(units):
+    return [" > ".join(u.route) for u in units if u.paragraphs]
+
+
+def test_every_indexable_document_has_a_card():
+    assert {d.num for d in DOCS if d.indexed_path} == set(RULES)
+
+
+def test_norm_routes_parts_chapters_articles_and_dispositions():
+    lines = [ln("DECRETO SUPREMO N° 1"), ln("Considerando."), ln("Artículo 1.- Objeto"), ln("Aprobar el reglamento."),
+             ln("REGLAMENTO DEL DECRETO N° 1 QUE CREA"), ln("EL RÉGIMEN"), ln("CAPÍTULO I"),
+             ln("DISPOSICIONES GENERALES"), ln("Artículo 1.- Definiciones"), ln("Se entiende por:"),
+             ln("DISPOSICIONES COMPLEMENTARIAS FINALES"), ln("Primera. Vigencia"), ln("Rige desde enero.")]
+    assert routes(parse_units(lines, NORM)) == [
+        "D. Leg. 1 > Decreto > Introducción", "D. Leg. 1 > Decreto > Artículo 1.- Objeto",
+        "D. Leg. 1 > Reglamento > CAPÍTULO I DISPOSICIONES GENERALES > Artículo 1.- Definiciones",
+        "D. Leg. 1 > Reglamento > DISPOSICIONES COMPLEMENTARIAS FINALES > Primera. Vigencia"]
+
+
+def test_a_reference_to_an_article_inside_a_sentence_is_not_a_heading():
+    units = parse_units([ln("Artículo 1.- Objeto"), ln("según el artículo 5.- de la Ley"),
+                         ln("“Artículo 65°.- Texto modificado”")], NORM)
+    assert routes(units) == ["D. Leg. 1 > Decreto > Artículo 1.- Objeto"]
+
+
+def test_guide_headings_need_their_style_and_caps_headings_do_not_swallow_the_body():
+    lines = [ln("1. CONDICIONES", 50, 16), ln("Texto de la sección.", 80, 11),
+             ln("1.1 QUIÉNES", 100, 11), ln("Las personas que cumplan.", 112, 11),
+             ln("2. Esto es una lista y no un título", 140, 11)]
+    units = parse_units(lines, GUIDE)
+    assert routes(units) == ["Guía > 1. CONDICIONES", "Guía > 1. CONDICIONES > 1.1 QUIÉNES"]
+    assert units[-1].lines()[0].text == "Las personas que cumplan."
+
+
+@needs_tokenizer
+def test_short_guide_sections_merge_into_the_next_but_articles_never_do():
+    lines = [ln("1. UNO", 50, 16), ln("1.1 A", 60, 11), ln("Breve.", 80, 11), ln("1.2 B", 100, 11),
+             ln("Otra breve.", 130, 11)]
+    units = parse_units(lines, GUIDE)
+    merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
+    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO", "1.1 A"] and "1.2 B" in merged[0][1]
+    arts = parse_units([ln("Artículo 1.- A"), ln("Breve."), ln("Artículo 2.- B"), ln("Breve.")], NORM)
+    assert len(merge_short(arts, [paragraph_texts(u, frozenset()) for u in arts], NORM)) == 2
+
+
+@needs_tokenizer
+def test_split_keeps_paragraphs_whole_with_overlap_and_loses_nothing():
+    paras = [f"Párrafo {i}: " + "palabra " * 40 for i in range(12)]
+    groups = split_paragraphs(paras, budget=200, overlap=80)
+    assert len(groups) > 1
+    assert all(p in paras for g in groups for p in g)                  # no paragraph cut
+    for prev, nxt in zip(groups, groups[1:]):
+        assert nxt[0] == prev[-1]                                       # overlap: the last paragraph is repeated
+    assert [p for p in paras if not any(p in g for g in groups)] == []
+
+
+@needs_tokenizer
+def test_a_paragraph_over_budget_alone_is_cut_between_sentences():
+    para = " ".join(f"Oración número {i} con varias palabras de relleno." for i in range(60))
+    groups = split_paragraphs([para], budget=120, overlap=0)
+    assert len(groups) > 1 and all(g[-1].endswith(".") for g in groups)
+
+
+@needs_tokenizer
+def test_end_to_end_the_table_is_its_own_chunk_and_not_in_the_text(tmp_path):
+    texts = [(40, 60, "Articulo 5.- Plazos"),
+             (40, 80, "Los sujetos presentan la declaracion jurada anual de acuerdo con el"),
+             (40, 92, "siguiente cronograma:"),
+             (43, 119, "Digito"), (103, 119, "Fecha"), (43, 137, "0"), (103, 137, "27 de mayo de 2026"),
+             (43, 155, "1"), (103, 155, "28 de mayo de 2026"),
+             (40, 200, "Articulo 6.- Vigencia"), (40, 220, "La presente resolucion rige desde su publicacion.")]
+    pdf = make_pdf(tmp_path / "rs.pdf", texts, grid(40, 115, (60, 120), 18, 3))
+    spec = DocSpec(99, "rs-test", "Resolución de prueba", "indexable", "", "rs.pdf", 1, "")
+    rules = DocRules("R.S. 1", "norm", headings=NORM_HEADINGS)
+    chunks = chunk_document(spec, pdf, rules)
+    text = [c for c in chunks if c["kind"] == "text"]
+    [table] = [c for c in chunks if c["kind"] == "table"]
+    assert [c["route"] for c in text] == ["R.S. 1 > Articulo 5.- Plazos", "R.S. 1 > Articulo 6.- Vigencia"]
+    assert table["route"] == "R.S. 1 > Articulo 5.- Plazos" and table["context_source"] == "above"
+    assert table["text"].splitlines()[:3] == [
+        "R.S. 1 > Articulo 5.- Plazos", "R.S. 1 (#99) · p. 1 · Tabla 1",
+        "Contexto: Los sujetos presentan la declaracion jurada anual de acuerdo con el siguiente cronograma:"]
+    assert "27 de mayo" not in text[0]["text"] and text[0]["tables"] == [table["chunk_id"]]
+    assert all(c["text"].startswith(c["route"]) for c in chunks)
+
+
+@needs_tokenizer
+def test_short_sections_do_not_merge_across_top_level_sections_and_tables_keep_their_own_route():
+    from src.chunker import TableItem
+    from src.tables import Table
+    table = TableItem(Table(1, 1, (0, 0, 1, 1), [["a", "b"], ["1", "2"]]), None, "none", [["a", "b"], ["1", "2"]])
+    lines = [ln("1. UNO", 50, 16), ln("Breve.", 80, 11), ln("2. DOS", 100, 16), ln("Otra breve.", 130, 11), table]
+    units = parse_units(lines, GUIDE)
+    merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
+    assert [m[0].route for m in merged] == [["Guía", "1. UNO"], ["Guía", "2. DOS"]]
+    assert table.route == ["Guía", "2. DOS"]
