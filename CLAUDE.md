@@ -1,0 +1,22 @@
+# Project rules
+
+- Repo language: English for code, tests, file names, commits and `README.md`.
+  Spanish for `docs/corpus.md`, `docs/bitacora.md` and `docs/extraction-report.md`.
+- 100% local. No external APIs.
+- Never version `data/` (official PDFs, synthetic scans, anything derived from them). Sources: `docs/corpus.md`;
+  links and sha256: `src/corpus.py`.
+- Reports and logs carry metrics and decisions, never excerpts of the documents.
+- Commits in English, one per change. Push is done by a person.
+- One experiment at a time; the default does not change without approval.
+- Before changing something, inspect and show the data.
+- Log entries in `docs/bitacora.md`: max 10 lines each, in Spanish.
+
+## Commands (Git Bash, from the repo root)
+
+```bash
+.venv/Scripts/python -m scripts.download            # official PDFs -> data/raw/ (sha256-checked)
+.venv/Scripts/python -m scripts.make_scans          # data/raw/ -> data/scanned/ (#2, #5; fixed seed)
+TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
+  .venv/Scripts/python -m scripts.extraction_report # -> docs/extraction-report.md
+.venv/Scripts/python -m pytest -q tests/<affected test file>
+```
