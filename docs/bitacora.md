@@ -41,3 +41,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Columnas (#3, #4 p. 3):** recortar por columna (bbox) sube la continuidad del #3 frente al #1 de 46,5 % a
   **90,3 %**; en el #4 el art. 5 y su cronograma salen enteros (por defecto se intercalan con otra norma). Defecto:
   una celda de dos líneas se parte alrededor de la fecha. Nada adoptado.
+
+## Lunes 14/12 (cierre 2) · Decisiones de exp-ocr-round2 y columnas
+
+- **Adoptada:** extracción por columnas con `layout="columns"` por documento (#3 y #4) en `src/corpus.py`, sin
+  autodetección (test). Continuidad del #3: 46,5 % → 90,3 %.
+- **Descartados:** Otsu (#5 89,4 %, #2 92,7 %, 0 de 8 encabezados) y quitar fondo gris (#5 94,2 %, 2 de 8, pero #2
+  baja a 93,5 %). Los 8 encabezados del #5 quedan como limitación conocida.
+- **° validado en el #1 escaneado:** 93,5 % → 96,4 %, 16 reemplazos correctos y 1 falso (art. 119). En el reporte.
+- **Defecto conocido:** celda "Buenos Contribuyentes… RUC" del #4 p. 3 partida alrededor de la fecha; sin corregir.
+- **Revisión de tablas:** `data/processed/tables/revision-tablas.xlsx` (6 tablas + cronograma del #4 por columnas).
