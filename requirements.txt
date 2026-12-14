@@ -1,0 +1,9 @@
+# Python 3.14. Direct dependencies only, pinned. All permissive licenses (no PyMuPDF: AGPL).
+pypdf==7.4.0
+pdfplumber==0.11.11
+pypdfium2==5.15.2   # also pulled by pdfplumber; used directly to render pages for the synthetic scans
+pillow==13.0.0      # also pulled by pdfplumber; used directly to write image-only PDFs
+numpy==2.5.5
+pytesseract==0.3.13 # wrapper: the Tesseract binary (with spa) is installed separately, see README
+jiwer==4.0.0
+pytest==9.2.0

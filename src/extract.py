@@ -1,0 +1,90 @@
+"""Per-page extraction with pypdf, pdfplumber (text and tables) and Tesseract OCR, for the extraction report."""
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pdfplumber
+import pypdf
+import pypdfium2 as pdfium
+
+from src import config
+
+_GRID_PT = 2   # resolution, in PDF points, of the mask used to measure how much of a page images cover
+
+
+@dataclass
+class PageExtraction:
+    page: int                     # 1-based
+    pypdf_text: str
+    plumber_text: str
+    tables: int                   # tables found by pdfplumber
+    image_share: float            # share of the page area covered by images (overlaps counted once)
+    needs_ocr: bool = False
+    ocr_text: str | None = None
+
+    @property
+    def empty(self) -> bool:
+        """No usable text layer: fewer than OCR_MIN_CHARS characters with pdfplumber."""
+        return len(self.plumber_text.strip()) < config.OCR_MIN_CHARS
+
+
+def image_share(page: pdfplumber.page.Page) -> float:
+    w, h = float(page.width), float(page.height)
+    if not page.images or w <= 0 or h <= 0:
+        return 0.0
+    mask = np.zeros((int(h // _GRID_PT) + 1, int(w // _GRID_PT) + 1), dtype=bool)
+    for im in page.images:
+        x0, x1 = max(0.0, im["x0"]), min(w, im["x1"])
+        top, bottom = max(0.0, im["top"]), min(h, im["bottom"])
+        if x1 > x0 and bottom > top:
+            mask[int(top // _GRID_PT):int(bottom // _GRID_PT) + 1, int(x0 // _GRID_PT):int(x1 // _GRID_PT) + 1] = True
+    return float(mask.mean())
+
+
+def needs_ocr(p: PageExtraction, scanned: bool) -> bool:
+    """OCR the pages of a scan, pages without a text layer and pages mostly made of images (decision 4)."""
+    return scanned or p.empty or p.image_share > config.OCR_MIN_IMAGE_AREA
+
+
+def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
+    """Text layers and tables of every page, and which pages need OCR (not run here)."""
+    reader = pypdf.PdfReader(path)
+    pages = []
+    with pdfplumber.open(path) as pdf:
+        for i, page in enumerate(pdf.pages):
+            p = PageExtraction(
+                page=i + 1,
+                pypdf_text=reader.pages[i].extract_text() or "",
+                plumber_text=page.extract_text() or "",
+                tables=len(page.find_tables()),
+                image_share=image_share(page),
+            )
+            p.needs_ocr = needs_ocr(p, scanned)
+            pages.append(p)
+    return pages
+
+
+def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI) -> None:
+    """Fill ocr_text on the pages that need it, with Tesseract (config.OCR_LANG) on the page rendered at dpi."""
+    import pytesseract
+    pytesseract.pytesseract.tesseract_cmd = config.TESSERACT_CMD
+    pdf = pdfium.PdfDocument(path)
+    try:
+        for p in pages:
+            if p.needs_ocr:
+                img = pdf[p.page - 1].render(scale=dpi / 72, grayscale=True).to_pil()
+                p.ocr_text = pytesseract.image_to_string(img, lang=config.OCR_LANG)
+    finally:
+        pdf.close()
+
+
+def tesseract_version() -> str | None:
+    """Tesseract's version, or None when the binary (or its Spanish data) is not available."""
+    try:
+        import pytesseract
+        pytesseract.pytesseract.tesseract_cmd = config.TESSERACT_CMD
+        if config.OCR_LANG not in pytesseract.get_languages():
+            return None
+        return str(pytesseract.get_tesseract_version())
+    except Exception:
+        return None
