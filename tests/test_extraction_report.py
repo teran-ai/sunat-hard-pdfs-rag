@@ -42,3 +42,13 @@ def test_report_gives_recall_without_and_with_the_degree_fix_and_its_caveats():
     assert "50,0 % (2/4) | 75,0 % (3/4) |" in md          # summary: without -> with the correction
     assert "**#5:** 50,0 % (2/4) sin corrección → 75,0 % (3/4) con corrección." in md
     assert "sobreajuste" in md and "artículo 119." in md and "Descartadas" in md
+
+
+def test_report_shows_the_validation_of_the_degree_fix_and_the_known_defects():
+    from scripts.extraction_report import Validation
+    v = Validation(by_num(1), score("art. 85 y 119", "art. 859 y 119"), score("art. 85 y 119", "art. 85 y 119"),
+                   {"correctas": 16, "falsas": 1, "indeterminadas": 0})
+    md = render([result_of_scan()], "5.4.0", "2026-12-14", [v])
+    assert "escaneado no visto (#1" in md and "16 correctos, 1 falso, 0 indeterminados" in md
+    assert "50,0 % (1/2) sin corrección → 100,0 % (2/2) con corrección" in md
+    assert "## Defectos y limitaciones conocidas" in md and "celda partida" in md and "encabezados del RUC" in md

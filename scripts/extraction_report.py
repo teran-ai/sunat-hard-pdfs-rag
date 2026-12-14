@@ -14,9 +14,10 @@ from datetime import date
 from importlib.metadata import version
 
 from src import config
-from src.corpus import DOCS, DocSpec
+from src.corpus import DOCS, VALIDATION_SCANS, DocSpec
 from src.extract import PageExtraction, extract_layers, ocr_pages, tesseract_version
 from src.metrics import NumberRecall, cer, normalize_basic, normalize_loose, number_recall, wer
+from src.ocr_fix import classify_degree_fixes, degree_fix_replacements
 
 REPORT_PATH = config.DOCS_DIR / "extraction-report.md"
 TEXT_DIR = config.DATA_DIR / "processed" / "extraction"
@@ -50,7 +51,7 @@ class DocResult:
 
 def analyze(spec: DocSpec) -> DocResult:
     path = spec.indexed_path or spec.raw_path
-    pages = extract_layers(path, scanned=spec.scanned)
+    pages = extract_layers(path, scanned=spec.scanned, layout=spec.layout)
     ocr_pages(path, pages)
     result = DocResult(spec, f"{path.parent.name}/{path.name}", pages)
     if spec.scanned:   # ground truth: the official original, page by page
@@ -133,7 +134,26 @@ def page_table(r: DocResult) -> list[str]:
     return lines
 
 
-def degree_fix_section(results: list[DocResult]) -> list[str]:
+@dataclass
+class Validation:
+    """The degree fix measured on a scan it was not tuned on (VALIDATION_SCANS, never indexed)."""
+    spec: DocSpec
+    without: OcrScore
+    with_fix: OcrScore
+    kinds: dict[str, int]
+
+
+def validate(spec: DocSpec) -> Validation:
+    pages = extract_layers(spec.validation_scan_path, scanned=True)
+    ocr_pages(spec.validation_scan_path, pages)
+    reference = "\n".join(p.plumber_text for p in extract_layers(spec.raw_path, layout=spec.layout))
+    raw = "\n".join(p.ocr_raw_text or "" for p in pages)
+    kinds = classify_degree_fixes(degree_fix_replacements(raw), reference)
+    return Validation(spec, score(reference, raw), score(reference, "\n".join(p.ocr_text or "" for p in pages)),
+                      {k: kinds[k] for k in ("correctas", "falsas", "indeterminadas")})
+
+
+def degree_fix_section(results: list[DocResult], validations: list[Validation] = ()) -> list[str]:
     """The adopted post-OCR correction, with the recall without and with it (decision of 2026-12-14)."""
     if not config.OCR_FIX_DEGREE:
         return ["La corrección posterior del ° está **apagada** (`OCR_FIX_DEGREE = False`).", ""]
@@ -150,17 +170,41 @@ def degree_fix_section(results: list[DocResult]) -> list[str]:
             lines.append(f"- **#{r.spec.num}:** {recall_cell(r.doc_score_raw.numbers)} sin corrección → "
                          f"{recall_cell(r.doc_score.numbers)} con corrección.")
     lines += [
-        "- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide. La",
-        "  mejora no está confirmada en un documento no visto.",
+        "- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide.",
         "- **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° (\"artículo 119.\", como",
         "  en el original del #1) se cambiaría a \"11°\" si ese documento pasara por OCR.",
         "- **Descartadas** (`docs/exp-ocr.md`): imagen 2x y `--psm` 4 / 6.",
         "",
     ]
+    for v in validations:
+        total = sum(v.kinds.values())
+        lines += [
+            f"**Validación en un escaneado no visto (#{v.spec.num}, misma receta y semilla, no se indexa):** "
+            f"{recall_cell(v.without.numbers)} sin corrección → {recall_cell(v.with_fix.numbers)} con corrección; "
+            f"{total} reemplazos: {plural(v.kinds['correctas'], 'correcto')}, {plural(v.kinds['falsas'], 'falso')}, "
+            f"{plural(v.kinds['indeterminadas'], 'indeterminado')}. La regla no se ajustó con este resultado.",
+            "",
+        ]
     return lines
 
 
-def render(results: list[DocResult], tesseract: str, today: str) -> str:
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+KNOWN_DEFECTS = [
+    "## Defectos y limitaciones conocidas",
+    "",
+    "- **#5, encabezados del RUC:** Tesseract no lee 8 dígitos de las celdas con fondo gris. Binarización Otsu y",
+    "  quitar el fondo gris se descartaron (`docs/exp-ocr-round2.md`): ninguna mantiene el recall del #2.",
+    "- **#4 p. 3, celda partida:** con la extracción por columnas, la celda de dos líneas \"Buenos Contribuyentes y",
+    "  sujetos no obligados a inscribirse en el RUC\" queda partida alrededor de su fecha. Sin corregir todavía.",
+    "- **Corrección del °:** cambia un \"artículo 119.\" real sin ° (#1) si esa página pasa por OCR.",
+    "",
+]
+
+
+def render(results: list[DocResult], tesseract: str, today: str, validations: list[Validation] = ()) -> str:
     out = [
         "# Reporte de extracción",
         "",
@@ -176,6 +220,8 @@ def render(results: list[DocResult], tesseract: str, today: str) -> str:
         f"  todas las páginas de los escaneados, a las páginas vacías y a las que tienen más de "
         f"{pct(config.OCR_MIN_IMAGE_AREA)} de su área en imágenes.",
         "- **Tablas:** `find_tables()` de pdfplumber con la configuración por defecto (bordes dibujados).",
+        "- **Columnas:** el #3 y el #4 llevan `layout=\"columns\"` en `src/corpus.py`: su texto de pdfplumber se lee",
+        "  columna por columna (`src/columns.py`). Es un flag por documento, sin autodetección.",
         "- **CER / WER:** OCR del escaneado frente al texto del original oficial (pdfplumber), página por página y por",
         "  documento. Primero normalizando solo espacios; después (\"norm.\") además en minúsculas, sin tildes y sin",
         "  puntuación.",
@@ -192,7 +238,8 @@ def render(results: list[DocResult], tesseract: str, today: str) -> str:
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         *(summary_row(r) for r in results),
         "",
-        *degree_fix_section(results),
+        *degree_fix_section(results, validations),
+        *KNOWN_DEFECTS,
         "## Detalle por página",
     ]
     for r in results:
@@ -208,6 +255,7 @@ def main() -> None:
     if tesseract is None:
         sys.exit(f"Tesseract with '{config.OCR_LANG}' not found at {config.TESSERACT_CMD}: set TESSERACT_CMD.")
     missing = [d for d in DOCS if not (d.indexed_path or d.raw_path).exists() or not d.raw_path.exists()]
+    missing += [d for d in VALIDATION_SCANS if not d.validation_scan_path.exists()]
     if missing:
         sys.exit("Missing files: " + ", ".join(f"#{d.num}" for d in missing)
                  + ". Run scripts.download and scripts.make_scans.")
@@ -215,7 +263,8 @@ def main() -> None:
     for spec in DOCS:
         print(f"#{spec.num} {spec.file} ...", flush=True)
         results.append(analyze(spec))
-    REPORT_PATH.write_text(render(results, tesseract, date.today().isoformat()), encoding="utf-8")
+    validations = [validate(spec) for spec in VALIDATION_SCANS]
+    REPORT_PATH.write_text(render(results, tesseract, date.today().isoformat(), validations), encoding="utf-8")
     print(f"written {REPORT_PATH}")
 
 

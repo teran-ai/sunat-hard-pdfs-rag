@@ -8,7 +8,6 @@
    validation set: it is not indexed and the rule is NOT tuned with this result.
 Everything stays switched off by default. Writes docs/exp-ocr-round2.md (metrics only).
 """
-import re
 import sys
 import time
 from collections import Counter
@@ -19,14 +18,12 @@ from src import config
 from src.corpus import SCANNED, by_num
 from src.extract import extract_layers, ocr_pages, tesseract_version
 from src.metrics import decimals_of, numbers
-from src.ocr_fix import degree_fix_replacements
+from src.ocr_fix import classify_degree_fixes, degree_fix_replacements
 from src.scan import scan_pdf
 
 REPORT_PATH = config.DOCS_DIR / "exp-ocr-round2.md"
-VALIDATION_DIR = config.SCANNED_DIR / "validation"   # not indexed
 OPTIONS = ((None, "Actual (sin preprocesado)"), ("otsu", "Binarización Otsu"),
            ("degray", f"Quitar fondo gris (> {config.OCR_GRAY_THRESHOLD} → blanco)"))
-_ARTICLE_RX = re.compile(r"\b(?:[Aa]rt[íi]culos?|ART[ÍI]CULOS?|[Aa]rt\.)\s+(\d{1,4})(°)?")
 
 
 def reference(spec) -> str:
@@ -78,30 +75,16 @@ def task_headers() -> list[str]:
     ]
 
 
-def classify(replacements, ref: str) -> Counter:
-    """Each replacement of the fix checked against the digital original of the same document."""
-    articles = Counter((n, bool(deg)) for n, deg in _ARTICLE_RX.findall(ref))
-    out = Counter()
-    for read, fixed in replacements:
-        if articles[(fixed[:-1], True)]:
-            out["correctas"] += 1                    # the original has "artículo 85°"
-        elif read[-1] == "9" and articles[(read, False)]:
-            out["falsas"] += 1                       # the original has a real "artículo 119"
-        else:
-            out["indeterminadas"] += 1
-    return out
-
-
 def task_validation() -> list[str]:
     spec = by_num(1)
-    dest = VALIDATION_DIR / spec.file
+    dest = spec.validation_scan_path
     scan_pdf(spec.raw_path, dest, spec.num)          # same recipe and seed as #2 and #5
     pages, _ = ocr(dest)
     ref = reference(spec)
     raw = "\n".join(p.ocr_raw_text or "" for p in pages)
     fixed = "\n".join(p.ocr_text or "" for p in pages)
     without, with_fix = score(ref, raw), score(ref, fixed)
-    kinds = classify(degree_fix_replacements(raw), ref)
+    kinds = classify_degree_fixes(degree_fix_replacements(raw), ref)
     total = sum(kinds.values())
     return [
         "## 2. Validación de la corrección del ° en un escaneado no visto (#1)",

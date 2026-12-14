@@ -11,6 +11,8 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 - **OCR:** Tesseract 5.4.0.20240606 (`spa`), página renderizada a 200 dpi. Se aplica a
   todas las páginas de los escaneados, a las páginas vacías y a las que tienen más de 50,0 % de su área en imágenes.
 - **Tablas:** `find_tables()` de pdfplumber con la configuración por defecto (bordes dibujados).
+- **Columnas:** el #3 y el #4 llevan `layout="columns"` en `src/corpus.py`: su texto de pdfplumber se lee
+  columna por columna (`src/columns.py`). Es un flag por documento, sin autodetección.
 - **CER / WER:** OCR del escaneado frente al texto del original oficial (pdfplumber), página por página y por
   documento. Primero normalizando solo espacios; después ("norm.") además en minúsculas, sin tildes y sin
   puntuación.
@@ -41,11 +43,20 @@ la salida de Tesseract tal cual; "Recall números", con la corrección.
 
 - **#2:** 74,0 % (91/123) sin corrección → 94,3 % (116/123) con corrección.
 - **#5:** 92,3 % (96/104) sin corrección → 92,3 % (96/104) con corrección.
-- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide. La
-  mejora no está confirmada en un documento no visto.
+- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide.
 - **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° ("artículo 119.", como
   en el original del #1) se cambiaría a "11°" si ese documento pasara por OCR.
 - **Descartadas** (`docs/exp-ocr.md`): imagen 2x y `--psm` 4 / 6.
+
+**Validación en un escaneado no visto (#1, misma receta y semilla, no se indexa):** 93,5 % (130/139) sin corrección → 96,4 % (134/139) con corrección; 17 reemplazos: 16 correctos, 1 falso, 0 indeterminados. La regla no se ajustó con este resultado.
+
+## Defectos y limitaciones conocidas
+
+- **#5, encabezados del RUC:** Tesseract no lee 8 dígitos de las celdas con fondo gris. Binarización Otsu y
+  quitar el fondo gris se descartaron (`docs/exp-ocr-round2.md`): ninguna mantiene el recall del #2.
+- **#4 p. 3, celda partida:** con la extracción por columnas, la celda de dos líneas "Buenos Contribuyentes y
+  sujetos no obligados a inscribirse en el RUC" queda partida alrededor de su fecha. Sin corregir todavía.
+- **Corrección del °:** cambia un "artículo 119." real sin ° (#1) si esa página pasa por OCR.
 
 ## Detalle por página
 
