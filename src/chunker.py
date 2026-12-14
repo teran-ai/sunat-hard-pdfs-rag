@@ -20,7 +20,7 @@ import pdfplumber
 from src import config
 from src.corpus import DOCS, DocSpec
 from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
-from src.extract import PageExtraction, image_share, ocr_pages
+from src.extract import PageExtraction, ocr_pages
 from src.lines import Line, join_wrapped, starts_paragraph
 from src.page_text import ocr_lines, page_lines, page_regions, table_region
 from src.tables import Table, data_tables, table_chunks, table_context
@@ -62,10 +62,10 @@ class Unit:
 # ---------- reading the document ----------
 
 def needs_ocr(page: pdfplumber.page.Page, scanned: bool) -> bool:
-    """Same triggers as the extraction report (decision 4): scans, no text layer, mostly images."""
-    if scanned:
-        return True
-    return len((page.extract_text() or "").strip()) < config.OCR_MIN_CHARS or image_share(page) > config.OCR_MIN_IMAGE_AREA
+    """OCR only for scans and pages without a text layer (decision of 2026-12-14). Unlike the extraction report,
+    a page mostly made of images keeps its text layer, which is exact: the text of its screenshots (captures of
+    SUNAT's website, #6 pp. 7, 9 and 10) is noise and is not indexed."""
+    return scanned or len((page.extract_text() or "").strip()) < config.OCR_MIN_CHARS
 
 
 def read_items(spec: DocSpec, rules: DocRules, path: Path | None = None) -> list[Line | TableItem]:

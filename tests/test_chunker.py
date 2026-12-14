@@ -113,3 +113,20 @@ def test_short_sections_do_not_merge_across_top_level_sections_and_tables_keep_t
     merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
     assert [m[0].route for m in merged] == [["Guía", "1. UNO"], ["Guía", "2. DOS"]]
     assert table.route == ["Guía", "2. DOS"]
+
+
+class FakePage:
+    def __init__(self, text, image_share):
+        self.text, self.images = text, [{"x0": 0, "x1": 600, "top": 0, "bottom": 800}] * (image_share > 0.5)
+
+    def extract_text(self):
+        return self.text
+
+
+def test_ocr_only_for_scans_and_pages_without_a_text_layer_never_for_screenshots():
+    from src.chunker import needs_ocr
+    text = "Texto exacto de la capa digital de la página, más de cincuenta caracteres."
+    assert not needs_ocr(FakePage(text, image_share=0.9), scanned=False)    # screenshots: keep the layer
+    assert needs_ocr(FakePage("", image_share=0.0), scanned=False)
+    assert needs_ocr(FakePage(text, image_share=0.0), scanned=True)
+
