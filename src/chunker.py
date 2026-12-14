@@ -27,6 +27,10 @@ from src.tables import Table, data_tables, table_chunks, table_context
 from src.tokens import count_tokens
 
 INTRO = "Introducción"      # route element of the text before the first heading
+# A Spanish title never ends on one of these: a heading line ending so continues on the next line.
+OPEN_WORDS = frozenset("a al ante con de del e el en entre la las lo los o para por que se sin sobre su sus u un una "
+                       "y".split())
+MAX_HEADING_LINES = 5
 
 
 @dataclass
@@ -156,6 +160,13 @@ def heading_level(line: Line, rules: DocRules, body: float | None) -> int | None
     return h.level if h else None
 
 
+def ends_open(text: str) -> bool:
+    """The line stops in the middle of a title: last word is a lowercase article, preposition or conjunction, or ends
+    in a hyphen. Capitals ("IMPUESTO A LA RENTA") are left to the all-caps rule."""
+    words = text.rstrip().split()
+    return bool(words) and (words[-1] in OPEN_WORDS or words[-1].endswith("-"))
+
+
 def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body: float | None,
                        style: str = "none") -> bool:
     """A heading wrapped on two lines: for norms, an all-caps line after a part or chapter; for guides, the next
@@ -166,7 +177,9 @@ def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body:
     if rules.kind == "norm":
         if level <= 1 and re.search(r"[A-ZÁÉÍÓÚÑ]", nxt.text) is not None and nxt.text == nxt.text.upper():
             return True
-        return head.bold and nxt.bold and head.size == nxt.size and close   # article title on two bold lines
+        if head.bold and nxt.bold and head.size == nxt.size and close:      # article title on two bold lines
+            return True
+        return ends_open(head.text)                                         # also without style (OCR)
     if head.size is None or nxt.size is None or abs(head.size - nxt.size) > 0.3 or head.bold != nxt.bold:
         return False
     if style == "caps" and not _styled(nxt, "caps", body):
@@ -196,7 +209,7 @@ def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
             units[-1].add(it)
             continue
         text, last, extra = it.text, it, 0
-        while i < len(items) and extra < 4 and isinstance(items[i], Line) \
+        while i < len(items) and extra < MAX_HEADING_LINES - 1 and isinstance(items[i], Line) \
                 and _continues_heading(last, items[i], level, rules, body, h.style):
             text, last, extra, i = f"{text} {items[i].text}", items[i], extra + 1, i + 1
         stack = {lv: h for lv, h in stack.items() if lv < level}
