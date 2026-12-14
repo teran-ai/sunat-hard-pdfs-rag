@@ -14,3 +14,9 @@ _DEGREE_AFTER_ARTICLE = re.compile(
 def fix_degree_after_article(text: str) -> tuple[str, int]:
     """Text with "artículo 859" -> "artículo 85°", and the number of replacements made."""
     return _DEGREE_AFTER_ARTICLE.subn(lambda m: f"{m.group('lead')}{m.group('num')}°", text)
+
+
+def degree_fix_replacements(text: str) -> list[tuple[str, str]]:
+    """What fix_degree_after_article would replace, as (number as read, number fixed): ("859", "85°").
+    Read-only: used to check each replacement against a reference text."""
+    return [(m.group(0)[len(m.group("lead")):], f"{m.group('num')}°") for m in _DEGREE_AFTER_ARTICLE.finditer(text)]

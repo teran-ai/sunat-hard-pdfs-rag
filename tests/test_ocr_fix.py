@@ -24,3 +24,10 @@ def test_fixes_a_degree_read_as_9_or_percent_after_article(ocr, fixed):
 ])
 def test_leaves_everything_else_unchanged(text):
     assert fix_degree_after_article(text) == (text, 0)
+
+
+def test_lists_the_replacements_it_would_make_without_changing_the_rule():
+    from src.ocr_fix import degree_fix_replacements
+    text = "el artículo 859 y el artículo 119. del TUO"
+    assert degree_fix_replacements(text) == [("859", "85°"), ("119", "11°")]
+    assert len(degree_fix_replacements(text)) == fix_degree_after_article(text)[1]
