@@ -61,3 +61,15 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Regla adoptada:** en páginas a columnas, el texto se lee por columnas y las tablas se extraen aparte con
   `find_tables` y se quitan del flujo de texto, para que no salgan duplicadas ni rotas.
 - Siguiente: plan de chunking con tablas (pendiente de aprobar).
+
+## Lunes 14/12 (noche 3) · Chunking con tablas (feat/chunking)
+
+- 294 fragmentos: 196 de texto y 98 de tabla, todos ≤ 600 tokens (`bge-m3`, solo `tokenizers`). 81 pasan de 512, el límite habitual de un reranker.
+- Cada tabla es un fragmento con su ruta en el encabezado. Origen del contexto: 17 `in_table`, 50 `above`, 19 `none`.
+- Chequeos de `report_chunks` en verde: 0 filas de tabla en el texto, #2 escaneado con 16/16 unidades del original, 5/5 preguntas en borrador con la respuesta en un fragmento.
+- Arreglos con datos:
+  - #4 p. 1: un aviso a todo el ancho tapaba el canal → región propia, descartada.
+  - #7: subtítulos en mayúsculas sin negrita → estilo "caps".
+  - #6: la 1.2 absorbía la 2.1 con sus tablas → no se fusiona entre secciones distintas (cambio respecto de la base).
+- **Pendiente:** el #6 p. 7, 9 y 10 pasa por OCR (imagen > 50 %, decisión 4), que reemplaza su capa de texto; los títulos del #2 escaneado quedan cortados en la primera línea.
+- **Revisión:** `data/processed/chunks/revision-chunks.xlsx`.
