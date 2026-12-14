@@ -6,4 +6,5 @@ pillow==13.0.0      # also pulled by pdfplumber; used directly to write image-on
 numpy==2.5.5
 pytesseract==0.3.13 # wrapper: the Tesseract binary (with spa) is installed separately, see README
 jiwer==4.0.0
+openpyxl==3.1.5     # review workbook of the extracted tables (scripts.review_tables)
 pytest==9.2.0

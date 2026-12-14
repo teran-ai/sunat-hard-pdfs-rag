@@ -33,3 +33,17 @@ def test_scans_are_indexed_instead_of_their_originals_and_the_fixture_is_not_ind
     assert by_num(5).indexed_path == SCANNED_DIR / by_num(5).file
     assert by_num(1).indexed_path == RAW_DIR / by_num(1).file
     assert by_num(3).indexed_path is None
+
+
+def test_column_layout_is_set_by_hand_only_for_3_and_4():
+    from src.corpus import LAYOUTS
+    assert {d.num for d in DOCS if d.layout == "columns"} == {3, 4}
+    assert all(d.layout in LAYOUTS for d in DOCS)
+
+
+def test_the_validation_scan_is_never_indexed():
+    from src.corpus import VALIDATION_SCANS
+    assert [d.num for d in VALIDATION_SCANS] == [1]
+    for d in VALIDATION_SCANS:
+        assert d.validation_scan_path.parent == SCANNED_DIR / "validation"
+        assert d.indexed_path != d.validation_scan_path

@@ -88,3 +88,50 @@ def test_the_degree_fix_is_on_by_default_and_only_touches_ocr_output(tmp_path, m
     assert pages[0].ocr_raw_text == "el articulo 859 del Reglamento"
     assert pages[0].ocr_text == "el articulo 85° del Reglamento"
     assert pages[0].plumber_text == ""
+
+
+def positioned_pdf(path, items):
+    """A one-page PDF with text at given (x, y) positions, y from the bottom."""
+    stream = " ".join(f"BT /F1 11 Tf {x} {y} Td ({t}) Tj ET" for x, y, t in items)
+    objs = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> "
+        "/Contents 5 0 R >>",
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream",
+    ]
+    out, offsets = "%PDF-1.4\n", []
+    for i, body in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f"{i} 0 obj\n{body}\nendobj\n"
+    xref = len(out)
+    out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n" + "".join(f"{o:010d} 00000 n \n" for o in offsets)
+    out += f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n"
+    path.write_bytes(out.encode("latin-1"))
+    return path
+
+
+@pytest.fixture
+def two_columns(tmp_path):
+    items = [(40, 760, "NORMAS LEGALES encabezado")]
+    for i, y in enumerate((700, 686, 672)):
+        items += [(40, y, f"izquierda linea {i}"), (320, y, f"derecha linea {i}")]
+    return positioned_pdf(tmp_path / "cols.pdf", items)
+
+
+def test_layout_columns_reads_each_column_top_to_bottom(two_columns):
+    [p] = extract_layers(two_columns, layout="columns")
+    lines = [line for line in p.plumber_text.splitlines() if line.strip()]
+    assert lines == ["NORMAS LEGALES encabezado", "izquierda linea 0", "izquierda linea 1", "izquierda linea 2",
+                     "derecha linea 0", "derecha linea 1", "derecha linea 2"]
+
+
+def test_without_the_flag_nothing_is_detected_and_lines_cross_the_page(two_columns):
+    [p] = extract_layers(two_columns)
+    assert "izquierda linea 0 derecha linea 0" in p.plumber_text
+
+
+def test_unknown_layout_is_rejected(two_columns):
+    with pytest.raises(ValueError):
+        extract_layers(two_columns, layout="auto")

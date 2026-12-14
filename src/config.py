@@ -26,5 +26,9 @@ OCR_PSM: int | None = None  # option b DISCARDED: psm 4 = 74.0 % / 91.3 %, psm 6
 # option c ADOPTED: src/ocr_fix.py on OCR output only (never on text layers): #2 74.0 % -> 94.3 %, #5 unchanged.
 # Tuned on #2 itself (overfitting risk); known false positive: "artículo 119." written without °, as in #1.
 OCR_FIX_DEGREE = True
+# exp-ocr-round2 (docs/exp-ocr-round2.md), both DISCARDED: number recall #5 / #2, default = 92.3 % / 94.3 %.
+# otsu = 89.4 % / 92.7 % (0 of 8 #5 headers); degray = 94.2 % / 93.5 % (2 of 8 headers, but #2 drops).
+OCR_PREPROCESS: str | None = None   # None | "otsu" (binarize) | "degray" (shaded background -> white)
+OCR_GRAY_THRESHOLD = 150            # degray: lighter pixels become white. #5 shaded cells measure ~190, text < 128
 OCR_MIN_CHARS = 50          # a page with fewer extracted characters is OCR'd
 OCR_MIN_IMAGE_AREA = 0.5    # a page whose images cover more than this share of its area is OCR'd
