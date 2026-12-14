@@ -66,13 +66,16 @@ def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
 
 
 def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI, scale: float = config.OCR_SCALE,
-              psm: int | None = config.OCR_PSM, fix_degree: bool = config.OCR_FIX_DEGREE) -> None:
+              psm: int | None = config.OCR_PSM, fix_degree: bool = config.OCR_FIX_DEGREE,
+              preprocess: str | None = config.OCR_PREPROCESS) -> None:
     """Fill ocr_text on the pages that need it, with Tesseract (config.OCR_LANG) on the page rendered at dpi * scale.
     psm: Tesseract's --psm (None = its default). fix_degree: apply src/ocr_fix.py to the OCR output.
+    preprocess: image preprocessing before Tesseract (src/preprocess.py), only on the pages that go through OCR.
     Corrections only ever touch ocr_text: the text layers (pypdf_text, plumber_text) are never changed."""
     import pytesseract
 
     from src.ocr_fix import fix_degree_after_article
+    from src.preprocess import preprocess as prepare
     pytesseract.pytesseract.tesseract_cmd = config.TESSERACT_CMD
     options = f"--psm {psm}" if psm is not None else ""
     pdf = pdfium.PdfDocument(path)
@@ -80,6 +83,7 @@ def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI
         for p in pages:
             if p.needs_ocr:
                 img = pdf[p.page - 1].render(scale=dpi * scale / 72, grayscale=True).to_pil()
+                img = prepare(img, preprocess, config.OCR_GRAY_THRESHOLD)
                 text = pytesseract.image_to_string(img, lang=config.OCR_LANG, config=options)
                 p.ocr_raw_text = text
                 p.ocr_text = fix_degree_after_article(text)[0] if fix_degree else text
