@@ -1,0 +1,334 @@
+"""Chunks of the indexable corpus: text by citable unit, and every data table as its own markdown chunk.
+
+Base of the previous project (docs/base-proyectos-rag.md, phases 2 and 7), with these changes:
+- every data table is its own chunk (src/tables.py) and is taken out of the text (src/page_text.py);
+- the input is this repo's extraction: the per-document layout flag, and OCR (with the degree fix) on the pages that
+  need it, where headings are found by pattern only and paragraphs by blank lines;
+- metadata adds pages, the source layer and whether the document is a scan.
+
+Units: an article (or a disposition) in the norms, a numbered section in the guides, the whole page for #5. Each chunk
+starts with its route. Above CHUNK_MAX_TOKENS a unit is split between paragraphs (then sentences) with
+CHUNK_OVERLAP_TOKENS of overlap; guide sections below CHUNK_MIN_TOKENS are merged with the next one; articles never.
+"""
+import collections
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pdfplumber
+
+from src import config
+from src.corpus import DOCS, DocSpec
+from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
+from src.extract import PageExtraction, image_share, ocr_pages
+from src.lines import Line, join_wrapped, starts_paragraph
+from src.page_text import ocr_lines, page_lines, page_regions, table_region
+from src.tables import Table, data_tables, table_chunks, table_context
+from src.tokens import count_tokens
+
+INTRO = "Introducción"      # route element of the text before the first heading
+
+
+@dataclass
+class TableItem:
+    table: Table
+    context: str | None
+    context_source: str
+    rows: list[list[str | None]]
+
+
+@dataclass
+class Unit:
+    route: list[str]
+    level: int
+    heading: str | None = None
+    paragraphs: list[list[Line]] = field(default_factory=list)
+    tables: list[TableItem] = field(default_factory=list)
+    _break: bool = True
+
+    def add(self, line: Line) -> None:
+        prev = self.paragraphs[-1][-1] if self.paragraphs else None
+        if self._break or starts_paragraph(prev, line):
+            self.paragraphs.append([line])
+        else:
+            self.paragraphs[-1].append(line)
+        self._break = False
+
+    def lines(self) -> list[Line]:
+        return [ln for p in self.paragraphs for ln in p]
+
+
+# ---------- reading the document ----------
+
+def needs_ocr(page: pdfplumber.page.Page, scanned: bool) -> bool:
+    """Same triggers as the extraction report (decision 4): scans, no text layer, mostly images."""
+    if scanned:
+        return True
+    return len((page.extract_text() or "").strip()) < config.OCR_MIN_CHARS or image_share(page) > config.OCR_MIN_IMAGE_AREA
+
+
+def read_items(spec: DocSpec, rules: DocRules, path: Path | None = None) -> list[Line | TableItem]:
+    """Lines and tables of the content pages in reading order, noise removed, cut at the end marker."""
+    path = path or spec.indexed_path
+    scanned = path == spec.scanned_path and spec.scanned
+    items: list[Line | TableItem] = []
+    ocr: dict[int, str] = {}
+    with pdfplumber.open(path) as pdf:
+        first, last = rules.pages or (1, len(pdf.pages))
+        numbers = range(first, last + 1)
+        todo = [n for n in numbers if needs_ocr(pdf.pages[n - 1], scanned)]
+        if todo:
+            stubs = [PageExtraction(n, "", "", 0, 0.0, needs_ocr=True) for n in todo]
+            ocr_pages(path, stubs)
+            ocr = {p.page: p.ocr_text or "" for p in stubs}
+        for n in numbers:
+            if n in ocr:
+                page_items = [ln for ln in ocr_lines(ocr[n], n) if not rules.is_noise(ln.text)]
+            else:
+                page_items = _digital_page(pdf.pages[n - 1], spec, rules)
+            if rules.page_number_last:
+                text_lines = [i for i, it in enumerate(page_items) if isinstance(it, Line) and it.text]
+                if text_lines and re.fullmatch(r"\d{1,3}", page_items[text_lines[-1]].text):
+                    del page_items[text_lines[-1]]
+            items += page_items
+    for i, it in enumerate(items):
+        if isinstance(it, Line) and rules.is_end(it.text):
+            return items[:i]
+    return items
+
+
+def _digital_page(page: pdfplumber.page.Page, spec: DocSpec, rules: DocRules) -> list[Line | TableItem]:
+    regs = page_regions(page, spec.layout)
+    tables = []
+    for t in data_tables(page):
+        r = table_region(t, regs)
+        if r is not None and regs[r].kind == "box" and rules.skip_boxes:
+            continue
+        tables.append((r or 0, t))
+    lines = [ln for ln in page_lines(page, spec.layout, [t for _, t in tables], rules.skip_boxes)
+             if not rules.is_noise(ln.text)]
+    items: list[Line | TableItem] = list(lines)
+    for region, t in sorted(tables, key=lambda rt: (rt[0], rt[1].bbox[1]), reverse=True):
+        before = [ln for ln in lines if ln.region == region and ln.bottom <= t.bbox[1] + 1]
+        context, source, rows = table_context(t, before)
+        item = TableItem(t, context, source, rows)
+        # after the last line of its region that starts above the table
+        pos = max((k + 1 for k, it in enumerate(items)
+                   if isinstance(it, Line) and it.region == region and it.top < t.bbox[1]), default=None)
+        if pos is None:
+            pos = next((k for k, it in enumerate(items) if isinstance(it, Line) and it.region >= region), len(items))
+        items.insert(pos, item)
+    return items
+
+
+# ---------- units ----------
+
+def body_size(items: list[Line | TableItem]) -> float | None:
+    sizes = collections.Counter()
+    for it in items:
+        if isinstance(it, Line) and it.size:
+            sizes[it.size] += len(it.text)
+    return sizes.most_common(1)[0][0] if sizes else None
+
+
+def _styled(line: Line, style: str, body: float | None) -> bool:
+    if style == "none":
+        return True
+    if style == "caps":
+        letters = re.sub(r"[^A-Za-zÁÉÍÓÚÑáéíóúñ]", "", line.text.split("(")[0])
+        return bool(letters) and letters == letters.upper()
+    if line.size is None:
+        return False
+    larger = body is not None and line.size >= body + STYLE_SIZE_STEP
+    return {"larger": larger, "bold": line.bold, "styled": larger or line.bold}[style]
+
+
+def heading_of(line: Line, rules: DocRules, body: float | None):
+    for h in rules.heading_patterns():
+        if h.pattern.fullmatch(line.text) and _styled(line, h.style, body):
+            return h
+    return None
+
+
+def heading_level(line: Line, rules: DocRules, body: float | None) -> int | None:
+    h = heading_of(line, rules, body)
+    return h.level if h else None
+
+
+def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body: float | None,
+                       style: str = "none") -> bool:
+    """A heading wrapped on two lines: for norms, an all-caps line after a part or chapter; for guides, the next
+    line in the same style right below it."""
+    if not nxt.text or heading_level(nxt, rules, body) is not None or nxt.page != head.page:
+        return False
+    close = head.bottom is None or nxt.top is None or nxt.top - head.bottom <= max(head.height, 1.0)
+    if rules.kind == "norm":
+        if level <= 1 and re.search(r"[A-ZÁÉÍÓÚÑ]", nxt.text) is not None and nxt.text == nxt.text.upper():
+            return True
+        return head.bold and nxt.bold and head.size == nxt.size and close   # article title on two bold lines
+    if head.size is None or nxt.size is None or abs(head.size - nxt.size) > 0.3 or head.bold != nxt.bold:
+        return False
+    if style == "caps" and not _styled(nxt, "caps", body):
+        return False
+    return nxt.top - head.bottom <= max(head.height, 1.0)
+
+
+def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
+    body = body_size(items)
+    root = [rules.short] + ([rules.first_part] if rules.first_part else [])
+    stack: dict[int, str] = {}
+    units = [Unit(root + ([INTRO] if rules.kind != "whole" else []), 99)]
+    i = 0
+    while i < len(items):
+        it = items[i]
+        i += 1
+        if isinstance(it, TableItem):
+            units[-1].tables.append(it)
+            continue
+        if not it.text:
+            units[-1]._break = True
+            continue
+        h = heading_of(it, rules, body) if rules.kind != "whole" else None
+        level = h.level if h else None
+        if level is None:
+            units[-1].add(it)
+            continue
+        text, last, extra = it.text, it, 0
+        while i < len(items) and extra < 2 and isinstance(items[i], Line) \
+                and _continues_heading(last, items[i], level, rules, body, h.style):
+            text, last, extra, i = f"{text} {items[i].text}", items[i], extra + 1, i + 1
+        stack = {lv: h for lv, h in stack.items() if lv < level}
+        stack[level] = h.label or " ".join(text.split())
+        base = [rules.short] if level == 0 or 0 in stack else root
+        units.append(Unit(base + [stack[lv] for lv in sorted(stack)], level, " ".join(text.split())))
+    return units
+
+
+# ---------- chunks ----------
+
+def vocabulary(items: list[Line | TableItem]) -> frozenset[str]:
+    return frozenset(w.lower() for it in items if isinstance(it, Line) for w in re.findall(r"\w+", it.text))
+
+
+def paragraph_texts(unit: Unit, vocab: frozenset[str]) -> list[str]:
+    out = []
+    for para in unit.paragraphs:
+        text = ""
+        for ln in para:
+            text = join_wrapped(text, ln.text, vocab)
+        out.append(text)
+    return out
+
+
+def _pieces(paragraph: str, budget: int) -> list[str]:
+    """A paragraph over budget, cut between sentences; a sentence over budget, between words."""
+    if count_tokens(paragraph) <= budget:
+        return [paragraph]
+    out = []
+    for sentence in re.split(r"(?<=[.;:])\s+(?=[A-ZÁÉÍÓÚÑ0-9(•¿¡\-])", paragraph):
+        if count_tokens(sentence) <= budget:
+            out.append(sentence)
+            continue
+        words, cur = sentence.split(), []
+        for w in words:
+            if cur and count_tokens(" ".join(cur + [w])) > budget:
+                out.append(" ".join(cur))
+                cur = []
+            cur.append(w)
+        out.append(" ".join(cur))
+    return out
+
+
+def split_paragraphs(paragraphs: list[str], budget: int, overlap: int = config.CHUNK_OVERLAP_TOKENS) -> list[list[str]]:
+    """Groups of paragraphs within budget tokens; each group after the first starts with the last paragraphs of the
+    previous one, up to overlap tokens. Never cuts a paragraph unless it is over budget by itself."""
+    pieces = [p for para in paragraphs for p in _pieces(para, budget)]
+    groups, cur = [], []
+    for piece in pieces:
+        if cur and count_tokens("\n".join(cur + [piece])) > budget:
+            groups.append(cur)
+            tail = []
+            for q in reversed(cur):
+                if count_tokens("\n".join([q] + tail)) > overlap:
+                    break
+                tail.insert(0, q)
+            cur = tail if tail != cur and count_tokens("\n".join(tail + [piece])) <= budget else []
+        cur.append(piece)
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def merge_short(units: list[Unit], paras: list[list[str]], rules: DocRules) -> list[tuple[Unit, list[str]]]:
+    """Guides: a section under CHUNK_MIN_TOKENS joins the next one; the route kept is the more general one."""
+    out: list[tuple[Unit, list[str]]] = []
+    carry: tuple[Unit, list[str]] | None = None
+    kept = [(u, ps) for u, ps in zip(units, paras) if ps or u.tables]       # headings with nothing under them
+    for unit, ps in kept:
+        if carry:
+            prev, prev_ps = carry
+            head = [unit.heading] if unit.heading else []
+            general = len(prev.route) <= len(unit.route) and prev.route[-1] != INTRO
+            route = prev.route if general else unit.route
+            merged = Unit(route, min(prev.level, unit.level), prev.heading, prev.paragraphs + unit.paragraphs,
+                          prev.tables + unit.tables)
+            unit, ps, carry = merged, prev_ps + head + ps, None
+        short = count_tokens("\n".join(ps)) < config.CHUNK_MIN_TOKENS
+        if rules.kind == "guide" and short and unit is not kept[-1][0]:
+            carry = (unit, ps)
+            continue
+        out.append((unit, ps))
+    if carry:
+        out.append(carry)
+    return out
+
+
+def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | None = None) -> list[dict]:
+    rules = rules or RULES[spec.num]
+    items = read_items(spec, rules, path)
+    vocab = vocabulary(items)
+    units = parse_units(items, rules)
+    paras = [paragraph_texts(u, vocab) for u in units]
+    label = f"{rules.short} (#{spec.num})"
+    chunks: list[dict] = []
+
+    def emit(kind: str, text: str, unit: Unit, pages: list[int], sources: set[str], **extra) -> dict:
+        chunk = {"chunk_id": f"{spec.doc_id}-{len(chunks) + 1:04d}", "doc_id": spec.doc_id, "num": spec.num,
+                 "title": spec.title, "kind": kind, "route": " > ".join(unit.route), "unit": unit.route[-1],
+                 "page_start": min(pages), "page_end": max(pages),
+                 "source": "/".join(sorted(sources)), "scanned": spec.scanned, "layout": spec.layout,
+                 "text": text, "n_tokens": count_tokens(text), **extra}
+        chunks.append(chunk)
+        return chunk
+
+    for unit, ps in merge_short(units, paras, rules):
+        route = " > ".join(unit.route)
+        lines = unit.lines()
+        sources = {ln.source for ln in lines} or {"pdfplumber"}
+        text_chunks = []
+        if ps:
+            if count_tokens(route + "\n" + "\n".join(ps)) <= config.CHUNK_MAX_TOKENS:
+                groups = [ps]
+            else:
+                groups = split_paragraphs(ps, config.CHUNK_MAX_TOKENS - count_tokens(route + " (parte 10)") - 4)
+            for k, group in enumerate(groups, 1):
+                head = route if len(groups) == 1 else f"{route} (parte {k})"
+                text_chunks.append(emit("text", head + "\n" + "\n".join(group), unit, [ln.page for ln in lines],
+                                        sources, part=k, parts=len(groups), tables=[]))
+        for item in unit.tables:
+            t = item.table
+            texts = table_chunks(route, label, t, item.context, item.rows)
+            ids = []
+            for k, text in enumerate(texts, 1):
+                c = emit("table", text, unit, [t.page], {"pdfplumber"}, part=k, parts=len(texts),
+                         table={"page": t.page, "index": t.index, "bbox": [round(v, 1) for v in t.bbox]},
+                         context=item.context, context_source=item.context_source,
+                         table_rows=[[" ".join((c or "").split()) for c in r] for r in item.rows])
+                ids.append(c["chunk_id"])
+            for tc in text_chunks:
+                tc["tables"] += ids
+    return chunks
+
+
+def indexable() -> list[DocSpec]:
+    return [d for d in DOCS if d.indexed_path is not None]

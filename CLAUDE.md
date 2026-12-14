@@ -18,5 +18,8 @@
 .venv/Scripts/python -m scripts.make_scans          # data/raw/ -> data/scanned/ (#2, #5; fixed seed)
 TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
   .venv/Scripts/python -m scripts.extraction_report # -> docs/extraction-report.md
+.venv/Scripts/python -m scripts.download_tokenizer  # bge-m3 tokenizer.json -> data/models/ (once, pinned)
+TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
+  .venv/Scripts/python -m scripts.chunk             # -> data/processed/chunks.jsonl
 .venv/Scripts/python -m pytest -q tests/<affected test file>
 ```
