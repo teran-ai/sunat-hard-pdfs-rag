@@ -64,16 +64,22 @@ def extract_layers(path: Path, scanned: bool = False) -> list[PageExtraction]:
     return pages
 
 
-def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI) -> None:
-    """Fill ocr_text on the pages that need it, with Tesseract (config.OCR_LANG) on the page rendered at dpi."""
+def ocr_pages(path: Path, pages: list[PageExtraction], dpi: int = config.OCR_DPI, scale: float = config.OCR_SCALE,
+              psm: int | None = config.OCR_PSM, fix_degree: bool = config.OCR_FIX_DEGREE) -> None:
+    """Fill ocr_text on the pages that need it, with Tesseract (config.OCR_LANG) on the page rendered at dpi * scale.
+    psm: Tesseract's --psm (None = its default). fix_degree: apply src/ocr_fix.py afterwards."""
     import pytesseract
+
+    from src.ocr_fix import fix_degree_after_article
     pytesseract.pytesseract.tesseract_cmd = config.TESSERACT_CMD
+    options = f"--psm {psm}" if psm is not None else ""
     pdf = pdfium.PdfDocument(path)
     try:
         for p in pages:
             if p.needs_ocr:
-                img = pdf[p.page - 1].render(scale=dpi / 72, grayscale=True).to_pil()
-                p.ocr_text = pytesseract.image_to_string(img, lang=config.OCR_LANG)
+                img = pdf[p.page - 1].render(scale=dpi * scale / 72, grayscale=True).to_pil()
+                text = pytesseract.image_to_string(img, lang=config.OCR_LANG, config=options)
+                p.ocr_text = fix_degree_after_article(text)[0] if fix_degree else text
     finally:
         pdf.close()
 
