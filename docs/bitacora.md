@@ -143,3 +143,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **El reranker baja lo que la búsqueda densa traía arriba:** Q4 1→9, Q12 5→9, Q2 (art. 6) 8→13, Q16 42→37 y 21→38. Sube algunos sin llegar al top-8: Q5 25→12, Q6 15→10, Q13 23→10.
 - **Más de 512 tokens:** ninguna de las 12 fuentes perdidas lo supera. El único chunk esperado que lo supera es el de la Q10 (557), y llega en 4.º lugar, así que el truncado no explica estos fallos.
 - **Top-8 en las preguntas perdidas:** la Cartilla (#7) ocupa 3 o 4 puestos en 5 de las 8 (Q4, Q5, Q6, Q13, Q16); el D. Leg. 1269 llena su tope de 4 en la Q12.
+
+## Martes 15/12/2026 (5) · Variantes de recuperación simuladas, sin LLM (exp/rerank-variants)
+
+- `scripts.simulate_retrieval` reutiliza los rankings denso y del reranker; todas las variantes conservan los 2 extras de la base. Tokens del prompt ≈ 107 + 1,056 · tokens bge-m3, ajustado sobre la corrida base (error máx. 6 %).
+- **Base (top-8, tope 4):** 7/19 fuentes y 7/15 preguntas; prompt máx. 6 441 tokens (79 % de 8 192).
+- **top-10 y top-12 (tope 4):** 11/19 y 10/15. Ganan Q6, Q12 y Q13; prompt máx. 7 338 (90 %) y 7 846 (96 %). top-12 no gana nada sobre top-10.
+- **RRF denso+reranker (k=60):** top-8 da 10/19 y 9/15 (ganan Q12 y Q13; 5 816 tokens, 71 %); top-10 da 11/19 y 9/15 (6 634, 81 %).
+- **Tope 3, top-8:** 9/19 y 8/15 (gana Q12; 6 035, 74 %). **Sin reranker (solo denso), top-8:** 10/19 y 8/15 (gana Q12; 5 488, 67 %).
+- Ninguna variante pierde preguntas frente a la base. Q2, Q4, Q5, Q8 y Q16 no llegan en ninguna.
+- top-10 y top-12 rozan el tope de parada del 90 % de `num_ctx`, y la estimación tiene ±6 %. No se cambia la config por defecto.
