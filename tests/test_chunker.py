@@ -195,3 +195,37 @@ def test_footnotes_wait_for_the_paragraph_that_goes_on_in_the_next_page():
     assert notes_position(closed, nxt) == 0                      # the page ended a sentence: right at the start
     notes = [replace(ln("[^3]: Regulado en el Capítulo XV", 760, 8, page=4), note=True)]
     assert [x.text for x in note_block(notes)] == ["", "[^3]: Regulado en el Capítulo XV", ""]
+
+
+def chunk_dict(cid, route, text, kind="text", page=1, at=None, bbox=None):
+    from src.tokens import count_tokens
+    c = {"chunk_id": cid, "doc_id": "d", "kind": kind, "route": route, "text": f"{route}\n{text}",
+         "n_tokens": count_tokens(f"{route}\n{text}"), "page_start": page, "page_end": page, "tables": []}
+    if at:
+        c["_at"] = at
+    if bbox:
+        c.update(table={"page": page, "bbox": bbox}, text=f"{route}\nTabla 1\n\n| a | b |\n| 1 | 2 |")
+    return c
+
+
+@needs_tokenizer
+def test_a_tiny_chunk_joins_the_next_of_its_section_or_the_previous_if_last():
+    from src.chunker import merge_tiny
+    long = "Texto del cuerpo con varias palabras. " * 10
+    out = merge_tiny([chunk_dict("d-0001", "G > A", "Nota breve."), chunk_dict("d-0002", "G > A", long),
+                      chunk_dict("d-0003", "G > B", long), chunk_dict("d-0004", "G > B", "Cierre breve.")])
+    assert [c["chunk_id"] for c in out] == ["d-0001", "d-0002"]
+    assert out[0]["text"] == f"G > A\nNota breve.\n{long}"
+    assert out[1]["text"].endswith(f"{long}\nCierre breve.")
+    alone = merge_tiny([chunk_dict("d-0001", "G > Introducción", "Portada.")])
+    assert len(alone) == 1                                       # nothing of its section to join
+
+
+@needs_tokenizer
+def test_a_tiny_text_below_a_table_goes_after_its_rows():
+    from src.chunker import merge_tiny
+    note = chunk_dict("d-0001", "G > A", "* Tasa referencial 29.5%", at=(15, 545.0))
+    table = chunk_dict("d-0002", "G > A", "", kind="table", page=15, bbox=[36.7, 319.3, 444.2, 508.0])
+    out = merge_tiny([note, table])
+    assert [c["chunk_id"] for c in out] == ["d-0001"]
+    assert out[0]["text"].endswith("| 1 | 2 |\n* Tasa referencial 29.5%") and "_at" not in out[0]

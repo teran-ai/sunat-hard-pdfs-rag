@@ -42,6 +42,7 @@ TOKENIZER_SHA256 = "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810
 TOKENIZER_URL = f"https://huggingface.co/{EMBEDDING_MODEL}/resolve/{TOKENIZER_REVISION}/tokenizer.json"
 TOKENIZER_PATH = DATA_DIR / "models" / "bge-m3" / "tokenizer.json"
 CHUNK_MAX_TOKENS = 600      # starting point of the previous project; adjusted with data
+CHUNK_TINY_TOKENS = 30      # a chunk under this joins the next one of its section (the previous if last)
 CHUNK_OVERLAP_TOKENS = 80
 CHUNK_MIN_TOKENS = 100      # guide sections below this are merged with the next one (articles never are)
 TABLE_CONTEXT_MAX_TOKENS = 80

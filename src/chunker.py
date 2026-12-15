@@ -401,7 +401,8 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
             for k, group in enumerate(groups, 1):
                 head = route if len(groups) == 1 else f"{route} (parte {k})"
                 text_chunks.append(emit("text", head + "\n" + "\n".join(group), unit, [ln.page for ln in lines],
-                                        sources, part=k, parts=len(groups), tables=[]))
+                                        sources, part=k, parts=len(groups), tables=[],
+                                        _at=(lines[0].page, lines[0].top) if lines else None))
         for item in unit.tables:
             t = item.table
             t_route = item.route or unit.route
@@ -415,7 +416,51 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
                 ids.append(c["chunk_id"])
             for tc in text_chunks:
                 tc["tables"] += ids
-    return chunks
+    return merge_tiny(chunks)
+
+
+def _joined(target: dict, body: str, before: bool) -> str:
+    """The target's text with a body added at its end, or right before its content (after the route line; for a
+    table, after its header block)."""
+    if not before:
+        return f"{target['text']}\n{body}"
+    head, sep, rest = target["text"].partition("\n\n" if target["kind"] == "table" else "\n")
+    return f"{head}{sep}{body}\n{rest}" if target["kind"] != "table" else f"{head}\n{body}{sep}{rest}"
+
+
+def merge_tiny(chunks: list[dict], tiny: int = config.CHUNK_TINY_TOKENS) -> list[dict]:
+    """A chunk under `tiny` tokens joins the next chunk of its section (same route), or the previous one if it is the
+    last; never past CHUNK_MAX_TOKENS. Its text goes where it was on the page: a text below a table goes after the
+    table's rows. The ids are numbered again."""
+    out = list(chunks)
+    for c in chunks:
+        if c["n_tokens"] >= tiny or "\n" not in c["text"]:
+            continue
+        i = out.index(c)
+        same = [k for k, o in enumerate(out) if o is not c and o["route"] == c["route"]]
+        nxt = next((k for k in same if k > i), None)
+        k = nxt if nxt is not None else next((k for k in reversed(same) if k < i), None)
+        if k is None:
+            continue
+        target, body = out[k], c["text"].split("\n", 1)[1]
+        before = k > i
+        if target["kind"] == "table" and c.get("_at") and c["_at"][0] == target["table"]["page"]:
+            before = c["_at"][1] is not None and c["_at"][1] < target["table"]["bbox"][1]
+        text = _joined(target, body, before)
+        if count_tokens(text) > config.CHUNK_MAX_TOKENS:
+            continue
+        target.update(text=text, n_tokens=count_tokens(text), page_start=min(target["page_start"], c["page_start"]),
+                      page_end=max(target["page_end"], c["page_end"]))
+        out.remove(c)
+    ids = {}
+    for n, c in enumerate(out, 1):
+        old, c["chunk_id"] = c["chunk_id"], f"{c['doc_id']}-{n:04d}"
+        ids[old] = c["chunk_id"]
+        c.pop("_at", None)
+    for c in out:
+        if "tables" in c:
+            c["tables"] = [ids[t] for t in c["tables"] if t in ids]
+    return out
 
 
 def indexable() -> list[DocSpec]:
