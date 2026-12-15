@@ -153,3 +153,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Tope 3, top-8:** 9/19 y 8/15 (gana Q12; 6 035, 74 %). **Sin reranker (solo denso), top-8:** 10/19 y 8/15 (gana Q12; 5 488, 67 %).
 - Ninguna variante pierde preguntas frente a la base. Q2, Q4, Q5, Q8 y Q16 no llegan en ninguna.
 - top-10 y top-12 rozan el tope de parada del 90 % de `num_ctx`, y la estimación tiene ±6 %. No se cambia la config por defecto.
+
+## Martes 15/12/2026 (6) · Corridas A y B con LLM (exp/rerank-variants)
+
+- **Prueba de VRAM:** `num_ctx` 12288 queda 100 % en GPU, con 23,8 de 24,5 GB, igual que con 8192. Un prompt de 7 417 tokens tarda 4,0 s, frente a 3,4 s para uno de 4 925 con 8192.
+- **Código:** `eval.run --top-k --num-ctx --ranking --base`. Los defaults no cambian. Con `--base` se marca «cambió vs base» y se copia el veredicto base en las filas iguales. Ambas corridas, commit 3c24ce1.
+- **A · top-10, tope 4, `num_ctx` 12288:** 96,9 s; prompt máx. 7 293 tokens (59 %); `retrieval_recall` medio 0,70 (base 0,47). Cambian 9 de 18 respuestas: Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q11, Q17.
+- **B · RRF denso+reranker (k=60), top-8, `num_ctx` 8192:** 105,8 s; prompt máx. 5 861 (72 %); `retrieval_recall` 0,63. Cambian 11 de 18: Q1, Q3, Q4, Q5, Q6, Q8, Q9, Q10, Q11, Q12, Q17.
+- Q12 y Q13 entran en el contexto de A, pero su respuesta no cambia, así que heredan su veredicto (✅ y ❌).
+- **Ojo:** no hay medida de ruido. Un cambio de respuesta puede venir del contexto o de la variación del LLM. Falta la calificación de las filas cambiadas.
