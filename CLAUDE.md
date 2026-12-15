@@ -24,5 +24,6 @@ TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
 TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
   .venv/Scripts/python -m scripts.chunk             # -> data/processed/chunks.jsonl
 .venv/Scripts/python -m scripts.report_chunks         # summary + checks of the chunks (exit 1 if one fails)
+HF_HUB_OFFLINE=1 .venv/Scripts/python -m src.index    # chunks -> Chroma (data/index/), pinned bge-m3
 .venv/Scripts/python -m pytest -q tests/<affected test file>
 ```
