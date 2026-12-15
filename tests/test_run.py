@@ -1,0 +1,62 @@
+from openpyxl import Workbook, load_workbook
+import pytest
+
+from eval import run as run_mod
+
+
+def write_set(path, rows):
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["id", "question", "type", "expected_answer", "expected_sources", "evidence", "must_say", "must_not_say",
+               "verified"])
+    for r in rows:
+        ws.append(r)
+    wb.save(path)
+
+
+def test_load_rows_keeps_only_frozen_rows_as_text(tmp_path):
+    path = tmp_path / "set.xlsx"
+    write_set(path, [[1, "¿UIT?", "guide", "S/ 5 350", "Cartilla 2025 p. 3", None, "5350", None, "CONGELADO"],
+                     [2, "¿Otra?", "guide", "x", "", None, "", None, "BORRADOR"]])
+    rows = run_mod.load_rows(path)
+    assert [r["id"] for r in rows] == ["1"] and rows[0]["evidence"] == "" and rows[0]["must_not_say"] == ""
+
+
+def record(**kw):
+    checks = {"failed": [], "must_say_missing_full": [], "must_say_missing_raw": [], "must_not_say_found_full": [],
+              "must_not_say_found_raw": [], "sources_not_retrieved": [], "sources_not_cited": [],
+              "retrieval_recall": 1.0, "citation_recall": 1.0, "coverage_ok": True, "coverage_expected": "full"}
+    base = {"id": "1", "type": "guide", "question": "¿UIT?", "text": "S/ 5 350 (Cartilla, p. 3).", "raw": "S/ 5 350",
+            "coverage": "full", "t_search": 0.5, "t_generate": 3.0, "prompt_tokens": 4000,
+            "row": {"expected_answer": "S/ 5 350", "expected_sources": "Cartilla 2025 p. 3", "evidence": "…",
+                    "must_say": "5350", "must_not_say": ""},
+            "retrieved": [{"label": "A", "chunk_id": "cartilla-2025-0001", "score": 0.914, "kind": "text",
+                           "citation": "(Cartilla Renta Tercera Categoría 2025, p. 3)", "cited": True,
+                           "route": "Cartilla Renta Tercera Categoría 2025 > 1. GENERALIDADES"}],
+            "checks": checks}
+    return base | kw
+
+
+def test_retrieved_lines_give_citation_route_kind_score_and_cited():
+    assert run_mod.retrieved_lines(record()) == \
+        "[A] (Cartilla Renta Tercera Categoría 2025, p. 3) · 1. GENERALIDADES · text · 0.914 · citado"
+
+
+def test_workbook_has_the_manual_columns_and_the_configuration(tmp_path):
+    path = tmp_path / "r.xlsx"
+    run_mod.write_xlsx(path, [record(), record(id="2", type="out_of_scope")], {"label": "baseline", "llm": "gemma"})
+    wb = load_workbook(path)
+    head = [c.value for c in wb["results"][1]]
+    assert head[:4] == ["id", "type", "question", "answer (full)"] and head[-2:] == ["Veredicto", "Nota"]
+    assert wb["results"].max_row == 3 and wb["results"].data_validations.dataValidation[0].formula1 == '"✅,⚠️,❌"'
+    sm = [[c.value for c in row] for row in wb["summary"].iter_rows()]
+    assert ["label", "baseline"] == sm[0][:2] and ["llm", "gemma"] == sm[1][:2]
+    assert ["total", 2, 0, 1.0, 1.0, 2] in [row[:6] for row in sm]
+
+
+def test_a_prompt_close_to_num_ctx_stops_the_run(monkeypatch):
+    class A:
+        prompt_tokens = 7400
+    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q: A())
+    with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):
+        run_mod.ask({"id": "1", "question": "¿?"}, [])
