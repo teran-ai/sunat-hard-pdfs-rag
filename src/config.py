@@ -65,6 +65,10 @@ MAX_EXTRA_CHUNKS = 2
 QUERY_REWRITE = False
 REWRITE_VARIANTS = 3
 RRF_K = 60
+# Ranking of the candidates: "rerank" (the reranker's order, default) or "rrf" (RRF of the dense and the reranker
+# ranks, k=RRF_K; experiment exp-rrf, docs/bitacora.md 2026-12-15).
+RANKING = "rerank"
+RANKINGS = ("rerank", "rrf")
 
 INDEX_DIR = DATA_DIR / "index"
 COLLECTION = "sunat_rmt"
