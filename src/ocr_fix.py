@@ -22,29 +22,34 @@ _NUMBER_SIGN = re.compile(r"(?P<lead>)\bN(?P<num>)9(?=\s+\d)")
 _RULES = ((_DEGREE_AFTER_ARTICLE, "{num}°"), (_SECOND_OF_PLURAL, "{num}°"), (_NUMBER_SIGN, "N°"))
 
 
-def _matches(text: str) -> list[tuple[re.Match, str]]:
-    """Every match of the rules, in text order, with its replacement for the part after the lead."""
-    found = [(m, fmt.format(num=m.group("num"))) for rx, fmt in _RULES for m in rx.finditer(text)
-             if rx is not _SECOND_OF_PLURAL or int(m.group("num")) > int(m.group("first"))]
-    return sorted(found, key=lambda mf: mf[0].start())
+def _passes(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """The rules applied one after the other, each on the output of the one before (the plural rule needs the degree
+    of the first article, which the first rule may have restored: "789 y 840" -> "78° y 840" -> "78° y 84°").
+    Returns the fixed text and every replacement as (as read, fixed)."""
+    done: list[tuple[str, str]] = []
+    for rx, fmt in _RULES:
+        out, pos = [], 0
+        for m in rx.finditer(text):
+            if rx is _SECOND_OF_PLURAL and int(m.group("num")) <= int(m.group("first")):
+                continue
+            start, fixed = m.start() + len(m.group("lead")), fmt.format(num=m.group("num"))
+            out += [text[pos:start], fixed]
+            done.append((text[start:m.end()], fixed))
+            pos = m.end()
+        text = "".join(out) + text[pos:]
+    return text, done
 
 
 def fix_degree_after_article(text: str) -> tuple[str, int]:
     """Text with "artículo 859" -> "artículo 85°" (and the other rules), and the number of replacements made."""
-    out, pos, n = [], 0, 0
-    for m, fixed in _matches(text):
-        start = m.start() + len(m.group("lead"))
-        if start < pos:
-            continue
-        out += [text[pos:start], fixed]
-        pos, n = m.end(), n + 1
-    return "".join(out) + text[pos:], n
+    fixed, done = _passes(text)
+    return fixed, len(done)
 
 
 def degree_fix_replacements(text: str) -> list[tuple[str, str]]:
-    """What fix_degree_after_article would replace, as (as read, fixed): ("859", "85°"), ("N9", "N°").
+    """What fix_degree_after_article would replace, as (as read, fixed): ("859", "85°"), ("N9", "N°"), rule by rule.
     Read-only: used to check each replacement against a reference text."""
-    return [(m.group(0)[len(m.group("lead")):], fixed) for m, fixed in _matches(text)]
+    return _passes(text)[1]
 
 
 _ARTICLE_RX = re.compile(r"\b(?:[Aa]rt[íi]culos?|ART[ÍI]CULOS?|[Aa]rt\.)\s+(\d{1,4})([°º])?")

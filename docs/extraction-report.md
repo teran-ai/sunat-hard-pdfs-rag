@@ -27,7 +27,7 @@ extraídos quedan en `data/processed/extraction/` (fuera de git).
 | # | Rol | Archivo analizado | Págs. | Vacías | Chars pypdf | Chars pdfplumber | Tablas | Págs. OCR | Chars OCR | CER | WER | CER norm. | WER norm. | Recall sin corr. | Recall números |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | #1 | indexable | `raw/rmt-dl1269-sunat.pdf` | 11 | 0 | 19 801 | 19 222 | 1 | 0 | 0 | — | — | — | — | — | — |
-| #2 | indexable (escaneado) | `scanned/rmt-ds403-2016-ef-reglamento.pdf` | 9 | 9 | 0 | 0 | 0 | 9 | 17 980 | 0,4 % | 2,1 % | 0,3 % | 1,6 % | 74,0 % (91/123) | 96,7 % (119/123) |
+| #2 | indexable (escaneado) | `scanned/rmt-ds403-2016-ef-reglamento.pdf` | 9 | 9 | 0 | 0 | 0 | 9 | 17 980 | 0,4 % | 2,1 % | 0,3 % | 1,6 % | 74,0 % (91/123) | 97,6 % (120/123) |
 | #3 | fixture | `raw/rmt-dl1269-el-peruano.pdf` | 4 | 0 | 25 522 | 25 096 | 1 | 0 | 0 | — | — | — | — | — | — |
 | #4 | indexable | `raw/rs386-2025-cronograma-renta-anual-2025.pdf` | 3 | 0 | 18 028 | 17 738 | 2 | 0 | 0 | — | — | — | — | — | — |
 | #5 | indexable (escaneado) | `scanned/rs281-2022-anexo1-cronograma-mensual.pdf` | 1 | 1 | 0 | 0 | 0 | 1 | 3 700 | 10,1 % | 26,8 % | 7,1 % | 13,6 % | 92,3 % (96/104) | 92,3 % (96/104) |
@@ -44,7 +44,7 @@ Reglas generales: el número tras "artículo" que termina en 9 o %; el segundo d
 o %, si queda mayor que el primero), y "N9" + espacio + número → "N°". Las dos últimas (2026-12-15) no
 cambian nada en el texto de ningún original digital.
 
-- **#2:** 74,0 % (91/123) sin corrección → 96,7 % (119/123) con corrección.
+- **#2:** 74,0 % (91/123) sin corrección → 97,6 % (120/123) con corrección.
 - **#5:** 92,3 % (96/104) sin corrección → 92,3 % (96/104) con corrección.
 - **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide.
 - **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° ("artículo 119.", como
@@ -92,7 +92,7 @@ cambian nada en el texto de ningún original digital.
 | 4 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 854 | 0,2 % | 0,9 % | 0,1 % | 0,7 % | 70,0 % (7/10) | 90,0 % (9/10) |
 | 5 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 359 | 0,2 % | 1,0 % | 0,0 % | 0,2 % | 88,9 % (8/9) | 100,0 % (9/9) |
 | 6 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 256 | 0,8 % | 2,6 % | 0,6 % | 2,5 % | 68,4 % (13/19) | 94,7 % (18/19) |
-| 7 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 341 | 0,4 % | 2,1 % | 0,3 % | 1,8 % | 75,0 % (18/24) | 95,8 % (23/24) |
+| 7 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 341 | 0,4 % | 2,1 % | 0,3 % | 1,8 % | 75,0 % (18/24) | 100,0 % (24/24) |
 | 8 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 2 553 | 0,5 % | 2,6 % | 0,4 % | 2,3 % | 52,9 % (9/17) | 94,1 % (16/17) |
 | 9 | 0 | 0 ⚠️ | 0 | 100,0 % | sí | 734 | 1,0 % | 5,0 % | 0,6 % | 3,3 % | 0,0 % (0/4) | 100,0 % (4/4) |
 

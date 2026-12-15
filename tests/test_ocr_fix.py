@@ -42,6 +42,11 @@ def test_fixes_the_second_article_of_a_plural_and_a_number_sign(ocr, fixed):
     assert fix_degree_after_article(ocr) == (fixed, 1)
 
 
+def test_the_plural_rule_sees_the_degree_the_first_rule_restored():
+    assert fix_degree_after_article("Sustitúyase los artículos 789 y 840 del Reglamento") == (
+        "Sustitúyase los artículos 78° y 84° del Reglamento", 2)
+
+
 @pytest.mark.parametrize("text", [
     "los artículos 78 y 840 del TUO",     # the first has no °: a 0 may be real
     "los artículos 78° y 84° del TUO",    # already right
