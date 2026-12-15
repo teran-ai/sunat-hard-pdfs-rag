@@ -127,3 +127,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Corrida única de las 18 preguntas:** 92 s. Prompt máx. 6 426 tokens (78 % de `num_ctx`; parada al 90 %).
 - **Chequeos automáticos:** 13 de 18 preguntas fallan algún chequeo; `retrieval_recall` medio 0,47 y `citation_recall` 0,33; cobertura como se esperaba en 13 de 18. Son ayuda, no veredicto: falta la calificación manual en `eval/results/2026-12-15_baseline.xlsx`.
 - La fuente esperada por página («Carpeta RMT p. 3») acepta cualquier chunk de esa página: el `retrieval_recall` es laxo en las guías.
+
+## Martes 15/12/2026 (3) · Calificación manual de la línea base
+
+- **Cifra base: ✅ 8 · ⚠️ 4 · ❌ 6 de 18.** Calificación de Carlos en `eval/results/2026-12-15_baseline.xlsx`.
+- **No recuperó la fuente esperada: Q2, Q4, Q5, Q13 y Q16.** En la Q4 citó en su lugar la tabla de tasas de la Cartilla p. 63. La Q13 estaba en la lista de «no cubren» con fuentes recuperadas, pero no llegó el D. Leg. 1269 art. 7 (retrieval 0).
+- **«No cubren» por error con la fuente recuperada: Q7.** La Q13 también respondió «no cubren», pero sin fuente.
+- **Cronograma equivocado citando la Cartilla p. 6: Q5, Q6 y Q11.** La Q5 da la fecha de los no MYPE, la Q6 no precisa el dígito 3 y la Q11 responde fechas de la declaración anual a una pregunta sobre la mensual.
+- **Lección para el set ciego:** la Q6 («no soy MYPE») es ambigua, porque la Ley 31940 también cubre a las personas naturales. Las preguntas ciegas deben fijar el sujeto sin dejar otra lectura.
