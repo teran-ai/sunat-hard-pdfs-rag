@@ -117,3 +117,21 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - Carlos verificó Q10 y Q11 contra los PDF originales. Q11 debe fallar: el OCR perdió la cabecera de dígitos de la tabla del #5.
 - **Congelado el 15/12/2026:** las 18 filas pasan a CONGELADO y el set no se modifica durante los experimentos.
 - Pendiente: un set ciego de 5-6 preguntas, escrito aparte más adelante.
+
+## Martes 15/12/2026 (2) · Línea base: indexado, recuperación y una corrida del set (feat/baseline)
+
+- **Config (la final del proyecto anterior, sin cambios):** `BAAI/bge-m3` @5617a9f61b en Chroma, coseno, y `bge-reranker-v2-m3` @953dc6f6f8 (`max_length` 512, fp16). 50 candidatos → top-8 con máx. 4 por documento, + hasta 2 extra con tope 6. Multi-query apagada.
+- **LLM y prompt:** `gemma4:26b` en Ollama (temp. 0, seed 42, `num_ctx` 8192, sin thinking). Prompt `answer_es.txt` (sha256 da35794d38ff): reglas 1-6 y 10-11 del original palabra por palabra; fuera las 7-9.
+- **Versiones:** torch 2.15.0+cu134, sentence-transformers 6.3.0, transformers 5.26.0, chromadb 1.5.9 y tokenizers 0.23.3. Commit 7111695; chunks sha256 d7d23a00c5a1. Índice: 297 chunks (198 texto, 99 tabla).
+- **Reranker y longitud:** 82 de los 297 chunks pasan de 512 tokens y el reranker los trunca: 66 de 198 de texto (57 del #7) y 16 de 99 tablas (8 del #8). Es una posible causa de fallos del reranker; no se cambia en la línea base.
+- **Corrida única de las 18 preguntas:** 92 s. Prompt máx. 6 426 tokens (78 % de `num_ctx`; parada al 90 %).
+- **Chequeos automáticos:** 13 de 18 preguntas fallan algún chequeo; `retrieval_recall` medio 0,47 y `citation_recall` 0,33; cobertura como se esperaba en 13 de 18. Son ayuda, no veredicto: falta la calificación manual en `eval/results/2026-12-15_baseline.xlsx`.
+- La fuente esperada por página («Carpeta RMT p. 3») acepta cualquier chunk de esa página: el `retrieval_recall` es laxo en las guías.
+
+## Martes 15/12/2026 (3) · Calificación manual de la línea base
+
+- **Cifra base: ✅ 8 · ⚠️ 4 · ❌ 6 de 18.** Calificación de Carlos en `eval/results/2026-12-15_baseline.xlsx`.
+- **No recuperó la fuente esperada: Q2, Q4, Q5, Q13 y Q16.** En la Q4 citó en su lugar la tabla de tasas de la Cartilla p. 63. La Q13 estaba en la lista de «no cubren» con fuentes recuperadas, pero no llegó el D. Leg. 1269 art. 7 (retrieval 0).
+- **«No cubren» por error con la fuente recuperada: Q7.** La Q13 también respondió «no cubren», pero sin fuente.
+- **Cronograma equivocado citando la Cartilla p. 6: Q5, Q6 y Q11.** La Q5 da la fecha de los no MYPE, la Q6 no precisa el dígito 3 y la Q11 responde fechas de la declaración anual a una pregunta sobre la mensual.
+- **Lección para el set ciego:** la Q6 («no soy MYPE») es ambigua, porque la Ley 31940 también cubre a las personas naturales. Las preguntas ciegas deben fijar el sujeto sin dejar otra lectura.

@@ -7,7 +7,8 @@
   links and sha256: `src/corpus.py`.
 - Reports and logs carry metrics and decisions, never excerpts of the documents.
   Only exception, `eval/`: quotes of at most 2 lines per question, with doc and page, as evidence of the
-  expected answer. Every other report and log stays without excerpts.
+  expected answer; and `eval/results/` may hold the LLM's full answers as evidence of the figures. Every other
+  report and log stays without excerpts.
 - Commits in English, one per change. Push is done by a person.
 - One experiment at a time; the default does not change without approval.
 - Before changing something, inspect and show the data.
@@ -24,5 +25,6 @@ TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
 TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
   .venv/Scripts/python -m scripts.chunk             # -> data/processed/chunks.jsonl
 .venv/Scripts/python -m scripts.report_chunks         # summary + checks of the chunks (exit 1 if one fails)
+HF_HUB_OFFLINE=1 .venv/Scripts/python -m src.index    # chunks -> Chroma (data/index/), pinned bge-m3
 .venv/Scripts/python -m pytest -q tests/<affected test file>
 ```

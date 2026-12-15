@@ -9,3 +9,9 @@ jiwer==4.0.0
 tokenizers==0.23.3  # counts tokens with bge-m3's tokenizer.json (no transformers, no torch)
 openpyxl==3.1.5     # review workbook of the extracted tables (scripts.review_tables)
 pytest==9.2.0
+# Retrieval and answers (same pins as peru-university-regulations-rag, final configuration).
+chromadb==1.5.9
+sentence-transformers==6.3.0
+transformers==5.26.0
+# torch is not pinned here: PyPI on Windows only ships the CPU build. For the GPU:
+#   .venv/Scripts/python -m pip install "torch==2.15.0+cu134" --index-url https://download.pytorch.org/whl/cu134
