@@ -47,3 +47,42 @@ CHUNK_OVERLAP_TOKENS = 80
 CHUNK_MIN_TOKENS = 100      # guide sections below this are merged with the next one (articles never are)
 TABLE_CONTEXT_MAX_TOKENS = 80
 CHUNKS_PATH = DATA_DIR / "processed" / "chunks.jsonl"
+
+# Retrieval and answers: the final configuration of peru-university-regulations-rag (its config.py and
+# docs/base-proyectos-rag.md, section 6), reused as is for the baseline. Models are loaded from the local Hugging Face
+# cache at a pinned revision; set HF_HUB_OFFLINE=1 so nothing is downloaded.
+EMBEDDING_REVISION = TOKENIZER_REVISION
+EMBEDDING_BATCH_SIZE = 16
+RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"   # Apache-2.0, no trust_remote_code
+RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+RERANKER_MAX_LENGTH = 512   # longer (question, chunk) pairs are truncated: see docs/bitacora.md (baseline)
+RERANK_CANDIDATES = 50
+TOP_K = 8
+MAX_PER_DOC = 4             # at most this many chunks of one document in the top-k; None or 0 = off
+EXTRA_CAP: int | None = 6   # then up to MAX_EXTRA_CHUNKS more that a cap of EXTRA_CAP per document lets in
+MAX_EXTRA_CHUNKS = 2
+# Multi-query, OFF in the final configuration (failed in both previous projects); kept as an experiment.
+QUERY_REWRITE = False
+REWRITE_VARIANTS = 3
+RRF_K = 60
+
+INDEX_DIR = DATA_DIR / "index"
+COLLECTION = "sunat_rmt"
+
+OLLAMA_URL = "http://localhost:11434"
+LLM_MODEL = "gemma4:26b"
+LLM_TEMPERATURE = 0
+LLM_SEED = 42
+LLM_NUM_CTX = 8192          # a prompt that reaches it is an error (prompt_eval_count)
+LLM_THINK = False
+LLM_TIMEOUT_S = 300
+PROMPTS_DIR = ROOT / "prompts"
+PROMPT_TEMPLATE = PROMPTS_DIR / "answer_es.txt"
+REWRITE_PROMPT = PROMPTS_DIR / "rewrite_es.txt"
+
+
+def embedding_device() -> str:
+    """'cuda' when a CUDA build of torch sees a GPU, otherwise 'cpu'. A function so that importing config does not
+    import torch."""
+    import torch
+    return "cuda" if torch.cuda.is_available() else "cpu"
