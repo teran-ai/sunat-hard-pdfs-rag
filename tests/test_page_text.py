@@ -112,21 +112,21 @@ def chars_of(*runs):
 def test_raised_small_digits_become_footnote_calls():
     from src.page_text import mark_superscripts
     line = chars_of(("Ley Nº 28424", 11, 100), ("3", 6.4, 95.5), (" y normas", 11, 100))
-    assert mark_superscripts("Ley Nº 284243 y normas", line) == "Ley Nº 28424[^3] y normas"
+    assert mark_superscripts("Ley Nº 284243 y normas", line, 45) == "Ley Nº 28424[^45.3] y normas"
     two = chars_of(("RER", 11, 100), ("3", 6.4, 95.5), (" ", 11, 100), ("4", 6.4, 95.5))
-    assert mark_superscripts("RER3 4", two) == "RER[^3][^4]"
+    assert mark_superscripts("RER3 4", two, 4) == "RER[^4.3][^4.4]"
     fi = {"text": "fi", "size": 11, "bottom": 100, "x0": 80.0, "top": 89}
     ligature = chars_of(("Simpli", 11, 100)) + [fi, dict(fi)] + chars_of(("2", 6.4, 95.5))  # one glyph, drawn twice
-    assert mark_superscripts("Simplifi2", ligature) == "Simplifi[^2]"
+    assert mark_superscripts("Simplifi2", ligature, 4) == "Simplifi[^4.2]"
 
 
 def test_digits_on_the_baseline_or_with_small_raised_letters_are_left_alone():
     from src.page_text import mark_superscripts
-    assert mark_superscripts("Ley 28424", chars_of(("Ley 28424", 11, 100))) == "Ley 28424"
+    assert mark_superscripts("Ley 28424", chars_of(("Ley 28424", 11, 100)), 1) == "Ley 28424"
     small_on_baseline = chars_of(("artículo ", 11, 100), ("3", 6.4, 100))
-    assert mark_superscripts("artículo 3", small_on_baseline) == "artículo 3"
+    assert mark_superscripts("artículo 3", small_on_baseline, 1) == "artículo 3"
     other_text = chars_of(("Fecha ", 10.5, 100), ("27 de mayo", 7, 95))
-    assert mark_superscripts("Fecha 27 de mayo", other_text) == "Fecha 27 de mayo"
+    assert mark_superscripts("Fecha 27 de mayo", other_text, 1) == "Fecha 27 de mayo"
 
 
 def note_line(text, top, size):
@@ -136,13 +136,13 @@ def note_line(text, top, size):
 
 def test_footnotes_are_the_small_numbered_lines_at_the_bottom_called_on_the_page():
     from src.page_text import footnote_lines
-    lines = [note_line("Ley General[^1] y Ley[^2].", 100, 11), note_line("2. Una lista del cuerpo.", 120, 11),
+    lines = [note_line("Ley General[^1.1] y Ley[^1.2].", 100, 11), note_line("2. Una lista del cuerpo.", 120, 11),
              note_line("1 Primera nota", 700, 8), note_line("1. lista dentro de la nota", 710, 8),
-             note_line("[^2] Segunda nota", 720, 8), note_line("12", 800, 9)]
+             note_line("[^1.2] Segunda nota", 720, 8), note_line("12", 800, 9)]
     out = footnote_lines(lines, body=11)
     assert [ln.note for ln in out] == [False, False, True, True, True, False]
-    assert [ln.text for ln in out if ln.note] == ["[^1]: Primera nota", "1. lista dentro de la nota",
-                                                  "[^2]: Segunda nota"]
+    assert [ln.text for ln in out if ln.note] == ["[^1.1]: Primera nota", "1. lista dentro de la nota",
+                                                  "[^1.2]: Segunda nota"]
 
 
 def test_no_footnotes_without_a_numbered_note_called_on_the_page():

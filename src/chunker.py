@@ -98,7 +98,7 @@ def notes_position(items: list[Line | TableItem], page: list[Line | TableItem]) 
     """Where the footnotes of the previous page go in this one: at its start, unless the last paragraph of the previous
     page goes on here (no final punctuation); then right after that paragraph ends."""
     prev = next((it for it in reversed(items) if isinstance(it, Line) and it.text and not it.note), None)
-    if prev is None or re.sub(r"\[\^\d+\]", "", prev.text).rstrip()[-1:] in TITLE_END:
+    if prev is None or re.sub(r"\[\^[\d.]+\]", "", prev.text).rstrip()[-1:] in TITLE_END:
         return 0
     for k, it in enumerate(page):
         if not isinstance(it, Line) or not it.text or starts_paragraph(prev, it):

@@ -7,7 +7,7 @@ from src.chunker import chunk_document, merge_short, paragraph_texts, parse_unit
 from src.corpus import DOCS, DocSpec
 from src.doc_rules import NORM_HEADINGS, RULES, DocRules
 from src.lines import Line
-from tests.pdfs import grid, make_pdf
+from tests.pdfs import grid, make_pages, make_pdf
 
 needs_tokenizer = pytest.mark.skipif(not config.TOKENIZER_PATH.exists(), reason="run scripts.download_tokenizer")
 NORM = DocRules("D. Leg. 1", "norm", first_part="Decreto",
@@ -187,14 +187,14 @@ def test_norm_titles_do_not_take_the_guide_rule():
 
 def test_footnotes_wait_for_the_paragraph_that_goes_on_in_the_next_page():
     from src.chunker import note_block, notes_position
-    end = [ln("b) El Régimen Especial - RER[^3]", 700, 11, page=4)]
+    end = [ln("b) El Régimen Especial - RER[^4.3]", 700, 11, page=4)]
     nxt = [ln("Sin embargo, si estos contribuyentes", 35, 11, page=5), ln("hubiesen ingresado al RMT.", 49, 11, page=5),
            ln("1.4 MEDIOS Y PLAZOS", 103, 11, page=5)]
     assert notes_position(end, nxt) == 2                         # after the paragraph that goes on
     closed = [ln("y el 31 de diciembre de 2025.", 700, 11, page=4)]
     assert notes_position(closed, nxt) == 0                      # the page ended a sentence: right at the start
-    notes = [replace(ln("[^3]: Regulado en el Capítulo XV", 760, 8, page=4), note=True)]
-    assert [x.text for x in note_block(notes)] == ["", "[^3]: Regulado en el Capítulo XV", ""]
+    notes = [replace(ln("[^4.3]: Regulado en el Capítulo XV", 760, 8, page=4), note=True)]
+    assert [x.text for x in note_block(notes)] == ["", "[^4.3]: Regulado en el Capítulo XV", ""]
 
 
 def chunk_dict(cid, route, text, kind="text", page=1, at=None, bbox=None):
@@ -229,3 +229,25 @@ def test_a_tiny_text_below_a_table_goes_after_its_rows():
     out = merge_tiny([note, table])
     assert [c["chunk_id"] for c in out] == ["d-0001"]
     assert out[0]["text"].endswith("| 1 | 2 |\n* Tasa referencial 29.5%") and "_at" not in out[0]
+
+
+@needs_tokenizer
+def test_a_chunk_over_two_pages_keeps_apart_the_notes_with_the_same_number(tmp_path):
+    body = 11
+    page1 = [(40, 60, "1. REGIMEN ESPECIAL", 16), (40, 100, "El regimen especial RER", body), (163, 100, "1", 6.4),
+             (40, 114, "sigue vigente para los contribuyentes que", body),
+             (40, 700, "1 Regulado en el Capitulo XV de la Ley.", 8)]
+    page2 = [(40, 60, "lo eligieron durante el ejercicio.", body),
+             (40, 90, "Tambien se aplica la Ley General", body), (217, 90, "1", 6.4),
+             (40, 104, "a los demas contribuyentes del pais.", body),
+             (40, 700, "1 Articulo 4 del Decreto Legislativo 1269.", 8)]
+    pdf = make_pages(tmp_path / "guia.pdf", [page1, page2])
+    spec = DocSpec(98, "guia-test", "Guía de prueba", "indexable", "", "guia.pdf", 2, "")
+    rules = DocRules("Guía", "guide", headings=((1, r"\d+\.\s+[A-Z].*", "larger"),))
+    [chunk] = chunk_document(spec, pdf, rules)
+    assert (chunk["page_start"], chunk["page_end"]) == (1, 2)
+    assert chunk["text"].splitlines()[1:] == [
+        "El regimen especial RER[^1.1] sigue vigente para los contribuyentes que lo eligieron durante el ejercicio.",
+        "[^1.1]: Regulado en el Capitulo XV de la Ley.",
+        "Tambien se aplica la Ley General[^2.1] a los demas contribuyentes del pais.",
+        "[^2.1]: Articulo 4 del Decreto Legislativo 1269."]

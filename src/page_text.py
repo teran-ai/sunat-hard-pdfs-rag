@@ -14,7 +14,7 @@ from src.tables import Table
 BOLD_FONT = re.compile(r"Bold|Black|Heavy|Medium|Semibold|Demi", re.IGNORECASE)
 SUPERSCRIPT_SHRINK = 0.8   # a superscript is at most this share of the median size of its line...
 SUPERSCRIPT_RISE = 0.2     # ...and its bottom is this share of that size or more above the line's baseline
-NOTE_START = re.compile(r"^(?:\[\^(\d{1,2})\]\s*|(\d{1,2})\.?\s+)(?=\S)")
+NOTE_START = re.compile(r"^(?:\[\^(?:\d+\.)?(\d{1,2})\]\s*|(\d{1,2})\.?\s+)(?=\S)")
 FOLIO = re.compile(r"\d{1,3}")
 
 
@@ -43,11 +43,13 @@ def table_region(table: Table, regs: list[Region]) -> int | None:
     return next((i for i, r in enumerate(regs) if _center_in(center, r.bbox)), None)
 
 
-def mark_superscripts(text: str, chars: list[dict]) -> str:
-    """Footnote calls glued to a word or a number ("General1", "Nº 284243") as "[^n]": the digits much smaller than
-    their line and raised above its baseline. The text is left as it is if its characters cannot be matched."""
-    chars = [c for k, c in enumerate(chars) if c["text"].strip()            # a glyph drawn twice is written once
-             and not (k and (c["text"], c["x0"], c["top"]) == (chars[k - 1]["text"], chars[k - 1]["x0"], chars[k - 1]["top"]))]
+def mark_superscripts(text: str, chars: list[dict], page: int) -> str:
+    """Footnote calls glued to a word or a number ("General1", "Nº 284243") as "[^page.n]" (notes are numbered by
+    page): the digits much smaller than their line and raised above its baseline. The text is left as it is if its
+    characters cannot be matched."""
+    key = [(c["text"], c["x0"], c["top"]) for c in chars]
+    chars = [c for k, c in enumerate(chars) if c["text"].strip()
+             and not (k and key[k] == key[k - 1])]                      # a glyph drawn twice is written once
     if not chars:
         return text
     size = statistics.median(c["size"] for c in chars)
@@ -81,15 +83,16 @@ def mark_superscripts(text: str, chars: list[dict]) -> str:
         k = i
         while k < len(text) and flags[k]:
             k += 1
-        out += f"[^{text[i:k]}]"
+        out = out.rstrip() + f"[^{page}.{text[i:k]}]"     # a call goes right after its word
         i = k
-    return re.sub(r"(\[\^\d+\])\s+(?=\[\^)", r"\1", out)          # "RER[^3] [^4]" -> "RER[^3][^4]"
+    return re.sub(r"(\[\^[\d.]+\])\s+(?=\[\^)", r"\1", out)      # "RER[^4.3] [^4.4]" -> "RER[^4.3][^4.4]"
 
 
 def footnote_lines(lines: list[Line], body: float | None) -> list[Line]:
     """Mark the footnotes of a page. They are at its bottom, in lines smaller than the document's body text (a bare
-    folio after them is skipped), and each starts with a raised number ("[^n]") or with a number called on the page
-    ("n ", "n."), higher than the note above; any other line goes on the note above. Each note starts "[^n]: "."""
+    folio after them is skipped), and each starts with a raised number ("[^page.n]") or with a number called on the page
+    ("n ", "n."), higher than the note above; any other line goes on the note above. Each note starts
+    "[^page.n]: "."""
     if body is None:
         return lines
     end = len(lines)
@@ -98,7 +101,7 @@ def footnote_lines(lines: list[Line], body: float | None) -> list[Line]:
     start = end
     while start > 0 and lines[start - 1].size is not None and lines[start - 1].size < body - 0.5:
         start -= 1
-    calls = {m for ln in lines[:start] for m in re.findall(r"\[\^(\d+)\]", ln.text)}
+    calls = {m for ln in lines[:start] for m in re.findall(rf"\[\^{ln.page}\.(\d+)\]", ln.text)}
 
     def note_number(text: str) -> str | None:
         m = NOTE_START.match(text)
@@ -113,7 +116,7 @@ def footnote_lines(lines: list[Line], body: float | None) -> list[Line]:
     for ln in lines[first:end]:
         n, text = note_number(ln.text), ln.text
         if n and int(n) > last:                # notes go up: "1. …" inside note 1 is a list of that note
-            text, last = f"[^{n}]: {ln.text[NOTE_START.match(ln.text).end():].lstrip()}", int(n)
+            text, last = f"[^{ln.page}.{n}]: {ln.text[NOTE_START.match(ln.text).end():].lstrip()}", int(n)
         out.append(replace(ln, text=text, note=True))
     return out + list(lines[end:])
 
@@ -134,7 +137,7 @@ def page_lines(page: pdfplumber.page.Page, layout: str = "single", tables: list[
             if not chars or not tl["text"].strip():
                 continue
             bold = sum(bool(BOLD_FONT.search(c["fontname"])) for c in chars) / len(chars) > 0.8
-            text = mark_superscripts(tl["text"].strip(), tl["chars"])
+            text = mark_superscripts(tl["text"].strip(), tl["chars"], page.page_number)
             out.append(Line(page.page_number, text, tl["top"], tl["bottom"], tl["x0"], tl["x1"],
                             round(statistics.median(c["size"] for c in chars), 1), bold, i))
     return out
