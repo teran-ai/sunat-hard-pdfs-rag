@@ -21,19 +21,23 @@ from eval.compare import alternatives, find, split_refs
 from scripts.diagnose_retrieval import rank
 from src import search as search_mod
 from src.answer import build_prompt
-from src.config import EXTRA_CAP, LLM_NUM_CTX, MAX_EXTRA_CHUNKS, MAX_PER_DOC, RERANK_CANDIDATES, ROOT, TOP_K
+from src.config import EXTRA_CAP, MAX_EXTRA_CHUNKS, MAX_PER_DOC, RERANK_CANDIDATES, ROOT
 from src.index import load_chunks, metadata
 from src.tokens import count_tokens
 
 BASELINE_RUN = ROOT / "eval" / "runs" / "2026-12-15_baseline.jsonl"
 RRF_K = 60
+# The configuration this simulation was run against (the baseline), fixed here so that the figures logged on
+# 2026-12-15 stay reproducible after the defaults moved to top-10 and num_ctx 12288.
+BASE_K = 8
+BASE_NUM_CTX = 8192
 
 
 @dataclass(frozen=True)
 class Variant:
     name: str
     ranking: str          # "rerank" | "dense" | "rrf"
-    k: int = TOP_K
+    k: int = BASE_K
     max_per_doc: int | None = MAX_PER_DOC
 
 
@@ -110,14 +114,14 @@ def simulate(rows: list[dict], chunks: list[dict]) -> tuple[list[dict], dict]:
 
 def table(results: list[dict]) -> str:
     base = set(results[0]["questions"])
-    lines = ["| variante | fuentes | preguntas | ganadas vs base | perdidas vs base | tokens máx. (de 8192) |",
+    lines = [f"| variante | fuentes | preguntas | ganadas vs base | perdidas vs base | tokens máx. (de {BASE_NUM_CTX}) |",
              "|---|---|---|---|---|---|"]
     for r in results:
         got = set(r["questions"])
         gained = ", ".join(f"Q{q}" for q in sorted(got - base, key=int)) or "—"
         lost = ", ".join(f"Q{q}" for q in sorted(base - got, key=int)) or "—"
         lines.append(f"| {r['variant']} | {r['sources']}/{r['n_sources']} | {len(got)}/{r['n_questions']} | {gained} | "
-                     f"{lost} | {r['max_tokens']} ({r['max_tokens'] / LLM_NUM_CTX:.0%}) |")
+                     f"{lost} | {r['max_tokens']} ({r['max_tokens'] / BASE_NUM_CTX:.0%}) |")
     return "\n".join(lines)
 
 

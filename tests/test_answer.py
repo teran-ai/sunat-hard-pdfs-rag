@@ -164,4 +164,4 @@ def test_answer_passes_ranking_to_the_search_and_num_ctx_to_the_llm(monkeypatch)
     answer_mod.answer("¿?", k=10, ranking="rrf", num_ctx=12288)
     assert seen == {"k": 10, "ranking": "rrf", "num_ctx": 12288}
     answer_mod.answer("¿?")
-    assert seen == {"k": 8, "ranking": "rerank", "num_ctx": 8192}      # defaults unchanged
+    assert seen == {"k": 10, "ranking": "rerank", "num_ctx": 12288}    # defaults adopted after run A

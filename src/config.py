@@ -57,7 +57,7 @@ RERANKER_MODEL = "BAAI/bge-reranker-v2-m3"   # Apache-2.0, no trust_remote_code
 RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
 RERANKER_MAX_LENGTH = 512   # longer (question, chunk) pairs are truncated: see docs/bitacora.md (baseline)
 RERANK_CANDIDATES = 50
-TOP_K = 8
+TOP_K = 10                  # 8 in the baseline; 10 adopted after run A (docs/bitacora.md, 2026-12-15)
 MAX_PER_DOC = 4             # at most this many chunks of one document in the top-k; None or 0 = off
 EXTRA_CAP: int | None = 6   # then up to MAX_EXTRA_CHUNKS more that a cap of EXTRA_CAP per document lets in
 MAX_EXTRA_CHUNKS = 2
@@ -66,7 +66,7 @@ QUERY_REWRITE = False
 REWRITE_VARIANTS = 3
 RRF_K = 60
 # Ranking of the candidates: "rerank" (the reranker's order, default) or "rrf" (RRF of the dense and the reranker
-# ranks, k=RRF_K; experiment exp-rrf, docs/bitacora.md 2026-12-15).
+# ranks, k=RRF_K). rrf DISCARDED after run B (docs/bitacora.md, 2026-12-15): kept only to reproduce it.
 RANKING = "rerank"
 RANKINGS = ("rerank", "rrf")
 
@@ -77,7 +77,7 @@ OLLAMA_URL = "http://localhost:11434"
 LLM_MODEL = "gemma4:26b"
 LLM_TEMPERATURE = 0
 LLM_SEED = 42
-LLM_NUM_CTX = 8192          # a prompt that reaches it is an error (prompt_eval_count)
+LLM_NUM_CTX = 12288         # 8192 in the baseline, raised with TOP_K = 10 (run A); reaching it is an error
 LLM_THINK = False
 LLM_TIMEOUT_S = 300
 PROMPTS_DIR = ROOT / "prompts"

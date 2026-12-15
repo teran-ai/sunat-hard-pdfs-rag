@@ -56,9 +56,9 @@ def test_workbook_has_the_manual_columns_and_the_configuration(tmp_path):
 
 def test_a_prompt_close_to_num_ctx_stops_the_run(monkeypatch):
     class A:
-        prompt_tokens = 7400
+        prompt_tokens = 11100
     monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
-    with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):
+    with pytest.raises(run_mod.ContextTooLong, match="11100 of num_ctx 12288"):
         run_mod.ask({"id": "1", "question": "¿?"}, [])
 
 
@@ -91,7 +91,7 @@ def test_without_a_base_there_is_no_change_column(tmp_path):
 
 def test_the_stop_follows_the_num_ctx_of_the_run(monkeypatch):
     class A:
-        prompt_tokens = 11100
+        prompt_tokens = 7400
     monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
-    with pytest.raises(run_mod.ContextTooLong, match="11100 of num_ctx 12288"):    # 90 % of 12288 = 11059
-        run_mod.ask({"id": "1", "question": "¿?"}, [], num_ctx=12288)
+    with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):     # 90 % of 8192 = 7373
+        run_mod.ask({"id": "1", "question": "¿?"}, [], num_ctx=8192)
