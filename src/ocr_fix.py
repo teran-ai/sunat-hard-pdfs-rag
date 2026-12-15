@@ -3,8 +3,8 @@
 Tesseract reads the degree sign of "artículo 85°" as "9" or "%" ("859", "78%"). Three general rules, on OCR output only:
 - a number that follows "artículo(s)" or "art." and ends in 9 or %, at the end of the token. A "0" (read for "°" in
   "500") is left alone there: it cannot be told apart from a real 0;
-- the second number of "artículos 78° y 849": when the first has its ° (or a % read for it), the second ends in °, so a final 9, 0 or % is it, if what is left is above the first (a list goes up:
-  "78° y 79" stays);
+- the second number of "artículos 78° y 849": when the first has its ° (or a % read for it), the second ends in °,
+  so a final 9, 0 or % is it, if what is left is above the first (a list goes up: "78° y 79" stays);
 - "N9" before a space and a number is "N°" ("N9 1269").
 Rule for every rule: on the text of the digital originals it must change nothing.
 """
