@@ -83,3 +83,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   - Cambian 4 de las 16 unidades del #2 y ninguna de los documentos digitales.
   - La PRIMERA transitoria del #2 queda sin su última línea, porque la línea anterior termina en un año.
 - 292 fragmentos (194 de texto, 98 de tabla); `report_chunks` en verde.
+
+## Martes 15/12 · Títulos de las guías partidos en dos estilos y muestra de revisión
+
+- **Detección:** Carlos vio rutas cortadas revisando fragmentos a mano, no por una métrica. En el #7, el título seguía en la línea siguiente en otro estilo (paréntesis abierto, o ítem en negrita que sigue en redonda) y quedaba como cuerpo.
+- **Regla (solo guías, con test):** el título sigue mientras tenga un paréntesis abierto, termine en palabra abierta o no termine en puntuación y la línea siguiente empiece en minúscula. Un ítem de lista («a)», «b.») nunca se une. Máximo 2 líneas.
+  - Cambian 18 de las 45 unidades del #7; 0 en las normas (#1, #2, #4), en el #5 y en las otras guías (#6, #8). 295 fragmentos; `report_chunks` en verde.
+- **Limitaciones conocidas:** cartilla-2025-0027 y 0029 siguen incompletos. Subir el tope a 3 líneas no cambia nada: en uno, la «c)» de un inciso cierra el paréntesis; en el otro, la última línea es 1 pt menor. El paréntesis que va bajo el título 9 del #7 queda como cuerpo; no se crea una regla específica, porque sería sobreajuste.
+- **Muestra** (`revision-chunks-muestra.xlsx`, 40 filas): las tablas del #4 p. 3, 10 tablas al azar, 5 fragmentos del #2, 10 del resto y los sospechosos (< 50 tokens o comienzo en minúscula fuera de una lista). El criterio «termina a mitad de frase» se descartó: se revisaron los 29 y ninguno era un corte real.
+- **Lección:** revisar a mano una muestra encuentra errores de sentido que las métricas de tamaño no ven. Lo encontrado se convierte después en una regla general con test.
