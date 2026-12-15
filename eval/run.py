@@ -2,13 +2,17 @@
 
     HF_HUB_OFFLINE=1 python -m eval.run --label baseline
     HF_HUB_OFFLINE=1 python -m eval.run --label baseline --ids 1,4     # a few rows (smoke test)
+    HF_HUB_OFFLINE=1 python -m eval.run --label exp-top10 --top-k 10 --num-ctx 12288 \
+        --base eval/results/2026-12-15_baseline.xlsx                     # one change against a graded run
 
 Reused from peru-university-regulations-rag (eval/run.py), reduced to one run per question: no repeats, no comparison
 with a previous run. Writes eval/runs/<date>_<label>.jsonl (everything, not versioned) and
 eval/results/<date>_<label>.xlsx (versioned: the evidence of the manual grade). Sheet "results": one row per question
 with the answer, the retrieved chunks (citation · route · kind · score · cited), the expected answer and the automatic
 checks as a help; "Veredicto" (✅/⚠️/❌) and "Nota" are filled in by hand. Sheet "summary": the exact configuration and
-the checks by type. No verdict is computed.
+the checks by type. No verdict is computed. With --base (a graded workbook), a column "cambió vs base" says whether the
+full answer differs from the base one; where it does not, the base verdict and note are copied, so only the changed
+rows need grading.
 
 The run stops when a prompt reaches NUM_CTX_STOP of the LLM context (num_ctx), before the context is ever truncated.
 """
@@ -61,18 +65,19 @@ def git_commit() -> str:
     return out.stdout.strip() + ("+dirty" if dirty else "")
 
 
-def config_meta(label: str) -> dict:
+def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING) -> dict:
     """The exact configuration of a run, for the summary sheet and the log."""
     prompt = cfg.PROMPT_TEMPLATE.read_bytes()
     return {
         "date": date.today().isoformat(), "label": label, "commit": git_commit(),
         "embedding_model": f"{cfg.EMBEDDING_MODEL} @ {cfg.EMBEDDING_REVISION[:10]}",
         "reranker": f"{cfg.RERANKER_MODEL} @ {cfg.RERANKER_REVISION[:10]}, max_length {cfg.RERANKER_MAX_LENGTH}",
-        "retrieval": f"{cfg.RERANK_CANDIDATES} candidates → rerank → top-{cfg.TOP_K}, max {cfg.MAX_PER_DOC} per doc, "
+        "retrieval": f"{cfg.RERANK_CANDIDATES} candidates → rerank → top-{k}, max {cfg.MAX_PER_DOC} per doc, "
                      f"+ up to {cfg.MAX_EXTRA_CHUNKS} extra with a cap of {cfg.EXTRA_CAP}",
+        "ranking": "reranker order" if ranking == "rerank" else f"RRF of dense and reranker ranks (k={cfg.RRF_K})",
         "multi_query": "on" if cfg.QUERY_REWRITE else "off",
         "llm": f"{cfg.LLM_MODEL} (Ollama), temperature {cfg.LLM_TEMPERATURE}, seed {cfg.LLM_SEED}, "
-               f"num_ctx {cfg.LLM_NUM_CTX}, think {cfg.LLM_THINK}",
+               f"num_ctx {num_ctx}, think {cfg.LLM_THINK}",
         "prompt": f"{cfg.PROMPT_TEMPLATE.relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(prompt).hexdigest()[:12]}",
         "chunks": f"{cfg.CHUNKS_PATH.relative_to(cfg.ROOT).as_posix()} sha256 "
@@ -86,10 +91,11 @@ def _checks(c) -> dict:
                         "coverage_ok": c.coverage_ok, "failed": c.failed()}
 
 
-def ask(row: dict, chunks: list[dict]) -> dict:
-    a = answer_mod.answer(row["question"])
-    if a.prompt_tokens >= NUM_CTX_STOP * cfg.LLM_NUM_CTX:
-        raise ContextTooLong(f"row {row['id']}: the prompt used {a.prompt_tokens} of num_ctx {cfg.LLM_NUM_CTX} tokens")
+def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING,
+        num_ctx: int = cfg.LLM_NUM_CTX) -> dict:
+    a = answer_mod.answer(row["question"], k=k, ranking=ranking, num_ctx=num_ctx)
+    if a.prompt_tokens >= NUM_CTX_STOP * num_ctx:
+        raise ContextTooLong(f"row {row['id']}: the prompt used {a.prompt_tokens} of num_ctx {num_ctx} tokens")
     cited = [c for c in a.retrieved if c["cited"]]
     c = check(row, a.text, a.raw, a.retrieved, cited, a.coverage, chunks)
     return {
@@ -102,17 +108,38 @@ def ask(row: dict, chunks: list[dict]) -> dict:
     }
 
 
-def run(rows: list[dict]) -> list[dict]:
+def run(rows: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING, num_ctx: int = cfg.LLM_NUM_CTX) -> list[dict]:
     chunks = load_chunks()
-    answer_mod.warmup()
+    answer_mod.warmup(num_ctx=num_ctx)
     records = []
     for row in rows:
-        r = ask(row, chunks)
+        r = ask(row, chunks, k, ranking, num_ctx)
         records.append({"id": row["id"], "type": row["type"], "question": row["question"], "row": row, **r})
         f = r["checks"]["failed"]
         print(f"#{row['id']:>2} {row['type']:<24} {r['t_search'] + r['t_generate']:5.1f}s  {r['prompt_tokens']:>5} tok  "
               f"{'ok' if not f else 'FAILED ' + ', '.join(f)}", flush=True)
     return records
+
+
+# ---------------------------------------------------------------- comparison with a graded base run
+
+def load_base(path) -> dict[str, dict]:
+    """id → full answer, verdict and note of a graded workbook (sheet results)."""
+    ws = load_workbook(path, read_only=True)["results"]
+    rows = ws.iter_rows(values_only=True)
+    head = next(rows)
+    col = {h: i for i, h in enumerate(head)}
+    return {str(r[col["id"]]): {"text": r[col["answer (full)"]], "verdict": r[col["Veredicto"]], "note": r[col["Nota"]]}
+            for r in rows}
+
+
+def mark_changes(records: list[dict], base: dict[str, dict]) -> None:
+    """changed = the full answer differs from the base one; an unchanged row takes the base verdict and note."""
+    for r in records:
+        b = base[r["id"]]
+        r["changed"] = r["text"] != b["text"]
+        if not r["changed"]:
+            r["verdict"], r["note"] = b["verdict"], b["note"]
 
 
 # ---------------------------------------------------------------- workbook
@@ -161,8 +188,9 @@ RESULT_COLUMNS = [  # (header, width, value)
     ("t_search (s)", 8, lambda r: r["t_search"]),
     ("t_generate (s)", 8, lambda r: r["t_generate"]),
     ("prompt_tokens", 8, lambda r: r["prompt_tokens"]),
-    ("Veredicto", 10, lambda r: None),
-    ("Nota", 40, lambda r: None),
+    ("cambió vs base", 9, lambda r: None if "changed" not in r else "sí" if r["changed"] else "no"),
+    ("Veredicto", 10, lambda r: r.get("verdict")),
+    ("Nota", 40, lambda r: r.get("note")),
 ]
 MANUAL = ("Veredicto", "Nota")
 
@@ -191,13 +219,14 @@ def summary_rows(records: list[dict]) -> list[list]:
 
 
 def write_xlsx(path, records: list[dict], meta: dict) -> None:
+    columns = [c for c in RESULT_COLUMNS if c[0] != "cambió vs base" or any("changed" in r for r in records)]
     wb = Workbook()
     ws = wb.active
     ws.title = "results"
-    ws.append([h for h, _, _ in RESULT_COLUMNS])
+    ws.append([h for h, _, _ in columns])
     for r in records:
-        ws.append([f(r) for _, _, f in RESULT_COLUMNS])
-    for i, (h, width, _) in enumerate(RESULT_COLUMNS, start=1):
+        ws.append([f(r) for _, _, f in columns])
+    for i, (h, width, _) in enumerate(columns, start=1):
         col = get_column_letter(i)
         ws.column_dimensions[col].width = width
         ws[f"{col}1"].font, ws[f"{col}1"].fill = HEAD, (MANUAL_FILL if h in MANUAL else HEAD_FILL)
@@ -207,7 +236,7 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
                 cell.fill = MANUAL_FILL
     ws.freeze_panes = "D2"
     ws.auto_filter.ref = ws.dimensions
-    verdict_col = get_column_letter([h for h, _, _ in RESULT_COLUMNS].index("Veredicto") + 1)
+    verdict_col = get_column_letter([h for h, _, _ in columns].index("Veredicto") + 1)
     dv = DataValidation(type="list", formula1=f'"{VERDICTS}"', allow_blank=True)
     dv.add(f"{verdict_col}2:{verdict_col}{len(records) + 1}")
     ws.add_data_validation(dv)
@@ -241,17 +270,25 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
     p.add_argument("--ids", help="comma-separated row ids, e.g. 1,4 (default: every frozen row)")
+    p.add_argument("--top-k", type=int, default=cfg.TOP_K)
+    p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
+    p.add_argument("--ranking", choices=cfg.RANKINGS, default=cfg.RANKING)
+    p.add_argument("--base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
     args = p.parse_args()
     rows = load_rows()
     if args.ids:
         wanted = {x.strip() for x in args.ids.split(",")}
         rows = [r for r in rows if r["id"] in wanted]
-    meta = config_meta(args.label)
+    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking)
     t0 = time.perf_counter()
-    records = run(rows)
+    records = run(rows, args.top_k, args.ranking, args.num_ctx)
     meta["questions"] = len(records)
     meta["run_time_s"] = round(time.perf_counter() - t0, 1)
     meta["max_prompt_tokens"] = max(r["prompt_tokens"] for r in records)
+    if args.base:
+        mark_changes(records, load_base(args.base))
+        meta["base"] = args.base
+        meta["changed_vs_base"] = sum(r["changed"] for r in records)
     stem = f"{meta['date']}_{args.label}"
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     with open(RUNS_DIR / f"{stem}.jsonl", "w", encoding="utf-8") as fh:

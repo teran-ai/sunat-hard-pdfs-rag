@@ -63,8 +63,8 @@ def test_extra_respects_its_maximum():
 def test_extra_applies_by_default_and_not_with_rewriting(monkeypatch):
     h = hits("u", "u", "u", "u", "u", "u", "u", "r", "r", "r", "r")
     monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in h])
-    assert len(search("q")) == 10
-    assert len(search("q", extra_cap=None)) == len(search("q", variants=["v"])) == 8
+    assert len(search("q", k=8)) == 10                                       # extras by default
+    assert len(search("q", k=8, extra_cap=None)) == len(search("q", k=8, variants=["v"])) == 8
 
 
 # ---------------------------------------------------------------- multi-query: RRF fusion
@@ -143,3 +143,20 @@ def test_ranked_reranks_the_chunk_text_and_keeps_the_metadata(monkeypatch):
     hits_ = search_mod._ranked("q", 2, True)
     assert seen["pairs"] == [("q", "texto a"), ("q", "texto b")]
     assert [(h["chunk_id"], h["kind"], h["score"]) for h in hits_] == [("b", "table", 0.9), ("a", "text", 0.1)]
+
+
+def test_rrf_ranking_fuses_the_dense_and_the_reranker_order(monkeypatch):
+    dense = hits("a", "b", "c", "d", "e")                       # a1 first
+    reranked = [dense[4], dense[1], dense[2], dense[3], dense[0]]  # a1 last, b2 second in both
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in (reranked if rerank else dense)])
+    assert ids(search("q", k=3, ranking="rrf", extra_cap=None))[0] == "b2"
+    assert ids(search("q", k=3, extra_cap=None)) == ["e5", "b2", "c3"]          # default: the reranker's order
+
+
+def test_unknown_ranking_fails():
+    try:
+        search("q", ranking="dense")
+    except ValueError as e:
+        assert "ranking" in str(e)
+    else:
+        raise AssertionError("expected ValueError")

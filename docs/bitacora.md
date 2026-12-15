@@ -143,3 +143,39 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **El reranker baja lo que la búsqueda densa traía arriba:** Q4 1→9, Q12 5→9, Q2 (art. 6) 8→13, Q16 42→37 y 21→38. Sube algunos sin llegar al top-8: Q5 25→12, Q6 15→10, Q13 23→10.
 - **Más de 512 tokens:** ninguna de las 12 fuentes perdidas lo supera. El único chunk esperado que lo supera es el de la Q10 (557), y llega en 4.º lugar, así que el truncado no explica estos fallos.
 - **Top-8 en las preguntas perdidas:** la Cartilla (#7) ocupa 3 o 4 puestos en 5 de las 8 (Q4, Q5, Q6, Q13, Q16); el D. Leg. 1269 llena su tope de 4 en la Q12.
+
+## Martes 15/12/2026 (5) · Variantes de recuperación simuladas, sin LLM (exp/rerank-variants)
+
+- `scripts.simulate_retrieval` reutiliza los rankings denso y del reranker; todas las variantes conservan los 2 extras de la base. Tokens del prompt ≈ 107 + 1,056 · tokens bge-m3, ajustado sobre la corrida base (error máx. 6 %).
+- **Base (top-8, tope 4):** 7/19 fuentes y 7/15 preguntas; prompt máx. 6 441 tokens (79 % de 8 192).
+- **top-10 y top-12 (tope 4):** 11/19 y 10/15. Ganan Q6, Q12 y Q13; prompt máx. 7 338 (90 %) y 7 846 (96 %). top-12 no gana nada sobre top-10.
+- **RRF denso+reranker (k=60):** top-8 da 10/19 y 9/15 (ganan Q12 y Q13; 5 816 tokens, 71 %); top-10 da 11/19 y 9/15 (6 634, 81 %).
+- **Tope 3, top-8:** 9/19 y 8/15 (gana Q12; 6 035, 74 %). **Sin reranker (solo denso), top-8:** 10/19 y 8/15 (gana Q12; 5 488, 67 %).
+- Ninguna variante pierde preguntas frente a la base. Q2, Q4, Q5, Q8 y Q16 no llegan en ninguna.
+- top-10 y top-12 rozan el tope de parada del 90 % de `num_ctx`, y la estimación tiene ±6 %. No se cambia la config por defecto.
+
+## Martes 15/12/2026 (6) · Corridas A y B con LLM (exp/rerank-variants)
+
+- **Prueba de VRAM:** `num_ctx` 12288 queda 100 % en GPU, con 23,8 de 24,5 GB, igual que con 8192. Un prompt de 7 417 tokens tarda 4,0 s, frente a 3,4 s para uno de 4 925 con 8192.
+- **Código:** `eval.run --top-k --num-ctx --ranking --base`. Los defaults no cambian. Con `--base` se marca «cambió vs base» y se copia el veredicto base en las filas iguales. Ambas corridas, commit 3c24ce1.
+- **A · top-10, tope 4, `num_ctx` 12288:** 96,9 s; prompt máx. 7 293 tokens (59 %); `retrieval_recall` medio 0,70 (base 0,47). Cambian 9 de 18 respuestas: Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q11, Q17.
+- **B · RRF denso+reranker (k=60), top-8, `num_ctx` 8192:** 105,8 s; prompt máx. 5 861 (72 %); `retrieval_recall` 0,63. Cambian 11 de 18: Q1, Q3, Q4, Q5, Q6, Q8, Q9, Q10, Q11, Q12, Q17.
+- Q12 y Q13 entran en el contexto de A, pero su respuesta no cambia, así que heredan su veredicto (✅ y ❌).
+- **Ojo:** no hay medida de ruido. Un cambio de respuesta puede venir del contexto o de la variación del LLM. Falta la calificación de las filas cambiadas.
+
+## Martes 15/12/2026 (7) · Piso de ruido: la base repetida una vez
+
+- Repetí la base con la misma config (commit 5bab641): 86,2 s. **Cambian 0 de 18 respuestas**: todas heredan su veredicto.
+- En una pregunta cambia el contexto: en la Q15 entra otro 8.º chunk, entre puntuaciones del reranker casi nulas (≈ 0,0001). La respuesta no cambia.
+- Con esta config, el LLM no varía. Los cambios de A (9) y B (11) vienen del cambio de contexto o de `num_ctx`, no del azar.
+
+## Martes 15/12/2026 (8) · Calificación de A y B, y decisión
+
+| Corrida | ✅ | ⚠️ | ❌ | `retrieval_recall` | Prompt máx. | Tiempo |
+|---|---|---|---|---|---|---|
+| Base (top-8, `num_ctx` 8192) | 8 | 4 | 6 | 0,47 | 6 426 | 92,0 s |
+| A · top-10, `num_ctx` 12288 | 10 | 2 | 6 | 0,70 | 7 293 | 96,9 s |
+| B · RRF denso+reranker, top-8 | 10 | 1 | 7 | 0,63 | 5 861 | 105,8 s |
+
+- **Frente a la base:** A mejora Q6 y Q9 (⚠️ → ✅) sin empeorar ninguna. B mejora las mismas, pero empeora la Q8 (⚠️ → ❌: no menciona 1 700 UIT ni el Régimen General). Piso de ruido: 0 respuestas cambian. Carlos corrigió A Q4 y B Q4, Q5 y Q8.
+- **Decisión (Carlos): se adopta A como config por defecto**, con `TOP_K` 10 y `LLM_NUM_CTX` 12288 en `src/config.py`. B y RRF quedan descartados, con sus cifras; `--ranking rrf` se mantiene solo para reproducirlos.

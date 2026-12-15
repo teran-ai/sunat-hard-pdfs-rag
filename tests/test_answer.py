@@ -100,8 +100,8 @@ def test_disclaimer_is_appended_once():
 def test_answer_keeps_the_raw_llm_text_apart_from_what_the_code_adds(monkeypatch):
     raw = "Pagas 1 % (Carpeta tributaria RMT, p. 3, tabla)."
     monkeypatch.setattr(answer_mod.search_mod, "search",
-                        lambda q, k, rerank, max_per_doc, variants, extra_cap: [dict(CARPETA3), dict(DL)])
-    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt: (raw, 100))
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking: [dict(CARPETA3), dict(DL)])
+    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: (raw, 100))
     a = answer_mod.answer("¿Cuánto pago?")
     assert a.raw == raw and DISCLAIMER not in a.raw
     assert a.text.startswith("Pagas 1 % (Carpeta tributaria RMT, p. 3).") and a.text.endswith(DISCLAIMER)
@@ -128,12 +128,12 @@ def test_answer_with_rewrite_searches_the_question_and_its_variants(monkeypatch,
     monkeypatch.setattr(answer_mod, "REWRITE_PROMPT", prompt)
     seen = {}
 
-    def fake_search(q, k, rerank, max_per_doc, variants, extra_cap):
+    def fake_search(q, k, rerank, max_per_doc, variants, extra_cap, ranking):
         seen.update(q=q, variants=variants)
         return [dict(CARPETA3)]
     replies = iter([("Variante uno\nVariante dos\nVariante tres", 50), ("1 % (Carpeta tributaria RMT, p. 3).", 100)])
     monkeypatch.setattr(answer_mod.search_mod, "search", fake_search)
-    monkeypatch.setattr(answer_mod, "call_llm", lambda p: next(replies))
+    monkeypatch.setattr(answer_mod, "call_llm", lambda p, num_ctx=8192: next(replies))
     a = answer_mod.answer("¿Cuánto pago?", rewrite_query=True)
     assert seen == {"q": "¿Cuánto pago?", "variants": ["Variante uno", "Variante dos", "Variante tres"]}
     assert a.variants == seen["variants"] and a.t_rewrite >= 0
@@ -148,8 +148,20 @@ def test_rewrite_without_its_prompt_fails_instead_of_running_silently(monkeypatc
 def test_answer_without_rewrite_does_not_call_the_llm_for_variants(monkeypatch):
     calls = []
     monkeypatch.setattr(answer_mod.search_mod, "search",
-                        lambda q, k, rerank, max_per_doc, variants, extra_cap: [dict(CARPETA3)])
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking: [dict(CARPETA3)])
     monkeypatch.setattr(answer_mod, "call_llm",
-                        lambda p: calls.append(p) or ("1 % (Carpeta tributaria RMT, p. 3).", 9))
+                        lambda p, num_ctx: calls.append(p) or ("1 % (Carpeta tributaria RMT, p. 3).", 9))
     a = answer_mod.answer("¿Cuánto pago?", rewrite_query=False)
     assert len(calls) == 1 and a.variants == []
+
+
+def test_answer_passes_ranking_to_the_search_and_num_ctx_to_the_llm(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(answer_mod.search_mod, "search",
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking:
+                        seen.update(k=k, ranking=ranking) or [dict(CARPETA3)])
+    monkeypatch.setattr(answer_mod, "call_llm", lambda p, num_ctx: seen.update(num_ctx=num_ctx) or ("x", 9))
+    answer_mod.answer("¿?", k=10, ranking="rrf", num_ctx=12288)
+    assert seen == {"k": 10, "ranking": "rrf", "num_ctx": 12288}
+    answer_mod.answer("¿?")
+    assert seen == {"k": 10, "ranking": "rerank", "num_ctx": 12288}    # defaults adopted after run A

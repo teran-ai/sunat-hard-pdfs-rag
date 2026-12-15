@@ -9,8 +9,8 @@ off by default: see fuse).
 from functools import lru_cache
 
 from src.config import (COLLECTION, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP, MAX_EXTRA_CHUNKS, MAX_PER_DOC,
-                        RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION, RRF_K, TOP_K,
-                        embedding_device)
+                        RANKING, RANKINGS, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION,
+                        RRF_K, TOP_K, embedding_device)
 from src.index import open_collection
 
 
@@ -121,15 +121,24 @@ def select(ranked: list[dict], k: int, max_per_doc: int | None, extra_cap: int |
     return add_extra(ranked, k, max_per_doc, extra_cap) if extra_cap else cap_per_document(ranked, k, max_per_doc)
 
 
+def dense_rerank_rrf(question: str, n: int, rrf_k: int = RRF_K) -> list[dict]:
+    """The n dense candidates ordered by RRF over their dense rank and their reranker rank."""
+    return rrf([_ranked(question, n, rerank=False), _ranked(question, n, rerank=True)], rrf_k)
+
+
 def search(question: str, k: int = TOP_K, rerank: bool = True, max_per_doc: int | None = MAX_PER_DOC,
-           variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP) -> list[dict]:
+           variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING) -> list[dict]:
     """Top-k chunks: {chunk_id, text, score, **metadata}, best first. max_per_doc: see cap_per_document.
     variants: rewritten questions searched as well, fused with the original by RRF (see fuse).
-    extra_cap: a few more chunks after the top-k (see add_extra); not applied with variants (never measured)."""
+    extra_cap: a few more chunks after the top-k (see add_extra); not applied with variants (never measured).
+    ranking: "rerank" (the reranker's order) or "rrf" (dense and reranker ranks fused, see dense_rerank_rrf)."""
+    if ranking not in RANKINGS:
+        raise ValueError(f"ranking={ranking!r}, expected one of {RANKINGS}")
     n = max(k, RERANK_CANDIDATES) if (rerank or max_per_doc or variants or extra_cap) else k
     if variants:
         return fuse([_ranked(q, n, rerank) for q in [question, *variants]], k, max_per_doc)
-    return select(_ranked(question, n, rerank), k, max_per_doc, extra_cap)
+    ranked = dense_rerank_rrf(question, n) if ranking == "rrf" else _ranked(question, n, rerank)
+    return select(ranked, k, max_per_doc, extra_cap)
 
 
 def candidates(question: str, rerank: bool = True) -> list[dict]:

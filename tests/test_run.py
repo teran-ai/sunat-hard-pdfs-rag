@@ -56,7 +56,42 @@ def test_workbook_has_the_manual_columns_and_the_configuration(tmp_path):
 
 def test_a_prompt_close_to_num_ctx_stops_the_run(monkeypatch):
     class A:
-        prompt_tokens = 7400
-    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q: A())
-    with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):
+        prompt_tokens = 11100
+    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
+    with pytest.raises(run_mod.ContextTooLong, match="11100 of num_ctx 12288"):
         run_mod.ask({"id": "1", "question": "¿?"}, [])
+
+
+def test_unchanged_answers_take_the_base_verdict_and_changed_ones_stay_blank(tmp_path):
+    base_path = tmp_path / "base.xlsx"
+    run_mod.write_xlsx(base_path, [record(), record(id="2")], {"label": "baseline"})
+    wb = load_workbook(base_path)
+    ws = wb["results"]
+    head = [c.value for c in ws[1]]
+    ws.cell(2, head.index("Veredicto") + 1, "✅"); ws.cell(2, head.index("Nota") + 1, "bien")
+    ws.cell(3, head.index("Veredicto") + 1, "❌")
+    wb.save(base_path)
+
+    records = [record(), record(id="2", text="Otra respuesta.")]
+    run_mod.mark_changes(records, run_mod.load_base(base_path))
+    assert [(r["changed"], r.get("verdict"), r.get("note")) for r in records] == [(False, "✅", "bien"),
+                                                                                (True, None, None)]
+    path = tmp_path / "exp.xlsx"
+    run_mod.write_xlsx(path, records, {"label": "exp"})
+    rows = list(load_workbook(path)["results"].iter_rows(values_only=True))
+    assert rows[0][-3:] == ("cambió vs base", "Veredicto", "Nota")
+    assert rows[1][-3:] == ("no", "✅", "bien") and rows[2][-3:] == ("sí", None, None)
+
+
+def test_without_a_base_there_is_no_change_column(tmp_path):
+    path = tmp_path / "r.xlsx"
+    run_mod.write_xlsx(path, [record()], {"label": "baseline"})
+    assert "cambió vs base" not in [c.value for c in load_workbook(path)["results"][1]]
+
+
+def test_the_stop_follows_the_num_ctx_of_the_run(monkeypatch):
+    class A:
+        prompt_tokens = 7400
+    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
+    with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):     # 90 % of 8192 = 7373
+        run_mod.ask({"id": "1", "question": "¿?"}, [], num_ctx=8192)

@@ -15,8 +15,8 @@ import urllib.request
 
 from src import search as search_mod
 from src.config import (EXTRA_CAP, LLM_MODEL, LLM_NUM_CTX, LLM_SEED, LLM_TEMPERATURE, LLM_THINK, LLM_TIMEOUT_S,
-                        MAX_PER_DOC, OLLAMA_URL, PROMPT_TEMPLATE, QUERY_REWRITE, REWRITE_PROMPT, REWRITE_VARIANTS,
-                        TOP_K)
+                        MAX_PER_DOC, OLLAMA_URL, PROMPT_TEMPLATE, QUERY_REWRITE, RANKING, REWRITE_PROMPT,
+                        REWRITE_VARIANTS, TOP_K)
 
 NOT_COVERED = "Los documentos no cubren esta pregunta."
 PARTIAL_MARK = "Los documentos no cubren:"
@@ -123,13 +123,13 @@ class LLMError(RuntimeError):
     pass
 
 
-def call_llm(prompt: str) -> tuple[str, int]:
+def call_llm(prompt: str, num_ctx: int = LLM_NUM_CTX) -> tuple[str, int]:
     body = json.dumps({
         "model": LLM_MODEL,
         "messages": [{"role": "user", "content": prompt}],
         "stream": False,
         "think": LLM_THINK,
-        "options": {"temperature": LLM_TEMPERATURE, "seed": LLM_SEED, "num_ctx": LLM_NUM_CTX},
+        "options": {"temperature": LLM_TEMPERATURE, "seed": LLM_SEED, "num_ctx": num_ctx},
     }).encode("utf-8")
     request = urllib.request.Request(OLLAMA_URL + "/api/chat", data=body,
                                      headers={"Content-Type": "application/json"})
@@ -139,8 +139,8 @@ def call_llm(prompt: str) -> tuple[str, int]:
     except urllib.error.URLError as e:
         raise LLMError(f"Ollama at {OLLAMA_URL} with {LLM_MODEL!r} failed: {e}. Is `ollama serve` running?") from e
     tokens = data.get("prompt_eval_count", 0)
-    if tokens >= LLM_NUM_CTX:
-        raise LLMError(f"prompt reached num_ctx ({tokens} >= {LLM_NUM_CTX}): context was truncated")
+    if tokens >= num_ctx:
+        raise LLMError(f"prompt reached num_ctx ({tokens} >= {num_ctx}): context was truncated")
     return data["message"]["content"].strip(), tokens
 
 
@@ -167,10 +167,10 @@ def rewrite(question: str) -> list[str]:
     return parse_variants(raw, question)
 
 
-def warmup(rerank: bool = True) -> None:
-    """Load embedder, reranker, index and the LLM outside any timer."""
+def warmup(rerank: bool = True, num_ctx: int = LLM_NUM_CTX) -> None:
+    """Load embedder, reranker, index and the LLM (with this num_ctx) outside any timer."""
     search_mod.warmup(rerank)
-    call_llm("Responde solo: ok")
+    call_llm("Responde solo: ok", num_ctx)
 
 
 # ---------------------------------------------------------------- pipeline
@@ -191,18 +191,18 @@ class Answer:
 
 def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int | None = MAX_PER_DOC,
            rewrite_query: bool = QUERY_REWRITE, template_path=PROMPT_TEMPLATE,
-           extra_cap: int | None = EXTRA_CAP) -> Answer:
+           extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING, num_ctx: int = LLM_NUM_CTX) -> Answer:
     t0 = time.perf_counter()
     variants = rewrite(question) if rewrite_query else []
     t_rewrite = time.perf_counter() - t0
 
     t0 = time.perf_counter()
     chunks = search_mod.search(question, k=k, rerank=rerank, max_per_doc=max_per_doc, variants=variants,
-                               extra_cap=extra_cap)
+                               extra_cap=extra_cap, ranking=ranking)
     t_search = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    raw, tokens = call_llm(build_prompt(question, chunks, template_path))
+    raw, tokens = call_llm(build_prompt(question, chunks, template_path), num_ctx)
     t_generate = time.perf_counter() - t0
 
     text, cited = finalize(raw, chunks)
