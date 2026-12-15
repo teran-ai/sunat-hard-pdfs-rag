@@ -95,3 +95,9 @@ def test_the_stop_follows_the_num_ctx_of_the_run(monkeypatch):
     monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
     with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):     # 90 % of 8192 = 7373
         run_mod.ask({"id": "1", "question": "¿?"}, [], num_ctx=8192)
+
+
+def test_the_change_column_names_the_base_run(tmp_path):
+    path = tmp_path / "exp.xlsx"
+    run_mod.write_xlsx(path, [record(changed=False)], {"label": "exp", "base_name": "A"})
+    assert "cambió vs A" in [c.value for c in load_workbook(path)["results"][1]]

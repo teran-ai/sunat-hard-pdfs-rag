@@ -220,6 +220,8 @@ def summary_rows(records: list[dict]) -> list[list]:
 
 def write_xlsx(path, records: list[dict], meta: dict) -> None:
     columns = [c for c in RESULT_COLUMNS if c[0] != "cambió vs base" or any("changed" in r for r in records)]
+    name = meta.get("base_name", "base")
+    columns = [(f"cambió vs {name}" if h == "cambió vs base" else h, w, f) for h, w, f in columns]
     wb = Workbook()
     ws = wb.active
     ws.title = "results"
@@ -274,6 +276,7 @@ def main() -> None:
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
     p.add_argument("--ranking", choices=cfg.RANKINGS, default=cfg.RANKING)
     p.add_argument("--base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
+    p.add_argument("--base-name", default="base", help='name of the base run in the column "cambió vs <name>"')
     args = p.parse_args()
     rows = load_rows()
     if args.ids:
@@ -288,6 +291,7 @@ def main() -> None:
     if args.base:
         mark_changes(records, load_base(args.base))
         meta["base"] = args.base
+        meta["base_name"] = args.base_name
         meta["changed_vs_base"] = sum(r["changed"] for r in records)
     stem = f"{meta['date']}_{args.label}"
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
