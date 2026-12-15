@@ -188,3 +188,10 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Puestos tras el reranker (A → ahora):** Q5 Cartilla T1 8 → 5, T2 9 → 9; Q6 T1 4 → 3, T2 8 → 5; Q11 T1 3 → 5, T2 4 → 3. La R.S. 386 no cambia: sigue fuera en la Q5 y como extra #11 en la Q6.
 - Q1 cambia de rebote: entra un chunk de la R.S. 386 y sale uno de la Carpeta. El tiempo sube por generación (~1,5 s más por pregunta, con prompts iguales), no por la regla.
 - Falta calificar Q1, Q5, Q6 y Q11.
+
+## Martes 15/12/2026 (10) · Calificación above_far y decisión
+
+- **Calificación:** ✅ 11 · ⚠️ 2 · ❌ 5. A: 10 · 2 · 6; base: 8 · 4 · 6.
+- **Q5 ❌ → ✅:** distingue la tabla general de la de la Ley 31940. Q1 y Q6 siguen ✅.
+- **Q11 sigue ❌, pero es un fallo más seguro:** ya no da una fecha falsa de la Cartilla p. 6, sino que dice que las fuentes no lo cubren. La fila de enero del #5 (OCR) sigue sin llegar al contexto.
+- **Decisión (Carlos): se adopta la regla `above_far`.** Queda en `src/tables.py` y `src/chunker.py`; los chunks y el índice ya están regenerados con ella.
