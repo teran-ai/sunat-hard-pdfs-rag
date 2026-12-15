@@ -162,3 +162,9 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **B · RRF denso+reranker (k=60), top-8, `num_ctx` 8192:** 105,8 s; prompt máx. 5 861 (72 %); `retrieval_recall` 0,63. Cambian 11 de 18: Q1, Q3, Q4, Q5, Q6, Q8, Q9, Q10, Q11, Q12, Q17.
 - Q12 y Q13 entran en el contexto de A, pero su respuesta no cambia, así que heredan su veredicto (✅ y ❌).
 - **Ojo:** no hay medida de ruido. Un cambio de respuesta puede venir del contexto o de la variación del LLM. Falta la calificación de las filas cambiadas.
+
+## Martes 15/12/2026 (7) · Piso de ruido: la base repetida una vez
+
+- Repetí la base con la misma config (commit 5bab641): 86,2 s. **Cambian 0 de 18 respuestas**: todas heredan su veredicto.
+- En una pregunta cambia el contexto: en la Q15 entra otro 8.º chunk, entre puntuaciones del reranker casi nulas (≈ 0,0001). La respuesta no cambia.
+- Con esta config, el LLM no varía. Los cambios de A (9) y B (11) vienen del cambio de contexto o de `num_ctx`, no del azar.
