@@ -163,6 +163,9 @@ def degree_fix_section(results: list[DocResult], validations: list[Validation] =
         "Tesseract lee el ° de \"artículo 85°\" como `9` o `%`. `src/ocr_fix.py` lo repone **solo en el texto que pasó",
         "por OCR**, nunca en una capa de texto digital (lo garantiza `tests/test_extract.py`). \"Recall sin corr.\" es",
         "la salida de Tesseract tal cual; \"Recall números\", con la corrección.",
+        "Reglas generales: el número tras \"artículo\" que termina en 9 o %; el segundo de \"artículos 78° y 849\" (9, 0",
+        "o %, si queda mayor que el primero), y \"N9\" + espacio + número → \"N°\". Las dos últimas (2026-12-15) no",
+        "cambian nada en el texto de ningún original digital.",
         "",
     ]
     for r in results:
@@ -173,6 +176,7 @@ def degree_fix_section(results: list[DocResult], validations: list[Validation] =
         "- **Riesgo de sobreajuste:** la regla se ajustó mirando los errores del mismo #2 con que se mide.",
         "- **Caso conocido:** un número de artículo real que termina en 9 y se escribe sin ° (\"artículo 119.\", como",
         "  en el original del #1) se cambiaría a \"11°\" si ese documento pasara por OCR.",
+        "- **Limitación conocida:** \"artículo 8590\" (85° en el #2) termina en 0 y no está en un plural: no se corrige.",
         "- **Descartadas** (`docs/exp-ocr.md`): imagen 2x y `--psm` 4 / 6.",
         "",
     ]
