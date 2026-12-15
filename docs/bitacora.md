@@ -179,3 +179,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 
 - **Frente a la base:** A mejora Q6 y Q9 (⚠️ → ✅) sin empeorar ninguna. B mejora las mismas, pero empeora la Q8 (⚠️ → ❌: no menciona 1 700 UIT ni el Régimen General). Piso de ruido: 0 respuestas cambian. Carlos corrigió A Q4 y B Q4, Q5 y Q8.
 - **Decisión (Carlos): se adopta A como config por defecto**, con `TOP_K` 10 y `LLM_NUM_CTX` 12288 en `src/config.py`. B y RRF quedan descartados, con sus cifras; `--ranking rrf` se mantiene solo para reproducirlos.
+
+## Martes 15/12/2026 (9) · Regla above_far y corrida (exp/schedule-tables)
+
+- **Causa:** las dos tablas de la Cartilla p. 6 no tenían contexto, porque su párrafo de intro queda a 37 y 33 pt y el límite es 27,5. Son idénticas salvo las fechas.
+- **Regla `above_far`:** si el párrafo de encima pasa del límite, se usa igual si está en la misma sección y no hay otra tabla ni título entre ambos. Pasan 3 tablas, todas del #7: p. 6 T1 y T2, y p. 45 T1. 0 cambios en tablas que ya tenían contexto y en chunks de texto. Índice reconstruido.
+- **Corrida** (config A, commit 21bf8e6): 130,3 s, prompt máx. 7 293. Cambian 4 de 18 frente a A (Q1, Q5, Q6, Q11), todas con otro contexto. Las otras 14 heredan el veredicto de A.
+- **Puestos tras el reranker (A → ahora):** Q5 Cartilla T1 8 → 5, T2 9 → 9; Q6 T1 4 → 3, T2 8 → 5; Q11 T1 3 → 5, T2 4 → 3. La R.S. 386 no cambia: sigue fuera en la Q5 y como extra #11 en la Q6.
+- Q1 cambia de rebote: entra un chunk de la R.S. 386 y sale uno de la Carpeta. El tiempo sube por generación (~1,5 s más por pregunta, con prompts iguales), no por la regla.
+- Falta calificar Q1, Q5, Q6 y Q11.
