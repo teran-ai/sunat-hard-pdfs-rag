@@ -135,3 +135,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **«No cubren» por error con la fuente recuperada: Q7.** La Q13 también respondió «no cubren», pero sin fuente.
 - **Cronograma equivocado citando la Cartilla p. 6: Q5, Q6 y Q11.** La Q5 da la fecha de los no MYPE, la Q6 no precisa el dígito 3 y la Q11 responde fechas de la declaración anual a una pregunta sobre la mensual.
 - **Lección para el set ciego:** la Q6 («no soy MYPE») es ambigua, porque la Ley 31940 también cubre a las personas naturales. Las preguntas ciegas deben fijar el sujeto sin dejar otra lectura.
+
+## Martes 15/12/2026 (4) · Diagnóstico de recuperación de la línea base (exp/retrieval-diagnosis)
+
+- `scripts.diagnose_retrieval`, sin cambiar la config, mide 19 fuentes esperadas de 15 preguntas. Llegan al LLM 7 fuentes (7 preguntas, todas en el top-8 y ninguna como extra).
+- **Pérdidas por etapa:** búsqueda densa 0 (todas entran en el top-50), reranker 12 fuentes (8 preguntas: Q2, Q4, Q5, Q6, Q8, Q12, Q13, Q16), tope por documento 0. Coincide con los fallos de recuperación de la corrida base.
+- **El reranker baja lo que la búsqueda densa traía arriba:** Q4 1→9, Q12 5→9, Q2 (art. 6) 8→13, Q16 42→37 y 21→38. Sube algunos sin llegar al top-8: Q5 25→12, Q6 15→10, Q13 23→10.
+- **Más de 512 tokens:** ninguna de las 12 fuentes perdidas lo supera. El único chunk esperado que lo supera es el de la Q10 (557), y llega en 4.º lugar, así que el truncado no explica estos fallos.
+- **Top-8 en las preguntas perdidas:** la Cartilla (#7) ocupa 3 o 4 puestos en 5 de las 8 (Q4, Q5, Q6, Q13, Q16); el D. Leg. 1269 llena su tope de 4 en la Q12.
