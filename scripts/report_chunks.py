@@ -141,7 +141,7 @@ def main() -> int:
     print(f"{len(chunks)} chunks in {config.CHUNKS_PATH.name}")
     print(*sizes(chunks), sep="\n")
 
-    print("\nBy document (text / table; table context: in_table / above / none):")
+    print("\nBy document (text / table; table context: in_table / above / above_far / none):")
     for spec in DOCS:
         cs = [c for c in chunks if c["doc_id"] == spec.doc_id]
         if not cs:
@@ -149,7 +149,7 @@ def main() -> int:
         ctx = collections.Counter(c["context_source"] for c in cs if c["kind"] == "table" and c["part"] == 1)
         n_text = sum(c["kind"] == "text" for c in cs)
         print(f"  #{spec.num} {spec.doc_id:14} {n_text:4} / {len(cs) - n_text:3}   "
-              f"{ctx['in_table']} / {ctx['above']} / {ctx['none']}   source: {sorted({c['source'] for c in cs})}")
+              f"{ctx['in_table']} / {ctx['above']} / {ctx['above_far']} / {ctx['none']}   source: {sorted({c['source'] for c in cs})}")
 
     ranked = sorted(chunks, key=lambda c: c["n_tokens"])
     print("\nLongest:", *[f"  {c['n_tokens']:4} {c['chunk_id']} {c['route'][:90]}" for c in ranked[-3:][::-1]], sep="\n")
