@@ -168,3 +168,14 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - Repetí la base con la misma config (commit 5bab641): 86,2 s. **Cambian 0 de 18 respuestas**: todas heredan su veredicto.
 - En una pregunta cambia el contexto: en la Q15 entra otro 8.º chunk, entre puntuaciones del reranker casi nulas (≈ 0,0001). La respuesta no cambia.
 - Con esta config, el LLM no varía. Los cambios de A (9) y B (11) vienen del cambio de contexto o de `num_ctx`, no del azar.
+
+## Martes 15/12/2026 (8) · Calificación de A y B, y decisión
+
+| Corrida | ✅ | ⚠️ | ❌ | `retrieval_recall` | Prompt máx. | Tiempo |
+|---|---|---|---|---|---|---|
+| Base (top-8, `num_ctx` 8192) | 8 | 4 | 6 | 0,47 | 6 426 | 92,0 s |
+| A · top-10, `num_ctx` 12288 | 10 | 2 | 6 | 0,70 | 7 293 | 96,9 s |
+| B · RRF denso+reranker, top-8 | 10 | 1 | 7 | 0,63 | 5 861 | 105,8 s |
+
+- **Frente a la base:** A mejora Q6 y Q9 (⚠️ → ✅) sin empeorar ninguna. B mejora las mismas, pero empeora la Q8 (⚠️ → ❌: no menciona 1 700 UIT ni el Régimen General). Piso de ruido: 0 respuestas cambian. Carlos corrigió A Q4 y B Q4, Q5 y Q8.
+- **Decisión (Carlos): se adopta A como config por defecto**, con `TOP_K` 10 y `LLM_NUM_CTX` 12288 en `src/config.py`. B y RRF quedan descartados, con sus cifras; `--ranking rrf` se mantiene solo para reproducirlos.
