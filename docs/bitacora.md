@@ -109,3 +109,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Regla A (fusión):** al unir dos hermanas cortas, la ruta es la del padre común; si el que absorbe es el padre, conserva la suya. El título absorbido queda como línea dentro del fragmento. Cambian 3 rutas del #6 y 4 del #7 (2.3.2 + 2.3.3 → 2.3); los textos no cambian.
 - **Conteo final: 1.** Es «1. Canal Web» del #6: un ítem de lista en negrita con letra de cuerpo, dentro de la 2.4. No es un título, así que no se crea regla.
 - 297 fragmentos; `report_chunks` en verde; suite completa: 116 tests.
+
+## Martes 15/12/2026 · Set de desarrollo congelado (eval/dev-set)
+
+- `eval/dev-set.xlsx` tiene 18 preguntas con las columnas del set de peru-university-regulations-rag, más `evidence`: cita de máx. 2 líneas, con doc y página.
+- Tipos: 5 `guide`, 2 `norm`, 2 `table`, 1 `table_ocr_expected_fail` (Q11), 1 `calc`, 2 `cross_doc`, 1 `false_premise`, 1 `partial`, 3 `out_of_scope`.
+- Carlos verificó Q10 y Q11 contra los PDF originales. Q11 debe fallar: el OCR perdió la cabecera de dígitos de la tabla del #5.
+- **Congelado el 15/12/2026:** las 18 filas pasan a CONGELADO y el set no se modifica durante los experimentos.
+- Pendiente: un set ciego de 5-6 preguntas, escrito aparte más adelante.
