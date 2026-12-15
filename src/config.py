@@ -25,6 +25,8 @@ OCR_SCALE = 1.0             # option a (2.0) DISCARDED: 73.2 % / 81.7 %, twice t
 OCR_PSM: int | None = None  # option b DISCARDED: psm 4 = 74.0 % / 91.3 %, psm 6 = 74.0 % / 90.4 %; None = default 3
 # option c ADOPTED: src/ocr_fix.py on OCR output only (never on text layers): #2 74.0 % -> 94.3 %, #5 unchanged.
 # Tuned on #2 itself (overfitting risk); known false positive: "artículo 119." written without °, as in #1.
+# 2026-12-15: + plural "artículos 78° y 849" and "N9 1269" (0 changes on every digital original): #2 94.3 % -> 97.6 %,
+# validation #1 96.4 % -> 97.1 %.
 OCR_FIX_DEGREE = True
 # exp-ocr-round2 (docs/exp-ocr-round2.md), both DISCARDED: number recall #5 / #2, default = 92.3 % / 94.3 %.
 # otsu = 89.4 % / 92.7 % (0 of 8 #5 headers); degray = 94.2 % / 93.5 % (2 of 8 headers, but #2 drops).
@@ -40,6 +42,7 @@ TOKENIZER_SHA256 = "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810
 TOKENIZER_URL = f"https://huggingface.co/{EMBEDDING_MODEL}/resolve/{TOKENIZER_REVISION}/tokenizer.json"
 TOKENIZER_PATH = DATA_DIR / "models" / "bge-m3" / "tokenizer.json"
 CHUNK_MAX_TOKENS = 600      # starting point of the previous project; adjusted with data
+CHUNK_TINY_TOKENS = 30      # a chunk under this joins the next one of its section (the previous if last)
 CHUNK_OVERLAP_TOKENS = 80
 CHUNK_MIN_TOKENS = 100      # guide sections below this are merged with the next one (articles never are)
 TABLE_CONTEXT_MAX_TOKENS = 80
