@@ -4,6 +4,8 @@ as markdown, with the route of their unit always in the header and, below it, a 
 Context, in this order (context_source):
 - in_table: the first row is a title (only its first cell filled), as on #6 p. 3;
 - above: the paragraph right above the table, in its own column, cut to TABLE_CONTEXT_MAX_TOKENS keeping the end;
+- above_far: the same paragraph beyond ABOVE_MAX_GAP, as a fallback, only when no other table lies between it and the
+  table (far_paragraph) and it is in the table's section with no title between (checked by the chunker);
 - none: no context; the header carries only the route.
 """
 from dataclasses import dataclass
@@ -71,23 +73,45 @@ def trim_to_tokens(text: str, max_tokens: int) -> str:
     return "… " + " ".join(words)
 
 
-def context_above(lines_before: list[Line], table_top: float,
-                  max_tokens: int = config.TABLE_CONTEXT_MAX_TOKENS) -> str | None:
-    """The paragraph that ends right above the table. lines_before: the lines of the same page and column above the
-    table, in reading order."""
+def paragraph_above(lines_before: list[Line], table_top: float) -> list[Line]:
+    """The lines of the paragraph that ends above the table, at any distance. lines_before: the lines of the same page
+    and column above the table, in reading order."""
     lines = [ln for ln in lines_before if ln.bottom is not None and ln.bottom <= table_top + 1]
     if not lines:
-        return None
-    last = lines[-1]
-    if table_top - last.bottom > ABOVE_MAX_GAP * max(last.height, 1.0):
-        return None
-    para = [last]
+        return []
+    para = [lines[-1]]
     for prev in reversed(lines[:-1]):
         if para[0].top - prev.bottom > PARA_GAP * max(prev.height, 1.0):
             break
         para.insert(0, prev)
+    return para
+
+
+def paragraph_context(para: list[Line], max_tokens: int = config.TABLE_CONTEXT_MAX_TOKENS) -> str | None:
     text = join_lines([ln.text for ln in para])
     return trim_to_tokens(text, max_tokens) if text else None
+
+
+def is_near(para: list[Line], table_top: float) -> bool:
+    return table_top - para[-1].bottom <= ABOVE_MAX_GAP * max(para[-1].height, 1.0)
+
+
+def context_above(lines_before: list[Line], table_top: float,
+                  max_tokens: int = config.TABLE_CONTEXT_MAX_TOKENS) -> str | None:
+    """The paragraph that ends right above the table (within ABOVE_MAX_GAP)."""
+    para = paragraph_above(lines_before, table_top)
+    return paragraph_context(para, max_tokens) if para and is_near(para, table_top) else None
+
+
+def far_paragraph(lines_before: list[Line], table: Table, others: list[Table]) -> list[Line]:
+    """Fallback for a table with no context: the paragraph above it beyond ABOVE_MAX_GAP, unless another table of the
+    same column lies between them. Empty if there is none. Section and title are checked by the chunker."""
+    para = paragraph_above(lines_before, table.bbox[1])
+    if not para or is_near(para, table.bbox[1]):
+        return []
+    if any(o.bbox[1] >= para[-1].bottom - 1 and o.bbox[3] <= table.bbox[1] + 1 for o in others if o is not table):
+        return []
+    return para
 
 
 def table_context(table: Table, lines_before: list[Line]) -> tuple[str | None, str, list[list[str | None]]]:

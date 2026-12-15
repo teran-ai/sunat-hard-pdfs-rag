@@ -293,3 +293,36 @@ def test_joined_sisters_take_their_common_parent_and_a_parent_keeps_its_route():
     assert merged_route(["Guía", "ANEXO 3"], ["Guía", "ANEXO 3", "A) BASE"]) == ["Guía", "ANEXO 3"]   # parent
     assert merged_route(two + ["2.1 TASAS"], two) == two                                            # child first
     assert merged_route(["Guía", INTRO], ["Guía", INTRO, "1. CONDICIONES"]) == ["Guía", INTRO, "1. CONDICIONES"]
+
+
+def _schedule(top, first_date):
+    return [(43, top + 4, "Digito"), (103, top + 4, "Fecha"), (43, top + 22, "0"), (103, top + 22, first_date),
+            (43, top + 40, "1"), (103, top + 40, "otra fecha")]
+
+
+@needs_tokenizer
+def test_two_tables_with_the_same_header_take_their_own_far_paragraph_and_a_title_blocks_it(tmp_path):
+    # Each intro ends ~38 pt above its table: beyond the 2.5-line limit of "above", so it is the above_far fallback.
+    texts = [(40, 60, "Articulo 5.- Plazos"),
+             (40, 80, "Los demas sujetos presentan la declaracion de acuerdo con el"),
+             (40, 92, "siguiente cronograma:"),
+             *_schedule(140, "26 de marzo de 2026"),
+             (40, 230, "Asimismo, los sujetos de la Ley 31940 presentan la declaracion de"),
+             (40, 242, "acuerdo con el siguiente cronograma:"),
+             *_schedule(290, "27 de mayo de 2026"),
+             (40, 400, "Articulo 6.- Otros plazos"),
+             *_schedule(450, "1 de junio de 2026")]
+    rects = grid(40, 140, (60, 120), 18, 3) + grid(40, 290, (60, 120), 18, 3) + grid(40, 450, (60, 120), 18, 3)
+    pdf = make_pdf(tmp_path / "rs.pdf", texts, rects)
+    spec = DocSpec(99, "rs-test", "Resolución de prueba", "indexable", "", "rs.pdf", 1, "")
+    rules = DocRules("R.S. 1", "norm", headings=NORM_HEADINGS)
+    t1, t2, t3 = sorted((c for c in chunk_document(spec, pdf, rules) if c["kind"] == "table"),
+                        key=lambda c: c["table"]["index"])
+    assert t1["text"].splitlines()[3] == t2["text"].splitlines()[3]            # the same header row
+    assert (t1["context_source"], t2["context_source"]) == ("above_far", "above_far")
+    assert t1["context"] == "Los demas sujetos presentan la declaracion de acuerdo con el siguiente cronograma:"
+    assert t2["context"] == ("Asimismo, los sujetos de la Ley 31940 presentan la declaracion de acuerdo con el "
+                             "siguiente cronograma:")
+    assert t1["text"].splitlines()[2] == f"Contexto: {t1['context']}"
+    # Table 3: the line right above it is a title (a new section): no fallback.
+    assert t3["route"] == "R.S. 1 > Articulo 6.- Otros plazos" and (t3["context_source"], t3["context"]) == ("none", None)
