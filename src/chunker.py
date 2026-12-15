@@ -370,6 +370,19 @@ def merge_short(units: list[Unit], paras: list[list[str]], rules: DocRules) -> l
     return out
 
 
+def group_pages(group: list[str], texts: list[str], pages_of: list[list[int]], last: int = 0) -> tuple[list[int], int]:
+    """The pages of the text of one part: those of the paragraphs its pieces come from. A piece is found in the
+    paragraph that contains it nearest to the last one used (a repeated text, an overlap). Returns the pages and the
+    index of the last paragraph used; no pages when no piece is found (a heading taken in by a merge)."""
+    pages: set[int] = set()
+    for piece in group:
+        found = [i for i, t in enumerate(texts) if piece in t]
+        if found:
+            last = min(found, key=lambda i: (abs(i - last), i))
+            pages.update(pages_of[last])
+    return sorted(pages), last
+
+
 def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | None = None) -> list[dict]:
     rules = rules or RULES[spec.num]
     items = read_items(spec, rules, path)
@@ -398,9 +411,14 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
                 groups = [ps]
             else:
                 groups = split_paragraphs(ps, config.CHUNK_MAX_TOKENS - count_tokens(route + " (parte 10)") - 4)
+            texts = paragraph_texts(unit, vocab)
+            pages_of = [[ln.page for ln in para] for para in unit.paragraphs]
+            last = 0
             for k, group in enumerate(groups, 1):
                 head = route if len(groups) == 1 else f"{route} (parte {k})"
-                text_chunks.append(emit("text", head + "\n" + "\n".join(group), unit, [ln.page for ln in lines],
+                pages, last = group_pages(group, texts, pages_of, last)
+                text_chunks.append(emit("text", head + "\n" + "\n".join(group), unit,
+                                        pages or [ln.page for ln in lines],
                                         sources, part=k, parts=len(groups), tables=[],
                                         _at=(lines[0].page, lines[0].top) if lines else None))
         for item in unit.tables:

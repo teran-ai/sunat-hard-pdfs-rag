@@ -251,3 +251,15 @@ def test_a_chunk_over_two_pages_keeps_apart_the_notes_with_the_same_number(tmp_p
         "[^1.1]: Regulado en el Capitulo XV de la Ley.",
         "Tambien se aplica la Ley General[^2.1] a los demas contribuyentes del pais.",
         "[^2.1]: Articulo 4 del Decreto Legislativo 1269."]
+
+
+def test_each_part_has_the_pages_of_its_own_text():
+    from src.chunker import group_pages
+    texts = ["Primer párrafo en la página 3.", "Segundo párrafo de la 3 a la 4.", "Tercero en la 7.", "Cuarto en la 9."]
+    pages_of = [[3, 3], [3, 4], [7], [9, 9]]
+    pages, last = group_pages(texts[:2], texts, pages_of)
+    assert (pages, last) == ([3, 4], 1)
+    pages, last = group_pages([texts[1], "Tercero"], texts, pages_of, last)   # overlap + a piece of a paragraph
+    assert (pages, last) == ([3, 4, 7], 2)
+    assert group_pages([texts[3]], texts, pages_of, last)[0] == [9]
+    assert group_pages(["Un título tomado por la fusión"], texts, pages_of) == ([], 0)
