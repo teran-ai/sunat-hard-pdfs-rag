@@ -149,3 +149,13 @@ def test_no_footnotes_without_a_numbered_note_called_on_the_page():
     from src.page_text import footnote_lines
     lines = [note_line("Texto del cuerpo.", 100, 11), note_line("1 Fuente: SUNAT", 700, 8)]
     assert footnote_lines(lines, body=11) == lines
+
+
+def test_a_title_is_bold_up_to_its_legal_reference_in_parentheses():
+    from src.page_text import title_bold
+    title, ref = "21. Arrendamiento Financiero ", "(artículo 18º del Decreto Legislativo Nº 299)"
+    chars = [dict(c, fontname="X+Gotham-Bold") for c in chars_of((title, 11, 100))] \
+        + [dict(c, fontname="X+Gotham-Book") for c in chars_of((ref, 11, 100))]
+    assert title_bold(title + ref, chars)
+    regular = [dict(c, fontname="X+Gotham-Book") for c in chars_of((title + ref, 11, 100))]
+    assert not title_bold(title + ref, regular)

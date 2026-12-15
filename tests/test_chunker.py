@@ -263,3 +263,22 @@ def test_each_part_has_the_pages_of_its_own_text():
     assert (pages, last) == ([3, 4, 7], 2)
     assert group_pages([texts[3]], texts, pages_of, last)[0] == [9]
     assert group_pages(["Un título tomado por la fusión"], texts, pages_of) == ([], 0)
+
+
+def test_a_bold_title_with_its_reference_in_regular_type_is_a_heading_and_list_items_never_are():
+    rules = DocRules("Guía", "guide", headings=(
+        (1, r"\d+\.\d+\.?\s+\S.*", "caps"), (2, r"\d+\.\d+\.\d+\.?\s+\S.*", "caps"),
+        (3, r"\d+\.\s+[A-ZÁÉÍÓÚÑ].*", "bold"), (3, r"[a-z]\)\s+\S.*", "bold")))
+    lines = [ln("2.3 RENTA NETA", 100, 11), ln("Texto de la renta neta.", 112, 11),
+             replace(ln("2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)", 140, 11), title_bold=True),
+             ln("No son deducibles los gastos personales.", 152, 11),
+             replace(ln("21. Arrendamiento Financiero (artículo 18º del Decreto Legislativo Nº 299)", 180, 11),
+                     title_bold=True),
+             ln("Los bienes se deprecian en el plazo del contrato.", 192, 11),
+             ln("a) Un ítem de lista en negrita.", 220, 11, bold=True), ln("Sigue el texto.", 232, 11)]
+    units = [u for u in parse_units(lines, rules) if u.paragraphs]
+    assert [(u.level, u.heading) for u in units] == [
+        (1, "2.3 RENTA NETA"), (2, "2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)"),
+        (3, "21. Arrendamiento Financiero (artículo 18º del Decreto Legislativo Nº 299)")]
+    assert routes(units)[1] == "Guía > 2.3 RENTA NETA > 2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)"
+    assert units[-1].lines()[-2].text == "a) Un ítem de lista en negrita."            # stays in the body

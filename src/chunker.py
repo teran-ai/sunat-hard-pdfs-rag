@@ -192,10 +192,13 @@ def _styled(line: Line, style: str, body: float | None) -> bool:
     if line.size is None:
         return False
     larger = body is not None and line.size >= body + STYLE_SIZE_STEP
-    return {"larger": larger, "bold": line.bold, "styled": larger or line.bold}[style]
+    bold = line.bold or line.title_bold
+    return {"larger": larger, "bold": bold, "styled": larger or bold}[style]
 
 
 def heading_of(line: Line, rules: DocRules, body: float | None):
+    if LIST_ITEM.match(line.text):                     # "a) …", "b. …", "i) …" are never a title
+        return None
     for h in rules.heading_patterns():
         if h.pattern.fullmatch(line.text) and _styled(line, h.style, body):
             return h
@@ -227,7 +230,8 @@ def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body:
         if head.bold and nxt.bold and head.size == nxt.size and close:      # article title on two bold lines
             return True
         return ends_open(head.text)                                         # also without style (OCR)
-    if head.size is None or nxt.size is None or abs(head.size - nxt.size) > 0.3 or head.bold != nxt.bold:
+    bold = head.bold or (style in ("bold", "styled") and head.title_bold)  # a bold title: its next line, in bold
+    if head.size is None or nxt.size is None or abs(head.size - nxt.size) > 0.3 or bold != nxt.bold:
         return False
     if style == "caps" and not _styled(nxt, "caps", body):
         return False
