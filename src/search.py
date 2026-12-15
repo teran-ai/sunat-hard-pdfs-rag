@@ -1,0 +1,137 @@
+"""Retrieval: bge-m3 embeddings → Chroma top RERANK_CANDIDATES → bge-reranker-v2-m3 → top k.
+
+Reused from peru-university-regulations-rag (rag/search.py), without its contextual-enrichment experiment. The cap per
+document counts chunks of the same doc_id. score = reranker score with rerank (higher is better), cosine similarity
+(1 - distance) without it, and the RRF score when the question is searched together with rewritten variants (multi-query,
+off by default: see fuse).
+"""
+
+from functools import lru_cache
+
+from src.config import (COLLECTION, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP, MAX_EXTRA_CHUNKS, MAX_PER_DOC,
+                        RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION, RRF_K, TOP_K,
+                        embedding_device)
+from src.index import open_collection
+
+
+def _model_kwargs() -> dict:
+    """fp16 on GPU: the LLM shares the 24 GB card; with both models in fp32 Windows spilled to shared memory and
+    generation went from ~3 s to ~60 s in the previous project."""
+    return {"model_kwargs": {"torch_dtype": "float16"}} if embedding_device() == "cuda" else {}
+
+
+def _release_gpu_cache() -> None:
+    if embedding_device() == "cuda":
+        import torch
+        torch.cuda.empty_cache()   # hand the activations' memory back before the LLM runs
+
+
+@lru_cache(maxsize=1)
+def _embedder():
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(EMBEDDING_MODEL, revision=EMBEDDING_REVISION, device=embedding_device(),
+                               **_model_kwargs())
+
+
+@lru_cache(maxsize=1)
+def _reranker():
+    from sentence_transformers import CrossEncoder
+    return CrossEncoder(RERANKER_MODEL, revision=RERANKER_REVISION, max_length=RERANKER_MAX_LENGTH,
+                        device=embedding_device(), **_model_kwargs())
+
+
+@lru_cache(maxsize=1)
+def _collection():
+    return open_collection(COLLECTION)
+
+
+def warmup(rerank: bool = True) -> None:
+    """Load models and index outside any timer."""
+    _collection()
+    _embedder().encode(["warmup"], normalize_embeddings=True)
+    if rerank:
+        _reranker().predict([("warmup", "warmup")])
+    _release_gpu_cache()
+
+
+def cap_per_document(hits: list[dict], k: int, max_per_doc: int | None) -> list[dict]:
+    """Top-k of hits (best first) with at most max_per_doc chunks of the same document. If the other documents do not
+    have enough candidates, the skipped chunks fill the remaining places in their order: always k results."""
+    if not max_per_doc:
+        return hits[:k]
+    kept, skipped, per_doc = [], [], {}
+    for h in hits:
+        if per_doc.get(h["doc_id"], 0) < max_per_doc:
+            kept.append(h)
+            per_doc[h["doc_id"]] = per_doc.get(h["doc_id"], 0) + 1
+        else:
+            skipped.append(h)
+        if len(kept) == k:
+            return kept
+    return kept + skipped[: k - len(kept)]
+
+
+def add_extra(hits: list[dict], k: int, max_per_doc: int | None, extra_cap: int,
+              max_extra: int = MAX_EXTRA_CHUNKS) -> list[dict]:
+    """The usual capped top-k, unchanged and first, then up to max_extra chunks that enter the top-k with the looser
+    cap extra_cap and were left out by max_per_doc (best first)."""
+    top = cap_per_document(hits, k, max_per_doc)
+    seen = {h["chunk_id"] for h in top}
+    return top + [h for h in cap_per_document(hits, k, extra_cap) if h["chunk_id"] not in seen][:max_extra]
+
+
+def rrf(lists: list[list[dict]], k: int = RRF_K) -> list[dict]:
+    """Reciprocal rank fusion: each chunk scores sum(1 / (k + rank)) over the lists it appears in (rank from 1).
+    Returns one hit per chunk, best first, with "score" = its RRF score; ties keep first-seen order."""
+    fused: dict[str, dict] = {}
+    for hits in lists:
+        for rank, h in enumerate(hits, start=1):
+            if h["chunk_id"] not in fused:
+                fused[h["chunk_id"]] = dict(h, score=0.0)
+            fused[h["chunk_id"]]["score"] += 1 / (k + rank)
+    return sorted(fused.values(), key=lambda h: h["score"], reverse=True)
+
+
+def fuse(ranked_lists: list[list[dict]], k: int, max_per_doc: int | None, rrf_k: int = RRF_K) -> list[dict]:
+    """Multi-query: every list (one per query, best first) gets the per-document cap, the lists are fused with RRF,
+    and the cap is applied again to the fused list to take the top k."""
+    capped = [cap_per_document(hits, len(hits), max_per_doc) for hits in ranked_lists]
+    return cap_per_document(rrf(capped, rrf_k), k, max_per_doc)
+
+
+def _ranked(question: str, n: int, rerank: bool) -> list[dict]:
+    """The n nearest chunks, best first (reranked if rerank)."""
+    vector = _embedder().encode([question], normalize_embeddings=True).tolist()
+    res = _collection().query(query_embeddings=vector, n_results=n)
+    hits = [
+        {"chunk_id": cid, "text": doc, "score": 1 - dist, **meta}
+        for cid, doc, dist, meta in zip(res["ids"][0], res["documents"][0], res["distances"][0], res["metadatas"][0])
+    ]
+    if rerank:
+        scores = _reranker().predict([(question, h["text"]) for h in hits])
+        for h, s in zip(hits, scores):
+            h["score"] = float(s)
+        hits.sort(key=lambda h: h["score"], reverse=True)
+    _release_gpu_cache()
+    return hits
+
+
+def select(ranked: list[dict], k: int, max_per_doc: int | None, extra_cap: int | None) -> list[dict]:
+    """From the ranked candidates to the chunks given to the LLM: capped top-k, plus extras when extra_cap."""
+    return add_extra(ranked, k, max_per_doc, extra_cap) if extra_cap else cap_per_document(ranked, k, max_per_doc)
+
+
+def search(question: str, k: int = TOP_K, rerank: bool = True, max_per_doc: int | None = MAX_PER_DOC,
+           variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP) -> list[dict]:
+    """Top-k chunks: {chunk_id, text, score, **metadata}, best first. max_per_doc: see cap_per_document.
+    variants: rewritten questions searched as well, fused with the original by RRF (see fuse).
+    extra_cap: a few more chunks after the top-k (see add_extra); not applied with variants (never measured)."""
+    n = max(k, RERANK_CANDIDATES) if (rerank or max_per_doc or variants or extra_cap) else k
+    if variants:
+        return fuse([_ranked(q, n, rerank) for q in [question, *variants]], k, max_per_doc)
+    return select(_ranked(question, n, rerank), k, max_per_doc, extra_cap)
+
+
+def candidates(question: str, rerank: bool = True) -> list[dict]:
+    """The RERANK_CANDIDATES ranked candidates of a question (for retrieval-only measurements)."""
+    return _ranked(question, RERANK_CANDIDATES, rerank)
