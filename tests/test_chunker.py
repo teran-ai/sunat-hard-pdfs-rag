@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from src import config
@@ -181,3 +183,15 @@ def test_norm_titles_do_not_take_the_guide_rule():
     guide = DocRules("Guía", "guide", headings=((2, r"Art[íi]culo\s+\d+\.-.*", "bold"),))
     assert [u.heading for u in parse_units(lines, guide) if u.paragraphs] == [
         "Artículo 5.- Tasa del Impuesto (ver anexo) y su aplicación"]
+
+
+def test_footnotes_wait_for_the_paragraph_that_goes_on_in_the_next_page():
+    from src.chunker import note_block, notes_position
+    end = [ln("b) El Régimen Especial - RER[^3]", 700, 11, page=4)]
+    nxt = [ln("Sin embargo, si estos contribuyentes", 35, 11, page=5), ln("hubiesen ingresado al RMT.", 49, 11, page=5),
+           ln("1.4 MEDIOS Y PLAZOS", 103, 11, page=5)]
+    assert notes_position(end, nxt) == 2                         # after the paragraph that goes on
+    closed = [ln("y el 31 de diciembre de 2025.", 700, 11, page=4)]
+    assert notes_position(closed, nxt) == 0                      # the page ended a sentence: right at the start
+    notes = [replace(ln("[^3]: Regulado en el Capítulo XV", 760, 8, page=4), note=True)]
+    assert [x.text for x in note_block(notes)] == ["", "[^3]: Regulado en el Capítulo XV", ""]

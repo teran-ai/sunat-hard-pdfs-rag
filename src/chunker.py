@@ -12,7 +12,7 @@ CHUNK_OVERLAP_TOKENS of overlap; guide sections below CHUNK_MIN_TOKENS are merge
 """
 import collections
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pdfplumber
@@ -22,7 +22,7 @@ from src.corpus import DOCS, DocSpec
 from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
 from src.extract import PageExtraction, ocr_pages
 from src.lines import Line, join_wrapped, starts_paragraph
-from src.page_text import ocr_lines, page_lines, page_regions, table_region
+from src.page_text import footnote_lines, ocr_lines, page_lines, page_regions, table_region
 from src.tables import Table, data_tables, table_chunks, table_context
 from src.tokens import count_tokens
 
@@ -75,11 +75,45 @@ def needs_ocr(page: pdfplumber.page.Page, scanned: bool) -> bool:
     return scanned or len((page.extract_text() or "").strip()) < config.OCR_MIN_CHARS
 
 
+def _with_footnotes(page_items: list[Line | TableItem], body: float | None) -> list[Line | TableItem]:
+    """The page with its footnote lines marked (digital pages only: OCR lines have no size)."""
+    lines = [it for it in page_items if isinstance(it, Line)]
+    if not lines or lines[0].source != "pdfplumber":
+        return page_items
+    marked = iter(footnote_lines(lines, body))
+    return [next(marked) if isinstance(it, Line) else it for it in page_items]
+
+
+def note_block(notes: list[Line]) -> list[Line]:
+    """Footnotes as paragraphs of their own: a blank line before each note and after the last one."""
+    out: list[Line] = []
+    for ln in notes:
+        if ln.text.startswith("[^"):
+            out.append(replace(ln, text=""))
+        out.append(ln)
+    return out + [replace(notes[-1], text="")] if notes else []
+
+
+def notes_position(items: list[Line | TableItem], page: list[Line | TableItem]) -> int:
+    """Where the footnotes of the previous page go in this one: at its start, unless the last paragraph of the previous
+    page goes on here (no final punctuation); then right after that paragraph ends."""
+    prev = next((it for it in reversed(items) if isinstance(it, Line) and it.text and not it.note), None)
+    if prev is None or re.sub(r"\[\^\d+\]", "", prev.text).rstrip()[-1:] in TITLE_END:
+        return 0
+    for k, it in enumerate(page):
+        if not isinstance(it, Line) or not it.text or starts_paragraph(prev, it):
+            return k
+        prev = it
+    return len(page)
+
+
 def read_items(spec: DocSpec, rules: DocRules, path: Path | None = None) -> list[Line | TableItem]:
     """Lines and tables of the content pages in reading order, noise removed, cut at the end marker."""
     path = path or spec.indexed_path
     scanned = path == spec.scanned_path and spec.scanned
     items: list[Line | TableItem] = []
+    notes: list[Line] = []                  # footnotes of the previous page, waiting for its last paragraph to end
+    pages: list[list[Line | TableItem]] = []
     ocr: dict[int, str] = {}
     with pdfplumber.open(path) as pdf:
         first, last = rules.pages or (1, len(pdf.pages))
@@ -98,7 +132,17 @@ def read_items(spec: DocSpec, rules: DocRules, path: Path | None = None) -> list
                 text_lines = [i for i, it in enumerate(page_items) if isinstance(it, Line) and it.text]
                 if text_lines and re.fullmatch(r"\d{1,3}", page_items[text_lines[-1]].text):
                     del page_items[text_lines[-1]]
-            items += page_items
+            pages.append(page_items)
+    size = body_size([it for page_items in pages for it in page_items])
+    for page_items in pages:
+        page_items = _with_footnotes(page_items, size)
+        body = [it for it in page_items if not (isinstance(it, Line) and it.note)]
+        if notes:
+            k = notes_position(items, body)
+            body[k:k] = notes
+        items += body
+        notes = note_block([it for it in page_items if isinstance(it, Line) and it.note])
+    items += notes
     for i, it in enumerate(items):
         if isinstance(it, Line) and rules.is_end(it.text):
             return items[:i]
