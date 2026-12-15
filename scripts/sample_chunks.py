@@ -1,12 +1,12 @@
-"""Build a one-sheet sample of the chunks to review by hand: every table chunk, a fixed random draw of #2 and of the
-rest, and every suspicious chunk.
+"""Build a one-sheet sample of the chunks to review by hand: the table chunks of #4 p. 3 and a fixed random draw of
+the other tables, a fixed random draw of #2 and of the rest, and every suspicious chunk.
 
     .venv/Scripts/python -m scripts.sample_chunks      (after scripts.chunk)
 
 Output: data/processed/chunks/revision-chunks-muestra.xlsx (not versioned). One row per chunk with the reason it was
 picked; "Veredicto" and "Nota" are left to fill in.
-Suspicious: under SHORT_TOKENS, over LONG_SHARE of CHUNK_MAX_TOKENS, body starting in lowercase, or text body not ending
-a sentence.
+Suspicious: under SHORT_TOKENS, or a text body starting in lowercase (not a list item). A full chunk is not suspicious,
+nor is a text not ending on a period: on 2026-12-15 none of 29 such chunks was cut (signatures, titles, amounts).
 """
 import json
 import random
@@ -18,16 +18,16 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from scripts.review_tables import BOX, HEAD, TODO, use_arial
 from src import config
+from src.chunker import LIST_ITEM
 
 OUT = config.DATA_DIR / "processed" / "chunks" / "revision-chunks-muestra.xlsx"
 SEED = 20261215
 N_SCAN = 5                  # random chunks of #2
-N_REST = 10                 # random chunks of the other documents (text only: tables are all in)
+N_REST = 10                 # random text chunks of the other documents
+N_TABLES = 10               # random table chunks besides TABLE_PAGE
 SCAN_NUM = 2
+TABLE_PAGE = (4, 3)         # (document #, page) whose table chunks are all in
 SHORT_TOKENS = 50
-LONG_SHARE = 0.9
-SENTENCE_END = ".:;!?"
-CLOSERS = ")]\"'»”"
 
 
 def body(chunk: dict) -> str:
@@ -35,19 +35,15 @@ def body(chunk: dict) -> str:
     return chunk["text"].split("\n", 1)[1].strip() if "\n" in chunk["text"] else ""
 
 
-def suspicions(chunk: dict, max_tokens: int = config.CHUNK_MAX_TOKENS) -> list[str]:
+def suspicions(chunk: dict) -> list[str]:
     out = []
     if chunk["n_tokens"] < SHORT_TOKENS:
         out.append(f"< {SHORT_TOKENS} tokens")
-    if chunk["n_tokens"] > LONG_SHARE * max_tokens:
-        out.append(f"> {LONG_SHARE:.0%} del máximo")
     text = body(chunk)
     if chunk["kind"] == "text" and text:
         first = next((ch for ch in text if ch.isalpha()), "")
-        if first.islower():
+        if first.islower() and not LIST_ITEM.match(text):        # "a) …", "c. …" start a list item
             out.append("empieza en minúscula")
-        if text.rstrip(CLOSERS)[-1:] not in SENTENCE_END:
-            out.append("termina a mitad de frase")
     return out
 
 
@@ -55,9 +51,13 @@ def pick(chunks: list[dict], seed: int = SEED) -> list[tuple[dict, str]]:
     """Chunks in corpus order, each with the reasons it was picked."""
     rng = random.Random(seed)
     reasons: dict[str, list[str]] = {c["chunk_id"]: [] for c in chunks}
-    for c in chunks:
-        if c["kind"] == "table":
-            reasons[c["chunk_id"]].append("tabla")
+    tables = [c for c in chunks if c["kind"] == "table"]
+    fixed = [c for c in tables if (c["num"], c["page_start"]) == TABLE_PAGE]
+    for c in fixed:
+        reasons[c["chunk_id"]].append(f"tabla #{TABLE_PAGE[0]} p. {TABLE_PAGE[1]}")
+    others = [c for c in tables if c not in fixed]
+    for c in rng.sample(others, min(N_TABLES, len(others))):
+        reasons[c["chunk_id"]].append("tabla azar")
     scan = [c for c in chunks if c["num"] == SCAN_NUM]
     rest = [c for c in chunks if c["num"] != SCAN_NUM and c["kind"] != "table"]
     for c in rng.sample(scan, min(N_SCAN, len(scan))):
