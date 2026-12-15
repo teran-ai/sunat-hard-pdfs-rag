@@ -145,3 +145,39 @@ def test_an_article_title_continues_while_its_line_ends_on_a_word_that_cannot_cl
     assert units[1].lines()[0].text == "Los sujetos del RMT que superen 300 UIT."
     assert [u.heading for u in parse_units([ln("Artículo 9.- Tasa A"), ln("Texto.")], NORM) if u.heading] == [
         "Artículo 9.- Tasa A"]                                   # a capital letter is not a preposition
+
+
+ITEMS = DocRules("Guía", "guide", headings=((1, r"\d+\.\d+\s+\S.*", "caps"), (2, r"\d+\.\s+[A-Z].*", "bold")))
+
+
+def test_a_guide_title_goes_on_in_another_style_up_to_two_lines():
+    lines = [ln("2.6 COMPENSACIÓN DE PÉRDIDAS (artículo 50° de la Ley y artículo 29° del", 100, 11),
+             ln("Reglamento)", 112, 11), ln("La Ley establece el sistema.", 124, 11),
+             ln("2. Las primas de seguro del inmueble destinado por la persona", 140, 11, bold=True),
+             ln("natural para vivienda (inciso c) del artículo 37° de la Ley", 152, 11),
+             ln("e inciso b) del artículo 21° del Reglamento).", 164, 11),
+             ln("sigue el cuerpo, que ya no es título.", 176, 11)]
+    units = [u for u in parse_units(lines, ITEMS) if u.paragraphs]
+    assert [u.heading for u in units] == [
+        "2.6 COMPENSACIÓN DE PÉRDIDAS (artículo 50° de la Ley y artículo 29° del Reglamento)",
+        "2. Las primas de seguro del inmueble destinado por la persona natural para vivienda (inciso c) del artículo"
+        " 37° de la Ley e inciso b) del artículo 21° del Reglamento)."]
+    assert units[1].lines()[0].text == "sigue el cuerpo, que ya no es título."
+
+
+def test_a_list_item_below_a_guide_title_is_not_part_of_it():
+    for item in ("a) Formulario Virtual N° 710.", "b. Formulario Virtual N° 710."):
+        lines = [ln("1.4 MEDIOS Y PLAZOS PARA DECLARAR", 100, 11), ln(item, 112, 11)]
+        units = [u for u in parse_units(lines, ITEMS) if u.paragraphs]
+        assert [u.heading for u in units] == ["1.4 MEDIOS Y PLAZOS PARA DECLARAR"]
+        assert units[0].lines()[0].text == item
+
+
+def test_norm_titles_do_not_take_the_guide_rule():
+    lines = [ln("Artículo 5.- Tasa del Impuesto (ver", 100, 11, bold=True), ln("anexo) y su aplicación", 112, 11),
+             ln("Los contribuyentes aplican la tasa.", 124, 11)]
+    units = [u for u in parse_units(lines, NORM) if u.paragraphs]
+    assert [u.heading for u in units] == ["Artículo 5.- Tasa del Impuesto (ver"]
+    guide = DocRules("Guía", "guide", headings=((2, r"Art[íi]culo\s+\d+\.-.*", "bold"),))
+    assert [u.heading for u in parse_units(lines, guide) if u.paragraphs] == [
+        "Artículo 5.- Tasa del Impuesto (ver anexo) y su aplicación"]

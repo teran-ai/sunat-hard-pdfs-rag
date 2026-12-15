@@ -31,6 +31,9 @@ INTRO = "Introducción"      # route element of the text before the first headin
 OPEN_WORDS = frozenset("a al ante con de del e el en entre la las lo los o para por que se sin sobre su sus u un una "
                        "y".split())
 MAX_HEADING_LINES = 5
+MAX_GUIDE_WRAP_LINES = 2    # lines a guide title takes in another style (see _wraps_guide_title)
+LIST_ITEM = re.compile(r"[a-z]{1,2}[.)]\s")
+TITLE_END = ".:;!?"
 
 
 @dataclass
@@ -187,6 +190,23 @@ def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body:
     return nxt.top - head.bottom <= max(head.height, 1.0)
 
 
+def _wraps_guide_title(title: str, head: Line, nxt: Line, rules: DocRules, body: float | None) -> bool:
+    """A guide title that goes on in another style (a bold item whose second line is regular, a caps title whose
+    parenthesis is not): an open parenthesis, a last word that cannot close a title, or a line with no final
+    punctuation followed by a lowercase one. A list item ("a)", "b.") is never part of the title."""
+    if not nxt.text or heading_level(nxt, rules, body) is not None or nxt.page != head.page:
+        return False
+    if head.size is not None and nxt.size is not None and abs(head.size - nxt.size) > 0.3:
+        return False
+    if head.bottom is not None and nxt.top is not None and nxt.top - head.bottom > max(head.height, 1.0):
+        return False
+    if title.count("(") > title.count(")"):
+        return True
+    if LIST_ITEM.match(nxt.text):
+        return False
+    return ends_open(title) or (title.rstrip()[-1:] not in TITLE_END and nxt.text[0].islower())
+
+
 def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
     body = body_size(items)
     root = [rules.short] + ([rules.first_part] if rules.first_part else [])
@@ -212,6 +232,10 @@ def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
         while i < len(items) and extra < MAX_HEADING_LINES - 1 and isinstance(items[i], Line) \
                 and _continues_heading(last, items[i], level, rules, body, h.style):
             text, last, extra, i = f"{text} {items[i].text}", items[i], extra + 1, i + 1
+        wrapped = 0
+        while rules.kind == "guide" and i < len(items) and wrapped < MAX_GUIDE_WRAP_LINES \
+                and isinstance(items[i], Line) and _wraps_guide_title(text, last, items[i], rules, body):
+            text, last, wrapped, i = f"{text} {items[i].text}", items[i], wrapped + 1, i + 1
         stack = {lv: h for lv, h in stack.items() if lv < level}
         stack[level] = h.label or " ".join(text.split())
         base = [rules.short] if level == 0 or 0 in stack else root
