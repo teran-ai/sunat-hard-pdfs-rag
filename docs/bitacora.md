@@ -101,3 +101,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Fragmentos < 30 tokens:** se unen al siguiente de su sección (o al anterior si son los últimos). Se unen 2 (notas «*» de tablas del #8); la portada del #8 queda sola en su sección. 293 fragmentos; `report_chunks` en verde.
 - **Páginas por parte:** cada parte de una sección partida lleva las páginas de su propio texto, no las de toda la sección (84 de 108 partes estrechan su rango; los textos no cambian).
 - **Revisión de la muestra:** rs281-a1-0003 ❌, limitación conocida del #5 (cronograma escaneado leído como texto).
+
+## Martes 15/12 (3) · Rutas equivocadas: títulos no detectados y fusión de hermanas (fix/section-merge)
+
+- **Conteo inicial:** 12 fragmentos de texto contenían una sección distinta de su ruta; 0 en las normas. #7 tenía 8, por títulos no detectados. #6 tenía 3 por fusión de hermanas y 1 más.
+- **Regla B (títulos):** la negrita se mide hasta el primer «(», porque la referencia legal va en redonda. En el #7, el nivel sale de las partes del número (2.3 → 2, 2.3.2 → 3, ítems → 4). Un ítem de lista nunca es título. 11 títulos nuevos del #7, revisados uno a uno por Carlos; 26 unidades y 102 de 170 rutas del #7 cambian; 0 en los demás documentos.
+- **Regla A (fusión):** al unir dos hermanas cortas, la ruta es la del padre común; si el que absorbe es el padre, conserva la suya. El título absorbido queda como línea dentro del fragmento. Cambian 3 rutas del #6 y 4 del #7 (2.3.2 + 2.3.3 → 2.3); los textos no cambian.
+- **Conteo final: 1.** Es «1. Canal Web» del #6: un ítem de lista en negrita con letra de cuerpo, dentro de la 2.4. No es un título, así que no se crea regla.
+- 297 fragmentos; `report_chunks` en verde; suite completa: 116 tests.
