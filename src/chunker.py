@@ -346,9 +346,25 @@ def split_paragraphs(paragraphs: list[str], budget: int, overlap: int = config.C
     return groups
 
 
+def merged_route(first: list[str], second: list[str]) -> list[str]:
+    """The route of two sections joined: the one that holds the other (a parent taking in its child keeps its route),
+    else their common parent (2.1 + 2.2 -> 2.), never the route of just one of two sisters."""
+    if second[:len(first)] == first and first[-1] != INTRO:
+        return first
+    if first[:len(second)] == second:
+        return second
+    common = []
+    for x, y in zip(first, second):
+        if x != y:
+            break
+        common.append(x)
+    return common if first[-1] != INTRO else second
+
+
 def merge_short(units: list[Unit], paras: list[list[str]], rules: DocRules) -> list[tuple[Unit, list[str]]]:
     """Guides: a section under CHUNK_MIN_TOKENS joins the next one of the same top-level section; the route kept is
-    the more general one. Unlike the previous project, never across top-level sections (#6: 1.2 would take 2.1)."""
+    the one that holds both (merged_route). Unlike the previous project, never across top-level sections (#6: 1.2
+    would take 2.1)."""
     out: list[tuple[Unit, list[str]]] = []
     carry: tuple[Unit, list[str]] | None = None
     kept = [(u, ps) for u, ps in zip(units, paras) if ps or u.tables]       # headings with nothing under them
@@ -359,8 +375,7 @@ def merge_short(units: list[Unit], paras: list[list[str]], rules: DocRules) -> l
         if carry:
             prev, prev_ps = carry
             head = [unit.heading] if unit.heading else []
-            general = len(prev.route) <= len(unit.route) and prev.route[-1] != INTRO
-            route = prev.route if general else unit.route
+            route = merged_route(prev.route, unit.route)
             merged = Unit(route, min(prev.level, unit.level), prev.heading, prev.paragraphs + unit.paragraphs,
                           prev.tables + unit.tables)
             unit, ps, carry = merged, prev_ps + head + ps, None

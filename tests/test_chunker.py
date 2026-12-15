@@ -59,7 +59,7 @@ def test_short_guide_sections_merge_into_the_next_but_articles_never_do():
              ln("Otra breve.", 130, 11)]
     units = parse_units(lines, GUIDE)
     merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
-    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO", "1.1 A"] and "1.2 B" in merged[0][1]
+    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO"] and "1.2 B" in merged[0][1]   # parent
     arts = parse_units([ln("Artículo 1.- A"), ln("Breve."), ln("Artículo 2.- B"), ln("Breve.")], NORM)
     assert len(merge_short(arts, [paragraph_texts(u, frozenset()) for u in arts], NORM)) == 2
 
@@ -282,3 +282,14 @@ def test_a_bold_title_with_its_reference_in_regular_type_is_a_heading_and_list_i
         (3, "21. Arrendamiento Financiero (artículo 18º del Decreto Legislativo Nº 299)")]
     assert routes(units)[1] == "Guía > 2.3 RENTA NETA > 2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)"
     assert units[-1].lines()[-2].text == "a) Un ítem de lista en negrita."            # stays in the body
+
+
+def test_joined_sisters_take_their_common_parent_and_a_parent_keeps_its_route():
+    from src.chunker import INTRO, merged_route
+    two = ["Guía", "2. CÁLCULO"]
+    assert merged_route(two + ["2.1 TASAS"], two + ["2.2 PAGOS A CUENTA"]) == two
+    assert merged_route(two + ["2.3 RENTA", "2.3.2 GASTOS"], two + ["2.3 RENTA", "2.3.3 EXONERACIONES"]) == \
+        two + ["2.3 RENTA"]
+    assert merged_route(["Guía", "ANEXO 3"], ["Guía", "ANEXO 3", "A) BASE"]) == ["Guía", "ANEXO 3"]   # parent
+    assert merged_route(two + ["2.1 TASAS"], two) == two                                            # child first
+    assert merged_route(["Guía", INTRO], ["Guía", INTRO, "1. CONDICIONES"]) == ["Guía", INTRO, "1. CONDICIONES"]
