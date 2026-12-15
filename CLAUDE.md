@@ -7,7 +7,8 @@
   links and sha256: `src/corpus.py`.
 - Reports and logs carry metrics and decisions, never excerpts of the documents.
   Only exception, `eval/`: quotes of at most 2 lines per question, with doc and page, as evidence of the
-  expected answer. Every other report and log stays without excerpts.
+  expected answer; and `eval/results/` may hold the LLM's full answers as evidence of the figures. Every other
+  report and log stays without excerpts.
 - Commits in English, one per change. Push is done by a person.
 - One experiment at a time; the default does not change without approval.
 - Before changing something, inspect and show the data.
