@@ -59,7 +59,7 @@ def test_short_guide_sections_merge_into_the_next_but_articles_never_do():
              ln("Otra breve.", 130, 11)]
     units = parse_units(lines, GUIDE)
     merged = merge_short(units, [paragraph_texts(u, frozenset()) for u in units], GUIDE)
-    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO", "1.1 A"] and "1.2 B" in merged[0][1]
+    assert len(merged) == 1 and merged[0][0].route == ["Guía", "1. UNO"] and "1.2 B" in merged[0][1]   # parent
     arts = parse_units([ln("Artículo 1.- A"), ln("Breve."), ln("Artículo 2.- B"), ln("Breve.")], NORM)
     assert len(merge_short(arts, [paragraph_texts(u, frozenset()) for u in arts], NORM)) == 2
 
@@ -263,3 +263,33 @@ def test_each_part_has_the_pages_of_its_own_text():
     assert (pages, last) == ([3, 4, 7], 2)
     assert group_pages([texts[3]], texts, pages_of, last)[0] == [9]
     assert group_pages(["Un título tomado por la fusión"], texts, pages_of) == ([], 0)
+
+
+def test_a_bold_title_with_its_reference_in_regular_type_is_a_heading_and_list_items_never_are():
+    rules = DocRules("Guía", "guide", headings=(
+        (1, r"\d+\.\d+\.?\s+\S.*", "caps"), (2, r"\d+\.\d+\.\d+\.?\s+\S.*", "caps"),
+        (3, r"\d+\.\s+[A-ZÁÉÍÓÚÑ].*", "bold"), (3, r"[a-z]\)\s+\S.*", "bold")))
+    lines = [ln("2.3 RENTA NETA", 100, 11), ln("Texto de la renta neta.", 112, 11),
+             replace(ln("2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)", 140, 11), title_bold=True),
+             ln("No son deducibles los gastos personales.", 152, 11),
+             replace(ln("21. Arrendamiento Financiero (artículo 18º del Decreto Legislativo Nº 299)", 180, 11),
+                     title_bold=True),
+             ln("Los bienes se deprecian en el plazo del contrato.", 192, 11),
+             ln("a) Un ítem de lista en negrita.", 220, 11, bold=True), ln("Sigue el texto.", 232, 11)]
+    units = [u for u in parse_units(lines, rules) if u.paragraphs]
+    assert [(u.level, u.heading) for u in units] == [
+        (1, "2.3 RENTA NETA"), (2, "2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)"),
+        (3, "21. Arrendamiento Financiero (artículo 18º del Decreto Legislativo Nº 299)")]
+    assert routes(units)[1] == "Guía > 2.3 RENTA NETA > 2.3.2 GASTOS NO PERMITIDOS (artículo 44º de la Ley)"
+    assert units[-1].lines()[-2].text == "a) Un ítem de lista en negrita."            # stays in the body
+
+
+def test_joined_sisters_take_their_common_parent_and_a_parent_keeps_its_route():
+    from src.chunker import INTRO, merged_route
+    two = ["Guía", "2. CÁLCULO"]
+    assert merged_route(two + ["2.1 TASAS"], two + ["2.2 PAGOS A CUENTA"]) == two
+    assert merged_route(two + ["2.3 RENTA", "2.3.2 GASTOS"], two + ["2.3 RENTA", "2.3.3 EXONERACIONES"]) == \
+        two + ["2.3 RENTA"]
+    assert merged_route(["Guía", "ANEXO 3"], ["Guía", "ANEXO 3", "A) BASE"]) == ["Guía", "ANEXO 3"]   # parent
+    assert merged_route(two + ["2.1 TASAS"], two) == two                                            # child first
+    assert merged_route(["Guía", INTRO], ["Guía", INTRO, "1. CONDICIONES"]) == ["Guía", INTRO, "1. CONDICIONES"]

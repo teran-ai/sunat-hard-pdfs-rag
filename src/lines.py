@@ -19,6 +19,7 @@ class Line:
     region: int = 0              # reading-order region of the page (src/columns.regions)
     source: str = "pdfplumber"   # "pdfplumber" | "ocr"
     note: bool = False           # a footnote line at the bottom of its page (src/page_text.footnote_lines)
+    title_bold: bool = False     # bold up to the first "(": a title in bold with its legal reference in regular type
 
     @property
     def height(self) -> float:

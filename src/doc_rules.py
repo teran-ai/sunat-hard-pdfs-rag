@@ -76,7 +76,8 @@ RULES: dict[int, DocRules] = {
                 headings=((1, r"\d+\.\s+[A-ZÁÉÍÓÚÑ].*", "larger"), (2, r"\d+\.\d+\.?\s+\S.*", "styled"))),
     7: DocRules("Cartilla Renta Tercera Categoría 2025", "guide", pages=(3, 71), page_number_last=True,
                 headings=((1, r"\d+\.\s*[A-ZÁÉÍÓÚÑ].*", "larger"), (2, r"\d+\.\d+\.?\s+\S.*", "caps"),
-                          (3, r"\d+\.\s+[A-ZÁÉÍÓÚÑ].*", "bold"))),     # 3: numbered items in bold, as "13. Gastos…"
+                          (3, r"\d+\.\d+\.\d+\.?\s+\S.*", "caps"),     # level = parts of the number: 2.3.2
+                          (4, r"\d+\.\s+[A-ZÁÉÍÓÚÑ].*", "bold"))),     # 4: numbered items in bold, as "13. Gastos…"
     8: DocRules("Caso práctico RMT 2025", "guide", pages=(2, 19), page_number_last=True,
                 headings=((1, r"(?:\d+\.\s+[A-ZÁÉÍÓÚÑ].*|ANEXO\s+N[º°o]\s*[\d.]+)", "bold"),
                           (2, r"(?:\d+|[A-Z])\)\s+[A-ZÁÉÍÓÚÑ].*", "bold"))),
