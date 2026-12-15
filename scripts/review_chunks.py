@@ -125,7 +125,7 @@ def main() -> int:
         ("En cada hoja, llena las celdas amarillas de \"Revisión\" (debajo del chunk). La imagen es la página del PDF"
          f" oficial recortada a la tabla y a {INTRO_PT} pt por encima, donde suele estar el párrafo de introducción.",
          False),
-        ("Contexto de: in_table (fila-título de la tabla), above (párrafo de arriba), none (sin contexto). Filtra"
+        ("Contexto de: in_table (fila-título de la tabla), above (párrafo de arriba), above_far (párrafo de arriba más lejos, misma sección), none (sin contexto). Filtra"
          " la columna para empezar por none.", False),
         ("Veredicto: ✅ correcto, ⚠️ errores menores, ❌ no sirve. Las columnas Veredicto y Nota se llenan solas.", False),
         ("Ejemplo — Veredicto: ⚠️ · Nota: \"contexto es el párrafo de la tabla anterior, no el de esta\".", False),

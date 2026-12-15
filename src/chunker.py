@@ -23,7 +23,7 @@ from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
 from src.extract import PageExtraction, ocr_pages
 from src.lines import Line, join_wrapped, starts_paragraph
 from src.page_text import footnote_lines, ocr_lines, page_lines, page_regions, table_region
-from src.tables import Table, data_tables, table_chunks, table_context
+from src.tables import Table, data_tables, far_paragraph, paragraph_context, table_chunks, table_context
 from src.tokens import count_tokens
 
 INTRO = "Introducción"      # route element of the text before the first heading
@@ -43,6 +43,7 @@ class TableItem:
     context_source: str
     rows: list[list[str | None]]
     route: list[str] = field(default_factory=list)     # route of the unit where the table was found
+    far: list[Line] = field(default_factory=list)      # with no context: the paragraph above beyond the gap limit
 
 
 @dataclass
@@ -163,7 +164,9 @@ def _digital_page(page: pdfplumber.page.Page, spec: DocSpec, rules: DocRules) ->
     for region, t in sorted(tables, key=lambda rt: (rt[0], rt[1].bbox[1]), reverse=True):
         before = [ln for ln in lines if ln.region == region and ln.bottom <= t.bbox[1] + 1]
         context, source, rows = table_context(t, before)
-        item = TableItem(t, context, source, rows)
+        same_column = [o for r, o in tables if r == region]
+        far = far_paragraph(before, t, same_column) if source == "none" else []
+        item = TableItem(t, context, source, rows, far=far)
         # after the last line of its region that starts above the table
         pos = max((k + 1 for k, it in enumerate(items)
                    if isinstance(it, Line) and it.region == region and it.top < t.bbox[1]), default=None)
@@ -255,6 +258,14 @@ def _wraps_guide_title(title: str, head: Line, nxt: Line, rules: DocRules, body:
     return ends_open(title) or (title.rstrip()[-1:] not in TITLE_END and nxt.text[0].islower())
 
 
+def _in_unit(para: list[Line], unit: Unit) -> bool:
+    """Every line of para is in the unit's body: same section as a table found now, and no title among or after them
+    (a heading starts a new unit and is not a body line). Lines are matched by position: footnote marking copies them."""
+    key = lambda ln: (ln.page, ln.top, ln.bottom, ln.x0)
+    body = {key(ln) for ln in unit.lines()}
+    return all(key(ln) in body for ln in para)
+
+
 def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
     body = body_size(items)
     root = [rules.short] + ([rules.first_part] if rules.first_part else [])
@@ -266,6 +277,8 @@ def parse_units(items: list[Line | TableItem], rules: DocRules) -> list[Unit]:
         i += 1
         if isinstance(it, TableItem):
             it.route = units[-1].route
+            if it.far and _in_unit(it.far, units[-1]):
+                it.context, it.context_source = paragraph_context(it.far), "above_far"
             units[-1].tables.append(it)
             continue
         if not it.text:

@@ -2,7 +2,7 @@ import pytest
 
 from src import config
 from src.lines import Line
-from src.tables import Table, context_above, is_data_table, split_title_row, table_chunks, table_context, to_markdown
+from src.tables import Table, context_above, far_paragraph, is_data_table, split_title_row, table_chunks, table_context, to_markdown
 
 needs_tokenizer = pytest.mark.skipif(not config.TOKENIZER_PATH.exists(), reason="run scripts.download_tokenizer")
 
@@ -70,3 +70,12 @@ def test_a_long_table_is_split_by_rows_repeating_header_and_context():
         assert "(parte " in p and "Contexto: Intro:" in p and "| Dígito | Fecha |" in p
     data = [ln for p in parts for ln in p.splitlines() if ln.startswith("| ") and "Dígito" not in ln]
     assert len(data) == 40                                 # no row lost, none cut
+
+
+def test_the_far_paragraph_is_only_a_fallback_and_never_across_another_table():
+    intro = [line("Los sujetos presentan la declaración de acuerdo con el siguiente cronograma:", 100)]   # bottom 110
+    near, far = Table(3, 1, (36, 120, 239, 200), SCHEDULE), Table(3, 2, (36, 150, 239, 230), SCHEDULE)
+    assert far_paragraph(intro, near, [near]) == []                       # within the limit: that is "above"
+    assert far_paragraph(intro, far, [far]) == intro                      # 40 pt away: fallback
+    between = Table(3, 1, (36, 115, 239, 140), SCHEDULE)
+    assert far_paragraph(intro, far, [between, far]) == []                # another table between: no fallback
