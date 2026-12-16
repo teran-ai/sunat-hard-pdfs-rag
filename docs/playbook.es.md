@@ -15,7 +15,11 @@ Antes de partir en chunks un corpus nuevo, y cada vez que cambie un documento:
    tributarios de personas naturales (RUC 10, que contiene el DNI), correos y teléfonos, y los nombres que los
    acompañan. Se reporta documento y página, nunca los valores.
 2. Auditar todo lo versionado (cada blob del historial de git, con las hojas de cálculo leídas celda por celda) con
-   un control positivo: la misma búsqueda debe encontrar los datos en el texto fuente.
+   un control positivo: la misma búsqueda debe encontrar los datos en el texto fuente. Audita en la forma en que el
+   dato se guarda en cada artefacto (texto, ids, hashes), y haz el control positivo sobre ese mismo artefacto, no
+   solo sobre el texto fuente: un registro de corridas que guarda ids de chunks, no textos, nunca va a coincidir con
+   un nombre (aquí un chunk con un nombre y un DNI llegó al contexto del LLM en 7 de 8 corridas, y la búsqueda por
+   texto en esos registros no encontró nada).
 3. Enmascarar en el único punto por el que pasa cada chunk, antes de contar los tokens: regex para los números y una
    lista explícita por (documento, página) para los nombres, sin heurísticas. La lista guarda hashes, así que el repo
    nunca contiene los nombres. Marcadores: `[DNI]`, `[RUC 10]`, `[NOMBRE]`.

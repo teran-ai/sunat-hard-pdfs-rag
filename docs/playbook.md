@@ -15,7 +15,10 @@ Before chunking a new corpus, and again whenever a document changes:
    (RUC 10, which contains the DNI), e-mails and phones, and the names that go with them. Report document and page,
    never the values.
 2. Audit everything versioned (every blob in the git history, spreadsheets read cell by cell) with a positive
-   control: the same search must find the data in the source text.
+   control: the same search must find the data in the source text. Audit in the form the data is stored in each
+   artifact (text, ids, hashes), and run the positive control on that same artifact, not only on the source text:
+   run logs that keep chunk ids, not texts, will never match a name (here a chunk with a name and a DNI reached the
+   LLM's context in 7 of 8 runs while a text search of those logs found nothing).
 3. Mask at the single point every chunk goes through, before counting tokens: regexes for the numbers, an explicit
    list per (document, page) for the names, with no heuristics. The list holds hashes, so the repository never holds
    the names. Placeholders: `[DNI]`, `[RUC 10]`, `[NOMBRE]`.
