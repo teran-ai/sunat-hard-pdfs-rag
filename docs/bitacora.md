@@ -227,3 +227,9 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Q5 es ✅ aunque su fuente (R.S. 386 art. 5) se pierde en las tres configuraciones:** perder la fuente no implica una respuesta incorrecta. El criterio de recuperación es más estricto que el veredicto.
 - **Ruido del reranker:** el puesto de la Q13 sin variantes pasa de 10 a 11 entre dos corridas de hoy (fp16 en GPU); su etapa no cambia.
 - **Siguiente:** enriquecimiento de chunks, solo diseño, en `docs/exp-enrichment.md`. El prompt para Q7 y Q13 sigue en cola.
+
+## Miércoles 16/12/2026 (4) · Cambio de criterio para query-rewrite-w2 (feat/eval-diagnosis)
+
+- **Cambio de criterio:** el filtro de recuperación («ninguna ✅ pierde su fuente») resultó ser un proxy imperfecto (Q5 es ✅ con la fuente perdida).
+- Para query-rewrite-w2, la decisión pasa a los veredictos: se adopta solo si al menos 2 de Q2, Q4, Q8 y Q16 mejoran en veredicto, ninguna ✅ empeora (Q12 incluida) y Q14, Q15 y Q18 siguen ✅.
+- Cambio decidido después de ver la recuperación; se valida con el set ciego.
