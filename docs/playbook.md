@@ -5,6 +5,26 @@
 How the work on this RAG is done, step by step, and the working prompts that guided it, generalized so they can be
 reused in another RAG. The log of what was done and decided, with the figures, is `docs/bitacora.md` (in Spanish).
 
+## Ingestion
+
+### Personal data (a standard step)
+
+Before chunking a new corpus, and again whenever a document changes:
+
+1. Search the text of every page for personal data: labeled identity numbers (DNI), tax numbers of natural persons
+   (RUC 10, which contains the DNI), e-mails and phones, and the names that go with them. Report document and page,
+   never the values.
+2. Audit everything versioned (every blob in the git history, spreadsheets read cell by cell) with a positive
+   control: the same search must find the data in the source text.
+3. Mask at the single point every chunk goes through, before counting tokens: regexes for the numbers, an explicit
+   list per (document, page) for the names, with no heuristics. The list holds hashes, so the repository never holds
+   the names. Placeholders: `[DNI]`, `[RUC 10]`, `[NOMBRE]`.
+4. Add a check to the chunk report that exits 1 if anything is left, re-chunk, re-index, and verify with a run that
+   the contexts do not change for questions that never used those pages.
+
+Here: two worked examples in official guides held a person's name with a DNI or RUC 10 (2 chunks); nothing had
+reached git. Design: `docs/exp-pii-masking.md` (in Spanish).
+
 ## Evaluation
 
 ### The development set

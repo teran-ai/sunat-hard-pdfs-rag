@@ -276,3 +276,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **PDF:** ninguno versionado, ni ahora ni en el historial; nada de `data/` entró nunca al historial.
 - **En local (no versionado):** solo en 2 chunks, `cartilla-2025-0062` y `caso-rmt-0002`, y por tanto en el índice. Ninguna de las 7 corridas de `eval/runs` los llevó al contexto.
 - **Set ciego:** ninguna pregunta depende de esas 2 páginas. Siguiente: diseño del enmascarado en la ingesta.
+
+## Miércoles 16/12/2026 (10) · Alerta de datos personales: diseño del enmascarado (feat/eval-diagnosis)
+
+- **Alerta:** hay datos personales en 2 chunks (Cartilla p. 28, Caso práctico p. 2), solo en local. Se diseña su enmascarado; no se implementa todavía. Diseño: `docs/exp-pii-masking.md`.
+- **Detección sin heurísticas:** el DNI por regex con etiqueta y el RUC 10 completo por regex; los nombres, con una lista explícita por (documento, página) que guarda hashes, no nombres. Los números sueltos de 8 dígitos no se tocan.
+- **Dónde:** en `emit()` de `chunk_document`, antes de contar tokens. Cambian solo esos 2 chunks; los ids y el total (297) se mantienen.
+- **Reindexar:** sí (`scripts.chunk` y luego `src.index`). Efecto esperado en la evaluación: ninguno, porque ninguna fuente ni ninguna corrida usó esas páginas. Se implementa después de la búsqueda exacta, para poder exigir el mismo contexto en 18 de 18.
+- **Playbook:** queda como paso estándar de la ingesta, en sus dos versiones.
