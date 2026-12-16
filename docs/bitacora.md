@@ -207,3 +207,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   - Riesgo: falló en los dos proyectos anteriores, y con variantes no se aplican los 2 chunks extra (hay que igualarlo antes de medir).
 - **Criterio de adopción (escrito antes de ver resultados):** al menos 2 de Q2, Q4, Q8 y Q16 suben y ninguna ✅ baja; las `out_of_scope` (Q14, Q15, Q18) siguen ✅.
 - **En cola:** el prompt para Q7 y Q13 (la abstención total como último recurso).
+
+## Miércoles 16/12/2026 (2) · exp/query-rewrite, solo recuperación: descartado (feat/eval-diagnosis)
+
+- **Montaje:** nuevo `prompts/rewrite_es.txt`, sin ejemplos del set; 3 variantes, temp. 0. La fusión ahora aplica a la lista RRF la misma `select` (tope 4 + 2 extras) que una sola pregunta; antes, con variantes, no había extras. `diagnose_retrieval --rewrite`.
+- **Variantes:** traducen el vocabulario en Q4, Q8 y Q16; en la Q2 dicen «pagos a cuenta», pero no «tasa».
+- **Fuentes en el contexto:** 11/19 → 15/19. Q4 y Q16 completas (UIT 16 → 4; art. 5 37 → 1; Carpeta p. 3 38 → 6). Q2, 2 de 3 (el art. 5 queda 11.º). Q8 sigue fuera (17 → 11).
+- **Baja una ✅:** en la Q12, la Carpeta p. 15-16 pasa de 9 a 15 y sale del contexto. Las demás ✅ no pierden fuentes.
+- **Criterio no cumplido** (2 de 4 suben, pero una ✅ baja). No se corre el LLM; `QUERY_REWRITE` sigue apagado.
+- **Causa: la fusión, más una variante mala.** El RRF da el mismo peso a las 4 listas. Q12: puesto 9 en la original, 3 / 19 / fuera en las variantes (la 3.ª habla de «enajenación de rentas»). Q8: el reranker la pone 37 / 31 / 38 con las variantes, frente a 17 con la original.
+- **Siguiente experimento propuesto:** enriquecer cada chunk con preguntas o palabras clave en lenguaje de pyme, escritas por el LLM local, para el índice denso y el reranker. Sin implementar.
