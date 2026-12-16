@@ -15,8 +15,8 @@ import urllib.request
 
 from src import search as search_mod
 from src.config import (EXTRA_CAP, LLM_MODEL, LLM_NUM_CTX, LLM_SEED, LLM_TEMPERATURE, LLM_THINK, LLM_TIMEOUT_S,
-                        MAX_PER_DOC, OLLAMA_URL, PROMPT_TEMPLATE, QUERY_REWRITE, RANKING, REWRITE_PROMPT,
-                        REWRITE_VARIANTS, TOP_K)
+                        MAX_PER_DOC, OLLAMA_URL, PROMPT_TEMPLATE, QUERY_REWRITE, RANKING, REWRITE_ORIGINAL_WEIGHT,
+                        REWRITE_PROMPT, REWRITE_VARIANTS, TOP_K)
 
 NOT_COVERED = "Los documentos no cubren esta pregunta."
 PARTIAL_MARK = "Los documentos no cubren:"
@@ -191,14 +191,15 @@ class Answer:
 
 def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int | None = MAX_PER_DOC,
            rewrite_query: bool = QUERY_REWRITE, template_path=PROMPT_TEMPLATE,
-           extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING, num_ctx: int = LLM_NUM_CTX) -> Answer:
+           extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING, num_ctx: int = LLM_NUM_CTX,
+           original_weight: float = REWRITE_ORIGINAL_WEIGHT) -> Answer:
     t0 = time.perf_counter()
     variants = rewrite(question) if rewrite_query else []
     t_rewrite = time.perf_counter() - t0
 
     t0 = time.perf_counter()
     chunks = search_mod.search(question, k=k, rerank=rerank, max_per_doc=max_per_doc, variants=variants,
-                               extra_cap=extra_cap, ranking=ranking)
+                               extra_cap=extra_cap, ranking=ranking, original_weight=original_weight)
     t_search = time.perf_counter() - t0
 
     t0 = time.perf_counter()

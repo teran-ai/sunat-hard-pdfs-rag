@@ -57,7 +57,7 @@ def test_workbook_has_the_manual_columns_and_the_configuration(tmp_path):
 def test_a_prompt_close_to_num_ctx_stops_the_run(monkeypatch):
     class A:
         prompt_tokens = 11100
-    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
+    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx, **kw: A())
     with pytest.raises(run_mod.ContextTooLong, match="11100 of num_ctx 12288"):
         run_mod.ask({"id": "1", "question": "¿?"}, [])
 
@@ -92,7 +92,7 @@ def test_without_a_base_there_is_no_change_column(tmp_path):
 def test_the_stop_follows_the_num_ctx_of_the_run(monkeypatch):
     class A:
         prompt_tokens = 7400
-    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx: A())
+    monkeypatch.setattr(run_mod.answer_mod, "answer", lambda q, k, ranking, num_ctx, **kw: A())
     with pytest.raises(run_mod.ContextTooLong, match="7400 of num_ctx 8192"):     # 90 % of 8192 = 7373
         run_mod.ask({"id": "1", "question": "¿?"}, [], num_ctx=8192)
 
@@ -122,3 +122,33 @@ def test_the_console_summary_has_one_line_per_type_and_the_total():
     lines = run_mod.console_summary([record(), record(id="2", type="out_of_scope")]).splitlines()
     assert lines[0].split()[0] == "type" and [x.split()[0] for x in lines[1:]] == ["guide", "out_of_scope", "total"]
     assert lines[-1].split() == ["total", "2", "0", "1.0", "1.0", "2"]
+
+
+def test_rewrite_and_its_weight_are_options_of_one_run():
+    args = run_mod.parser().parse_args(["--label", "x", "--rewrite", "--original-weight", "2"])
+    assert args.rewrite and args.original_weight == 2
+    default = run_mod.parser().parse_args(["--label", "x"])
+    assert not default.rewrite and default.original_weight == run_mod.cfg.REWRITE_ORIGINAL_WEIGHT
+
+
+def test_the_configuration_records_multi_query_and_its_weight(monkeypatch):
+    monkeypatch.setattr(run_mod, "git_commit", lambda: "abc")
+    monkeypatch.setattr(run_mod.importlib.metadata, "version", lambda p: "1")
+    assert run_mod.config_meta("x")["multi_query"] == "off"
+    on = run_mod.config_meta("x", rewrite=True, original_weight=2)["multi_query"]
+    assert on.startswith("on: 3 variants (prompts/rewrite_es.txt sha256 ") and on.endswith("original question weight 2")
+
+
+def test_the_run_passes_rewrite_and_weight_to_the_answer(monkeypatch):
+    seen = {}
+    class A:
+        text = raw = "Los documentos no cubren esta pregunta."; coverage = "none"; retrieved = []; variants = ["v"]
+        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10
+    def fake(q, **kw):
+        seen.update(kw)
+        return A()
+    monkeypatch.setattr(run_mod.answer_mod, "answer", fake)
+    row = {"id": "1", "question": "q", "expected_sources": "", "must_say": "", "must_not_say": "",
+           "type": "out_of_scope", "expected_answer": "", "evidence": ""}
+    r = run_mod.ask(row, [], rewrite=True, original_weight=2)
+    assert seen["rewrite_query"] is True and seen["original_weight"] == 2 and r["variants"] == ["v"]
