@@ -292,3 +292,9 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **HNSW frente a la exacta:** esta vez difieren Q13, Q14 y Q15, no la Q10. Le faltan de 0 a 3 vecinos exactos según el proceso, y un proceso coincide en todo.
 - **Contexto final (top-10 y extras tras el reranker):** cambia en 3 casos (Q13, Q14 y Q15, cada uno en un solo proceso). La Q14 pierde un candidato del puesto 6.
 - **No se cumple la condición literal** («solo cambian Q10 y Q13»): las preguntas afectadas varían entre procesos, y el ruido de HNSW es mayor que el medido en (8). El default no cambia; la decisión queda para Carlos.
+
+## Miércoles 16/12/2026 (12) · Búsqueda exacta como default: condición reformulada, antes de la corrida (feat/eval-diagnosis)
+
+- **Condición reformulada (Carlos):** la condición escrita («solo cambian Q10 y Q13») buscaba asegurar que las diferencias vinieran solo de HNSW. Ese propósito se cumple: la búsqueda exacta es idéntica en 3 procesos, y cada diferencia es un vecino exacto que HNSW perdió. Lo que falló fue suponer que el ruido de HNSW estaba en Q10 y Q13; es mayor (Q13, Q14 y Q15 en la medición de (11)).
+- **Decisión:** `DENSE_SEARCH = "exact"` pasa a ser el default. Nueva referencia: `--label above_far-exact --compare` contra above_far. Filas que se esperan cambiadas: Q13, Q14 y Q15; Carlos califica solo las que cambien.
+- **Después:** el enmascarado de datos personales (`docs/exp-pii-masking.md`), verificado con el contexto idéntico al de above_far-exact en 18 de 18, sin otra corrida del LLM.
