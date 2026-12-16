@@ -81,7 +81,8 @@ def run_stem(label: str, now: datetime) -> str:
 
 def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING,
                 now: datetime | None = None, rewrite: bool = cfg.QUERY_REWRITE,
-                original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE) -> dict:
+                original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE,
+                dense: str = cfg.DENSE_SEARCH) -> dict:
     """The exact configuration of a run, for the summary sheet and the log."""
     now = now or datetime.now()
     prompt = prompt_path.read_bytes()
@@ -91,6 +92,7 @@ def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, 
         "reranker": f"{cfg.RERANKER_MODEL} @ {cfg.RERANKER_REVISION[:10]}, max_length {cfg.RERANKER_MAX_LENGTH}",
         "retrieval": f"{cfg.RERANK_CANDIDATES} candidates → rerank → top-{k}, max {cfg.MAX_PER_DOC} per doc, "
                      f"+ up to {cfg.MAX_EXTRA_CHUNKS} extra with a cap of {cfg.EXTRA_CAP}",
+        "dense_search": "exact cosine over the stored embeddings" if dense == "exact" else "Chroma HNSW (approximate)",
         "ranking": "reranker order" if ranking == "rerank" else f"RRF of dense and reranker ranks (k={cfg.RRF_K})",
         "multi_query": (f"on: {cfg.REWRITE_VARIANTS} variants ({cfg.REWRITE_PROMPT.relative_to(cfg.ROOT).as_posix()} "
                         f"sha256 {hashlib.sha256(cfg.REWRITE_PROMPT.read_bytes()).hexdigest()[:12]}), RRF k={cfg.RRF_K}, "
@@ -113,9 +115,10 @@ def _checks(c) -> dict:
 
 def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING,
         num_ctx: int = cfg.LLM_NUM_CTX, rewrite: bool = cfg.QUERY_REWRITE,
-        original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE) -> dict:
+        original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE,
+        dense: str = cfg.DENSE_SEARCH) -> dict:
     a = answer_mod.answer(row["question"], k=k, ranking=ranking, num_ctx=num_ctx, rewrite_query=rewrite,
-                          original_weight=original_weight, template_path=prompt_path)
+                          original_weight=original_weight, template_path=prompt_path, dense=dense)
     if a.prompt_tokens >= NUM_CTX_STOP * num_ctx:
         raise ContextTooLong(f"row {row['id']}: the prompt used {a.prompt_tokens} of num_ctx {num_ctx} tokens")
     cited = [c for c in a.retrieved if c["cited"]]
@@ -133,12 +136,12 @@ def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RA
 
 def run(rows: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING, num_ctx: int = cfg.LLM_NUM_CTX,
         rewrite: bool = cfg.QUERY_REWRITE, original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT,
-        prompt_path=cfg.PROMPT_TEMPLATE) -> list[dict]:
+        prompt_path=cfg.PROMPT_TEMPLATE, dense: str = cfg.DENSE_SEARCH) -> list[dict]:
     chunks = load_chunks()
     answer_mod.warmup(num_ctx=num_ctx)
     records = []
     for row in rows:
-        r = ask(row, chunks, k, ranking, num_ctx, rewrite, original_weight, prompt_path)
+        r = ask(row, chunks, k, ranking, num_ctx, rewrite, original_weight, prompt_path, dense)
         records.append({"id": row["id"], "type": row["type"], "question": row["question"], "row": row, **r})
         f = r["checks"]["failed"]
         print(f"#{row['id']:>2} {row['type']:<24} {r['t_search'] + r['t_generate']:5.1f}s  {r['prompt_tokens']:>5} tok  "
@@ -309,6 +312,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--top-k", type=int, default=cfg.TOP_K)
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
     p.add_argument("--ranking", choices=cfg.RANKINGS, default=cfg.RANKING)
+    p.add_argument("--dense", choices=cfg.DENSE_SEARCHES, default=cfg.DENSE_SEARCH,
+                   help="dense candidates from Chroma's HNSW or an exact cosine search, for this run")
     p.add_argument("--rewrite", action="store_true", help="multi-query on for this run (default: config QUERY_REWRITE)")
     p.add_argument("--original-weight", type=float, default=cfg.REWRITE_ORIGINAL_WEIGHT,
                    help="weight of the original question in the multi-query fusion, for this run")
@@ -329,9 +334,10 @@ def main() -> None:
     rewrite = args.rewrite or cfg.QUERY_REWRITE
     prompt_path = args.prompt if args.prompt.is_absolute() else cfg.ROOT / args.prompt
     meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now, rewrite, args.original_weight,
-                       prompt_path)
+                       prompt_path, args.dense)
     t0 = time.perf_counter()
-    records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight, prompt_path)
+    records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight, prompt_path,
+                  args.dense)
     meta["questions"] = len(records)
     meta["run_time_s"] = round(time.perf_counter() - t0, 1)
     meta["max_prompt_tokens"] = max(r["prompt_tokens"] for r in records)

@@ -100,7 +100,7 @@ def test_disclaimer_is_appended_once():
 def test_answer_keeps_the_raw_llm_text_apart_from_what_the_code_adds(monkeypatch):
     raw = "Pagas 1 % (Carpeta tributaria RMT, p. 3, tabla)."
     monkeypatch.setattr(answer_mod.search_mod, "search",
-                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight: [dict(CARPETA3), dict(DL)])
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [dict(CARPETA3), dict(DL)])
     monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: (raw, 100))
     a = answer_mod.answer("¿Cuánto pago?")
     assert a.raw == raw and DISCLAIMER not in a.raw
@@ -128,7 +128,7 @@ def test_answer_with_rewrite_searches_the_question_and_its_variants(monkeypatch,
     monkeypatch.setattr(answer_mod, "REWRITE_PROMPT", prompt)
     seen = {}
 
-    def fake_search(q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight):
+    def fake_search(q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense):
         seen.update(q=q, variants=variants)
         return [dict(CARPETA3)]
     replies = iter([("Variante uno\nVariante dos\nVariante tres", 50), ("1 % (Carpeta tributaria RMT, p. 3).", 100)])
@@ -148,7 +148,7 @@ def test_rewrite_without_its_prompt_fails_instead_of_running_silently(monkeypatc
 def test_answer_without_rewrite_does_not_call_the_llm_for_variants(monkeypatch):
     calls = []
     monkeypatch.setattr(answer_mod.search_mod, "search",
-                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight: [dict(CARPETA3)])
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [dict(CARPETA3)])
     monkeypatch.setattr(answer_mod, "call_llm",
                         lambda p, num_ctx: calls.append(p) or ("1 % (Carpeta tributaria RMT, p. 3).", 9))
     a = answer_mod.answer("¿Cuánto pago?", rewrite_query=False)
@@ -158,7 +158,7 @@ def test_answer_without_rewrite_does_not_call_the_llm_for_variants(monkeypatch):
 def test_answer_passes_ranking_to_the_search_and_num_ctx_to_the_llm(monkeypatch):
     seen = {}
     monkeypatch.setattr(answer_mod.search_mod, "search",
-                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight:
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense:
                         seen.update(k=k, ranking=ranking) or [dict(CARPETA3)])
     monkeypatch.setattr(answer_mod, "call_llm", lambda p, num_ctx: seen.update(num_ctx=num_ctx) or ("x", 9))
     answer_mod.answer("¿?", k=10, ranking="rrf", num_ctx=12288)

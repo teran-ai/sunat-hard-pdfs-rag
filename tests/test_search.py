@@ -62,7 +62,7 @@ def test_extra_respects_its_maximum():
 
 def test_extra_applies_by_default_with_and_without_rewriting(monkeypatch):
     h = hits("u", "u", "u", "u", "u", "u", "u", "r", "r", "r", "r")
-    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in h])
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank, **kw: [dict(x) for x in h])
     assert len(search("q", k=8)) == 10                                       # extras by default
     assert ids(search("q", k=8, variants=["v"])) == ids(search("q", k=8))    # same lists: variants change nothing
     assert len(search("q", k=8, extra_cap=None)) == len(search("q", k=8, variants=["v"], extra_cap=None)) == 8
@@ -154,7 +154,7 @@ def test_ranked_reranks_the_chunk_text_and_keeps_the_metadata(monkeypatch):
 def test_rrf_ranking_fuses_the_dense_and_the_reranker_order(monkeypatch):
     dense = hits("a", "b", "c", "d", "e")                       # a1 first
     reranked = [dense[4], dense[1], dense[2], dense[3], dense[0]]  # a1 last, b2 second in both
-    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in (reranked if rerank else dense)])
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank, **kw: [dict(x) for x in (reranked if rerank else dense)])
     assert ids(search("q", k=3, ranking="rrf", extra_cap=None))[0] == "b2"
     assert ids(search("q", k=3, extra_cap=None)) == ["e5", "b2", "c3"]          # default: the reranker's order
 
@@ -193,6 +193,82 @@ def test_the_original_question_weighs_more_with_weight_two():
 def test_search_passes_the_original_weight_to_the_fusion(monkeypatch):
     lists = {"q": [{"chunk_id": "o", "doc_id": "a"}, {"chunk_id": "v", "doc_id": "b"}],
              "v": [{"chunk_id": "v", "doc_id": "b"}, {"chunk_id": "o", "doc_id": "a"}]}
-    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in lists[q]])
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank, **kw: [dict(x) for x in lists[q]])
     assert ids(search("q", k=1, variants=["v", "v"], extra_cap=None, original_weight=2)) == ["o"]
     assert ids(search("q", k=1, variants=["v", "v"], extra_cap=None)) == ["v"]
+
+
+class _StoredCollection:
+    """Chroma stand-in for the exact search: get() returns every stored chunk; query() must not be called."""
+    def __init__(self, ids, vectors):
+        self.ids, self.vectors = ids, vectors
+
+    def get(self, include):
+        return {"ids": self.ids, "embeddings": self.vectors, "documents": [f"texto {i}" for i in self.ids],
+                "metadatas": [{"doc_id": i[0], "kind": "text"} for i in self.ids]}
+
+    def query(self, query_embeddings, n_results):
+        raise AssertionError("the exact search must not use the HNSW index")
+
+
+def _use_stored(monkeypatch, ids, vectors):
+    monkeypatch.setattr(search_mod, "_collection", lambda: _StoredCollection(ids, vectors))
+    search_mod._stored.cache_clear()
+
+
+def test_exact_search_matches_a_brute_force_cosine_search(monkeypatch):
+    import numpy as np
+    rng = np.random.default_rng(0)
+    vectors = rng.normal(size=(297, 16)) * rng.uniform(0.5, 2, size=(297, 1))   # not unit length on purpose
+    ids_ = [f"c{i:04d}" for i in range(297)]
+    _use_stored(monkeypatch, ids_, vectors.tolist())
+    for _ in range(5):
+        q = rng.normal(size=16)
+        cos = (vectors @ q) / (np.linalg.norm(vectors, axis=1) * np.linalg.norm(q))
+        reference = [ids_[i] for i in np.argsort(-cos, kind="stable")[:50]]
+        res = search_mod._exact(q.tolist(), 50)
+        assert res["ids"][0] == reference
+        assert np.allclose([1 - d for d in res["distances"][0]], np.sort(cos)[::-1][:50])
+    search_mod._stored.cache_clear()
+
+
+def test_exact_search_breaks_ties_by_chunk_id_and_keeps_texts_and_metadata(monkeypatch):
+    _use_stored(monkeypatch, ["b", "a", "c"], [[1.0, 0.0], [2.0, 0.0], [0.0, 1.0]])   # a and b: the same direction
+    res = search_mod._exact([1.0, 0.0], 3)
+    assert res["ids"][0] == ["a", "b", "c"]
+    assert res["documents"][0] == ["texto a", "texto b", "texto c"]
+    assert res["metadatas"][0][0] == {"doc_id": "a", "kind": "text"}
+    search_mod._stored.cache_clear()
+
+
+def test_ranked_uses_the_exact_search_only_when_asked(monkeypatch):
+    class Embedder:
+        def encode(self, texts, normalize_embeddings):
+            return _FakeVectors([[1.0, 0.0]])
+
+    monkeypatch.setattr(search_mod, "_embedder", lambda: Embedder())
+    monkeypatch.setattr(search_mod, "_release_gpu_cache", lambda: None)
+    _use_stored(monkeypatch, ["x1", "y1"], [[0.0, 1.0], [1.0, 0.0]])
+    hits_ = search_mod._ranked("q", 2, rerank=False, dense="exact")
+    assert [(h["chunk_id"], round(h["score"], 6)) for h in hits_] == [("y1", 1.0), ("x1", 0.0)]
+    monkeypatch.setattr(search_mod, "_collection", lambda: _FakeCollection())
+    assert ids(search_mod._ranked("q", 2, rerank=False)) == ["a", "b"]   # default: HNSW (Chroma's query)
+    search_mod._stored.cache_clear()
+
+
+def test_the_dense_search_is_hnsw_by_default_and_unknown_values_fail(monkeypatch):
+    import pytest
+    from src import config
+    assert config.DENSE_SEARCH == "hnsw"
+    monkeypatch.setattr(search_mod, "_embedder", lambda: None)
+    with pytest.raises(ValueError):
+        search_mod._ranked("q", 2, rerank=False, dense="approx")
+
+
+def test_search_passes_the_dense_search_to_every_query(monkeypatch):
+    seen = []
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank, dense="hnsw": seen.append(dense) or hits("a"))
+    search("q", k=1, extra_cap=None, dense="exact")
+    search("q", k=1, variants=["v"], extra_cap=None, dense="exact")
+    search("q", k=1, ranking="rrf", extra_cap=None, dense="exact")
+    assert seen == ["exact"] * 5

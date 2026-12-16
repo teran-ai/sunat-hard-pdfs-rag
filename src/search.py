@@ -3,13 +3,16 @@
 Reused from peru-university-regulations-rag (rag/search.py), without its contextual-enrichment experiment. The cap per
 document counts chunks of the same doc_id. score = reranker score with rerank (higher is better), cosine similarity
 (1 - distance) without it, and the RRF score when the question is searched together with rewritten variants (multi-query,
-off by default: see fuse).
+off by default: see fuse). The dense candidates come from Chroma's HNSW index or, with dense="exact", from an exact
+cosine search over the stored embeddings (see _exact).
 """
 
 from functools import lru_cache
 
-from src.config import (COLLECTION, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP, MAX_EXTRA_CHUNKS, MAX_PER_DOC,
-                        RANKING, RANKINGS, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION,
+import numpy as np
+
+from src.config import (COLLECTION, DENSE_SEARCH, DENSE_SEARCHES, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP,
+                        MAX_EXTRA_CHUNKS, MAX_PER_DOC, RANKING, RANKINGS, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION,
                         REWRITE_ORIGINAL_WEIGHT, RRF_K, TOP_K, embedding_device)
 from src.index import open_collection
 
@@ -43,6 +46,27 @@ def _reranker():
 @lru_cache(maxsize=1)
 def _collection():
     return open_collection(COLLECTION)
+
+
+@lru_cache(maxsize=1)
+def _stored() -> tuple[list[str], list[str], list[dict], np.ndarray]:
+    """Every chunk of the collection: ids, texts, metadata and embeddings (float64, unit length)."""
+    got = _collection().get(include=["embeddings", "documents", "metadatas"])
+    vectors = np.asarray(got["embeddings"], dtype=np.float64)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    return got["ids"], got["documents"], got["metadatas"], vectors
+
+
+def _exact(query: list[float], n: int) -> dict:
+    """Exact cosine search, in the shape of Chroma's query result: the n stored chunks most similar to the query
+    vector, ties broken by chunk_id, so the same vector gives the same list in every process (HNSW is approximate and
+    did not: docs/bitacora.md, 2026-12-16 (8))."""
+    ids, docs, metas, vectors = _stored()
+    q = np.asarray(query, dtype=np.float64)
+    sims = vectors @ (q / np.linalg.norm(q))
+    top = sorted(range(len(ids)), key=lambda i: (-sims[i], ids[i]))[:n]
+    return {"ids": [[ids[i] for i in top]], "documents": [[docs[i] for i in top]],
+            "distances": [[1 - float(sims[i]) for i in top]], "metadatas": [[metas[i] for i in top]]}
 
 
 def warmup(rerank: bool = True) -> None:
@@ -107,10 +131,12 @@ def fuse(ranked_lists: list[list[dict]], k: int, max_per_doc: int | None, rrf_k:
     return select(rrf(ranked_lists, rrf_k, weights), k, max_per_doc, extra_cap)
 
 
-def _ranked(question: str, n: int, rerank: bool) -> list[dict]:
-    """The n nearest chunks, best first (reranked if rerank)."""
+def _ranked(question: str, n: int, rerank: bool, dense: str = DENSE_SEARCH) -> list[dict]:
+    """The n nearest chunks, best first (reranked if rerank). dense: "hnsw" (Chroma) or "exact" (see _exact)."""
+    if dense not in DENSE_SEARCHES:
+        raise ValueError(f"dense={dense!r}, expected one of {DENSE_SEARCHES}")
     vector = _embedder().encode([question], normalize_embeddings=True).tolist()
-    res = _collection().query(query_embeddings=vector, n_results=n)
+    res = _exact(vector[0], n) if dense == "exact" else _collection().query(query_embeddings=vector, n_results=n)
     hits = [
         {"chunk_id": cid, "text": doc, "score": 1 - dist, **meta}
         for cid, doc, dist, meta in zip(res["ids"][0], res["documents"][0], res["distances"][0], res["metadatas"][0])
@@ -129,29 +155,32 @@ def select(ranked: list[dict], k: int, max_per_doc: int | None, extra_cap: int |
     return add_extra(ranked, k, max_per_doc, extra_cap) if extra_cap else cap_per_document(ranked, k, max_per_doc)
 
 
-def dense_rerank_rrf(question: str, n: int, rrf_k: int = RRF_K) -> list[dict]:
+def dense_rerank_rrf(question: str, n: int, rrf_k: int = RRF_K, dense: str = DENSE_SEARCH) -> list[dict]:
     """The n dense candidates ordered by RRF over their dense rank and their reranker rank."""
-    return rrf([_ranked(question, n, rerank=False), _ranked(question, n, rerank=True)], rrf_k)
+    return rrf([_ranked(question, n, rerank=False, dense=dense), _ranked(question, n, rerank=True, dense=dense)],
+               rrf_k)
 
 
 def search(question: str, k: int = TOP_K, rerank: bool = True, max_per_doc: int | None = MAX_PER_DOC,
            variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING,
-           original_weight: float = REWRITE_ORIGINAL_WEIGHT) -> list[dict]:
+           original_weight: float = REWRITE_ORIGINAL_WEIGHT, dense: str = DENSE_SEARCH) -> list[dict]:
     """Top-k chunks: {chunk_id, text, score, **metadata}, best first. max_per_doc: see cap_per_document.
     variants: rewritten questions searched as well, fused with the original by RRF (see fuse), where the original
     weighs original_weight.
     extra_cap: a few more chunks after the top-k (see add_extra), with or without variants.
-    ranking: "rerank" (the reranker's order) or "rrf" (dense and reranker ranks fused, see dense_rerank_rrf)."""
+    ranking: "rerank" (the reranker's order) or "rrf" (dense and reranker ranks fused, see dense_rerank_rrf).
+    dense: where the dense candidates come from, "hnsw" or "exact" (see _exact)."""
     if ranking not in RANKINGS:
         raise ValueError(f"ranking={ranking!r}, expected one of {RANKINGS}")
     n = max(k, RERANK_CANDIDATES) if (rerank or max_per_doc or variants or extra_cap) else k
     if variants:
-        return fuse([_ranked(q, n, rerank) for q in [question, *variants]], k, max_per_doc, extra_cap=extra_cap,
-                    original_weight=original_weight)
-    ranked = dense_rerank_rrf(question, n) if ranking == "rrf" else _ranked(question, n, rerank)
+        return fuse([_ranked(q, n, rerank, dense=dense) for q in [question, *variants]], k, max_per_doc,
+                    extra_cap=extra_cap, original_weight=original_weight)
+    ranked = (dense_rerank_rrf(question, n, dense=dense) if ranking == "rrf"
+              else _ranked(question, n, rerank, dense=dense))
     return select(ranked, k, max_per_doc, extra_cap)
 
 
-def candidates(question: str, rerank: bool = True) -> list[dict]:
+def candidates(question: str, rerank: bool = True, dense: str = DENSE_SEARCH) -> list[dict]:
     """The RERANK_CANDIDATES ranked candidates of a question (for retrieval-only measurements)."""
-    return _ranked(question, RERANK_CANDIDATES, rerank)
+    return _ranked(question, RERANK_CANDIDATES, rerank, dense=dense)

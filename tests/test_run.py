@@ -179,3 +179,24 @@ def test_the_run_passes_the_prompt_to_the_answer(monkeypatch):
            "type": "out_of_scope", "expected_answer": "", "evidence": ""}
     run_mod.ask(row, [], prompt_path="P")
     assert seen["template_path"] == "P"
+
+
+def test_the_dense_search_is_an_option_of_one_run_recorded_and_passed_on(monkeypatch):
+    assert run_mod.parser().parse_args(["--label", "x"]).dense == "hnsw"
+    assert run_mod.parser().parse_args(["--label", "x", "--dense", "exact"]).dense == "exact"
+    monkeypatch.setattr(run_mod, "git_commit", lambda: "abc")
+    monkeypatch.setattr(run_mod.importlib.metadata, "version", lambda p: "1")
+    assert run_mod.config_meta("x")["dense_search"] == "Chroma HNSW (approximate)"
+    assert run_mod.config_meta("x", dense="exact")["dense_search"].startswith("exact cosine")
+    seen = {}
+    class A:
+        text = raw = "Los documentos no cubren esta pregunta."; coverage = "none"; retrieved = []; variants = []
+        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10
+    def fake(q, **kw):
+        seen.update(kw)
+        return A()
+    monkeypatch.setattr(run_mod.answer_mod, "answer", fake)
+    row = {"id": "1", "question": "q", "expected_sources": "", "must_say": "", "must_not_say": "",
+           "type": "out_of_scope", "expected_answer": "", "evidence": ""}
+    run_mod.ask(row, [], dense="exact")
+    assert seen["dense"] == "exact"

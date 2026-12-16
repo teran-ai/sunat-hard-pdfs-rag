@@ -72,6 +72,11 @@ REWRITE_ORIGINAL_WEIGHT = 1
 # ranks, k=RRF_K). rrf DISCARDED after run B (docs/bitacora.md, 2026-12-15): kept only to reproduce it.
 RANKING = "rerank"
 RANKINGS = ("rerank", "rrf")
+# Dense candidates: "hnsw" (Chroma's approximate index, default) or "exact" (cosine over every stored embedding, 297
+# chunks: one matrix product, the same list in every process). HNSW gave another top-50 in Q10 and Q13 across
+# processes (docs/bitacora.md, 2026-12-16 (8)); "exact" stays behind this flag until it is measured and approved.
+DENSE_SEARCH = "hnsw"
+DENSE_SEARCHES = ("hnsw", "exact")
 
 INDEX_DIR = DATA_DIR / "index"
 COLLECTION = "sunat_rmt"
