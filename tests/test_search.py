@@ -146,7 +146,7 @@ def test_ranked_reranks_the_chunk_text_and_keeps_the_metadata(monkeypatch):
     monkeypatch.setattr(search_mod, "_reranker", lambda: Reranker())
     monkeypatch.setattr(search_mod, "_collection", lambda: _FakeCollection())
     monkeypatch.setattr(search_mod, "_release_gpu_cache", lambda: None)
-    hits_ = search_mod._ranked("q", 2, True)
+    hits_ = search_mod._ranked("q", 2, True, dense="hnsw")
     assert seen["pairs"] == [("q", "texto a"), ("q", "texto b")]
     assert [(h["chunk_id"], h["kind"], h["score"]) for h in hits_] == [("b", "table", 0.9), ("a", "text", 0.1)]
 
@@ -252,14 +252,14 @@ def test_ranked_uses_the_exact_search_only_when_asked(monkeypatch):
     hits_ = search_mod._ranked("q", 2, rerank=False, dense="exact")
     assert [(h["chunk_id"], round(h["score"], 6)) for h in hits_] == [("y1", 1.0), ("x1", 0.0)]
     monkeypatch.setattr(search_mod, "_collection", lambda: _FakeCollection())
-    assert ids(search_mod._ranked("q", 2, rerank=False)) == ["a", "b"]   # default: HNSW (Chroma's query)
+    assert ids(search_mod._ranked("q", 2, rerank=False, dense="hnsw")) == ["a", "b"]   # hnsw: Chroma's query
     search_mod._stored.cache_clear()
 
 
-def test_the_dense_search_is_hnsw_by_default_and_unknown_values_fail(monkeypatch):
+def test_the_dense_search_is_exact_by_default_and_unknown_values_fail(monkeypatch):
     import pytest
     from src import config
-    assert config.DENSE_SEARCH == "hnsw"
+    assert config.DENSE_SEARCH == "exact"
     monkeypatch.setattr(search_mod, "_embedder", lambda: None)
     with pytest.raises(ValueError):
         search_mod._ranked("q", 2, rerank=False, dense="approx")

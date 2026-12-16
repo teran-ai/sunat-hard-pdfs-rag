@@ -182,11 +182,11 @@ def test_the_run_passes_the_prompt_to_the_answer(monkeypatch):
 
 
 def test_the_dense_search_is_an_option_of_one_run_recorded_and_passed_on(monkeypatch):
-    assert run_mod.parser().parse_args(["--label", "x"]).dense == "hnsw"
+    assert run_mod.parser().parse_args(["--label", "x"]).dense == "exact"
     assert run_mod.parser().parse_args(["--label", "x", "--dense", "exact"]).dense == "exact"
     monkeypatch.setattr(run_mod, "git_commit", lambda: "abc")
     monkeypatch.setattr(run_mod.importlib.metadata, "version", lambda p: "1")
-    assert run_mod.config_meta("x")["dense_search"] == "Chroma HNSW (approximate)"
+    assert run_mod.config_meta("x", dense="hnsw")["dense_search"] == "Chroma HNSW (approximate)"
     assert run_mod.config_meta("x", dense="exact")["dense_search"].startswith("exact cosine")
     seen = {}
     class A:
