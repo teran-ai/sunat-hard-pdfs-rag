@@ -298,3 +298,10 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Condición reformulada (Carlos):** la condición escrita («solo cambian Q10 y Q13») buscaba asegurar que las diferencias vinieran solo de HNSW. Ese propósito se cumple: la búsqueda exacta es idéntica en 3 procesos, y cada diferencia es un vecino exacto que HNSW perdió. Lo que falló fue suponer que el ruido de HNSW estaba en Q10 y Q13; es mayor (Q13, Q14 y Q15 en la medición de (11)).
 - **Decisión:** `DENSE_SEARCH = "exact"` pasa a ser el default. Nueva referencia: `--label above_far-exact --compare` contra above_far. Filas que se esperan cambiadas: Q13, Q14 y Q15; Carlos califica solo las que cambien.
 - **Después:** el enmascarado de datos personales (`docs/exp-pii-masking.md`), verificado con el contexto idéntico al de above_far-exact en 18 de 18, sin otra corrida del LLM.
+
+## Miércoles 16/12/2026 (13) · above_far-exact: nueva referencia (feat/eval-diagnosis)
+
+- **Corrida** (`--label above_far-exact --compare` above_far, búsqueda exacta por default, commit 5f4e8e8): 118,2 s; prompt máx. 7 293 tokens.
+- **0 de 18 respuestas cambian y el contexto es idéntico en 18 de 18** (comparado con los jsonl de las dos corridas). Se esperaban cambios en Q13, Q14 y Q15, pero en el proceso de above_far HNSW había coincidido con la búsqueda exacta.
+- **Calificación:** los veredictos se copiaron de above_far, así que no hubo nada que calificar: ✅ 11 · ⚠️ 2 · ❌ 5, igual que above_far.
+- **above_far-exact pasa a ser la referencia:** la misma calidad, sin el ruido de HNSW. Siguiente: el enmascarado de datos personales.
