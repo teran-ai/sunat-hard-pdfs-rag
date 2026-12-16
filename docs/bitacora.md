@@ -268,3 +268,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Frente a la búsqueda exacta** (coseno sobre los 297 embeddings guardados): un proceso coincide; el otro pierde 1 vecino exacto en Q10 y 1 en Q13. HNSW es aproximado (`ef_search` 100) y su resultado varía entre procesos.
 - Explica la Q13 10 → 11 de hoy: entra o sale un candidato y se corre el orden. El piso de ruido del 15/12 (0 de 18 respuestas cambian) sigue valiendo, pero el contexto puede variar en algún candidato límite.
 - **No se implementa la opción 3** (redondeo y desempate en el reranker): no ataca esta causa. **Propuesta, pendiente de aprobación:** búsqueda densa exacta (son 297 chunks) detrás de un flag apagado.
+
+## Miércoles 16/12/2026 (9) · Alerta de datos personales: auditoría de lo versionado (feat/eval-diagnosis)
+
+- **Hallazgo (al preparar el set ciego):** la Cartilla p. 28 trae el nombre y el RUC 10 de una persona natural (ese RUC contiene un DNI), y el Caso práctico p. 2, el nombre y el DNI de un gerente. Son ejemplos de guías oficiales; no se puede comprobar si son ficticios.
+- **Auditoría (solo lectura):** se buscaron los nombres, los apellidos, el RUC 10, el DNI que contiene y cualquier RUC 10 en los 267 blobs del historial de git, con los xlsx leídos celda por celda (`eval/dev-set.xlsx` y `eval/results/*.xlsx` incluidos). **Sin coincidencias.** El control positivo (los mismos términos sobre el texto fuente) sí los encuentra.
+- **PDF:** ninguno versionado, ni ahora ni en el historial; nada de `data/` entró nunca al historial.
+- **En local (no versionado):** solo en 2 chunks, `cartilla-2025-0062` y `caso-rmt-0002`, y por tanto en el índice. Ninguna de las 7 corridas de `eval/runs` los llevó al contexto.
+- **Set ciego:** ninguna pregunta depende de esas 2 páginas. Siguiente: diseño del enmascarado en la ingesta.
