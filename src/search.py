@@ -10,7 +10,7 @@ from functools import lru_cache
 
 from src.config import (COLLECTION, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP, MAX_EXTRA_CHUNKS, MAX_PER_DOC,
                         RANKING, RANKINGS, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION,
-                        RRF_K, TOP_K, embedding_device)
+                        REWRITE_ORIGINAL_WEIGHT, RRF_K, TOP_K, embedding_device)
 from src.index import open_collection
 
 
@@ -80,25 +80,31 @@ def add_extra(hits: list[dict], k: int, max_per_doc: int | None, extra_cap: int,
     return top + [h for h in cap_per_document(hits, k, extra_cap) if h["chunk_id"] not in seen][:max_extra]
 
 
-def rrf(lists: list[list[dict]], k: int = RRF_K) -> list[dict]:
-    """Reciprocal rank fusion: each chunk scores sum(1 / (k + rank)) over the lists it appears in (rank from 1).
-    Returns one hit per chunk, best first, with "score" = its RRF score; ties keep first-seen order."""
+def rrf(lists: list[list[dict]], k: int = RRF_K, weights: list[float] | None = None) -> list[dict]:
+    """Reciprocal rank fusion: each chunk scores sum(w / (k + rank)) over the lists it appears in (rank from 1; w is the
+    list's weight, 1 by default). Returns one hit per chunk, best first, with "score" = its RRF score; ties keep
+    first-seen order."""
+    weights = weights or [1] * len(lists)
+    if len(weights) != len(lists):
+        raise ValueError(f"{len(weights)} weights for {len(lists)} lists")
     fused: dict[str, dict] = {}
-    for hits in lists:
+    for hits, w in zip(lists, weights):
         for rank, h in enumerate(hits, start=1):
             if h["chunk_id"] not in fused:
                 fused[h["chunk_id"]] = dict(h, score=0.0)
-            fused[h["chunk_id"]]["score"] += 1 / (k + rank)
+            fused[h["chunk_id"]]["score"] += w / (k + rank)
     return sorted(fused.values(), key=lambda h: h["score"], reverse=True)
 
 
 def fuse(ranked_lists: list[list[dict]], k: int, max_per_doc: int | None, rrf_k: int = RRF_K,
-         extra_cap: int | None = None) -> list[dict]:
+         extra_cap: int | None = None, original_weight: float = REWRITE_ORIGINAL_WEIGHT) -> list[dict]:
     """Multi-query: the lists (one per query, best first) are fused with RRF and the fused list goes through the same
     selection as a single query (select): capped top-k, plus the extras when extra_cap. The cap is not applied to each
     list before the fusion (it reordered them and left no room for the extras), so one list alone gives exactly the
-    single-query result and turning the variants on changes nothing else (exp/query-rewrite, 2026-12-16)."""
-    return select(rrf(ranked_lists, rrf_k), k, max_per_doc, extra_cap)
+    single-query result and turning the variants on changes nothing else (exp/query-rewrite, 2026-12-16).
+    The first list is the original question's: it weighs original_weight in the RRF, each variant 1."""
+    weights = [original_weight] + [1] * (len(ranked_lists) - 1)
+    return select(rrf(ranked_lists, rrf_k, weights), k, max_per_doc, extra_cap)
 
 
 def _ranked(question: str, n: int, rerank: bool) -> list[dict]:
@@ -129,16 +135,19 @@ def dense_rerank_rrf(question: str, n: int, rrf_k: int = RRF_K) -> list[dict]:
 
 
 def search(question: str, k: int = TOP_K, rerank: bool = True, max_per_doc: int | None = MAX_PER_DOC,
-           variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING) -> list[dict]:
+           variants: list[str] | None = None, extra_cap: int | None = EXTRA_CAP, ranking: str = RANKING,
+           original_weight: float = REWRITE_ORIGINAL_WEIGHT) -> list[dict]:
     """Top-k chunks: {chunk_id, text, score, **metadata}, best first. max_per_doc: see cap_per_document.
-    variants: rewritten questions searched as well, fused with the original by RRF (see fuse).
+    variants: rewritten questions searched as well, fused with the original by RRF (see fuse), where the original
+    weighs original_weight.
     extra_cap: a few more chunks after the top-k (see add_extra), with or without variants.
     ranking: "rerank" (the reranker's order) or "rrf" (dense and reranker ranks fused, see dense_rerank_rrf)."""
     if ranking not in RANKINGS:
         raise ValueError(f"ranking={ranking!r}, expected one of {RANKINGS}")
     n = max(k, RERANK_CANDIDATES) if (rerank or max_per_doc or variants or extra_cap) else k
     if variants:
-        return fuse([_ranked(q, n, rerank) for q in [question, *variants]], k, max_per_doc, extra_cap=extra_cap)
+        return fuse([_ranked(q, n, rerank) for q in [question, *variants]], k, max_per_doc, extra_cap=extra_cap,
+                    original_weight=original_weight)
     ranked = dense_rerank_rrf(question, n) if ranking == "rrf" else _ranked(question, n, rerank)
     return select(ranked, k, max_per_doc, extra_cap)
 

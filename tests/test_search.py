@@ -1,5 +1,5 @@
 from src import search as search_mod
-from src.search import add_extra, cap_per_document, fuse, rrf, search
+from src.search import add_extra, cap_per_document, fuse, rrf, search, select
 
 
 def hits(*docs):
@@ -166,3 +166,33 @@ def test_unknown_ranking_fails():
         assert "ranking" in str(e)
     else:
         raise AssertionError("expected ValueError")
+
+
+# ---------------------------------------------------------------- exp/query-rewrite-weighted
+
+def test_rrf_with_weights_one_is_plain_rrf():
+    a, b = hits("u", "r", "u"), [{"chunk_id": "r2", "doc_id": "r"}, {"chunk_id": "x1", "doc_id": "x"}]
+    assert rrf([a, b], weights=[1, 1]) == rrf([a, b])
+
+
+def test_fuse_with_original_weight_one_is_the_unweighted_fusion_of_2026_12_16():
+    original = hits("u", "u", "u", "u", "u", "u", "u", "r", "r", "r", "r")
+    variant = [{"chunk_id": "r11", "doc_id": "r"}, {"chunk_id": "x1", "doc_id": "x"}, {"chunk_id": "u7", "doc_id": "u"}]
+    unweighted = select(rrf([original, variant, variant]), 10, 4, 6)          # what fuse did on 2026-12-16
+    assert ids(fuse([original, variant, variant], 10, 4, extra_cap=6, original_weight=1)) == ids(unweighted)
+    assert ids(fuse([original, variant, variant], 10, 4, extra_cap=6)) == ids(unweighted)   # config default = 1
+
+
+def test_the_original_question_weighs_more_with_weight_two():
+    original = [{"chunk_id": "o", "doc_id": "a"}, {"chunk_id": "v", "doc_id": "b"}]
+    variant = [{"chunk_id": "v", "doc_id": "b"}, {"chunk_id": "o", "doc_id": "a"}]
+    assert ids(fuse([original, variant, variant], 2, None, original_weight=1)) == ["v", "o"]
+    assert ids(fuse([original, variant, variant], 2, None, original_weight=2)) == ["o", "v"]
+
+
+def test_search_passes_the_original_weight_to_the_fusion(monkeypatch):
+    lists = {"q": [{"chunk_id": "o", "doc_id": "a"}, {"chunk_id": "v", "doc_id": "b"}],
+             "v": [{"chunk_id": "v", "doc_id": "b"}, {"chunk_id": "o", "doc_id": "a"}]}
+    monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in lists[q]])
+    assert ids(search("q", k=1, variants=["v", "v"], extra_cap=None, original_weight=2)) == ["o"]
+    assert ids(search("q", k=1, variants=["v", "v"], extra_cap=None)) == ["v"]
