@@ -242,3 +242,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Hallazgo:** la recuperación mejora. La Q12 se mantiene ✅ aunque pierde su fuente, lo que confirma que el filtro de recuperación era imperfecto. Pero la generación empeora con un contexto distinto: la Q3 omite el coeficiente y el 1,5 % teniéndolos en el contexto, y la Q4 se abstiene con el art. 5 y la UIT en el contexto.
 - **Con Q7 y Q13 ya son 4 fallas de generación con el contexto correcto: ahora el cuello de botella es la generación.**
 - **Plan:** rewrite-w2 queda apagado, pendiente de volver a probarse cuando se arregle la generación. El enriquecimiento de chunks queda en pausa. Siguiente: `exp/answer-prompt`.
+
+## Miércoles 16/12/2026 (6) · exp/answer-prompt: criterio y reglas, antes de correr (feat/eval-diagnosis)
+
+- **Un cambio:** solo las reglas 3 y 7 del prompt, en `prompts/answer_es_exp.txt` (`--prompt`). El default `answer_es.txt` no cambia. Se mide sobre above_far, sin rewrite.
+- **Regla 3:** «Antes de decir que los documentos no cubren la pregunta, revisa si algún fragmento responde una parte de ella (aplica la regla 4) o permite corregir algo que la pregunta da por hecho (aplica la regla 7). Solo si no hay nada de eso, responde exactamente: Los documentos no cubren esta pregunta.»
+- **Regla 7:** «Si la pregunta da por hecho un requisito, una condición o un dato que los fragmentos no establecen, o establecen de otra forma, dilo y responde con lo que los fragmentos sí establecen, citando.» Se quita el ejemplo de la norma derogada.
+- **Criterio (escrito antes de correr):** al menos 2 de Q4, Q7 y Q13 mejoran en veredicto; ninguna ✅ empeora (Q3 incluida); Q14, Q15 y Q18 siguen ✅. Una ✅ que ahora termine con un «Los documentos no cubren:» innecesario cuenta como empeorar.
+- **Idea en cola (sin diseñar):** que el cálculo de las preguntas tipo calc (Q4) lo haga el código, no el LLM.
