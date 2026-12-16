@@ -305,3 +305,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **0 de 18 respuestas cambian y el contexto es idéntico en 18 de 18** (comparado con los jsonl de las dos corridas). Se esperaban cambios en Q13, Q14 y Q15, pero en el proceso de above_far HNSW había coincidido con la búsqueda exacta.
 - **Calificación:** los veredictos se copiaron de above_far, así que no hubo nada que calificar: ✅ 11 · ⚠️ 2 · ❌ 5, igual que above_far.
 - **above_far-exact pasa a ser la referencia:** la misma calidad, sin el ruido de HNSW. Siguiente: el enmascarado de datos personales.
+
+## Miércoles 16/12/2026 (14) · Enmascarado de datos personales: implementado y verificado (feat/eval-diagnosis)
+
+- **Implementado** según `docs/exp-pii-masking.md` (commit 855bc2e): `src/pii.py` se aplica en `emit()`; `report_chunks` falla si queda algo. 9 tests, todos con datos inventados.
+- **Chunks:** siguen siendo 297, con los mismos ids. Cambian solo `cartilla-2025-0062` (340 → 337 tokens) y `caso-rmt-0002`. Chequeo de `report_chunks`: 0 chunks con datos. Índice reconstruido: 0 de 297 documentos con datos.
+- **Contexto idéntico al de above_far-exact en 18 de 18** (búsqueda sin LLM). No hace falta otra corrida.
+- **Corrección de (9):** `caso-rmt-0002` estuvo en el contexto de Q4 a Q7 en 7 de las 8 corridas, above_far-exact incluida. Se buscó el texto en `eval/runs`, que guarda ids, no textos. El LLM es local y ninguna respuesta guardada (8 jsonl y 8 xlsx) reproduce los datos.
+- **Consecuencia:** desde ahora el LLM recibe `[NOMBRE]` y `[DNI]` en ese chunk. Las respuestas de Q4 a Q7 podrían variar en la próxima corrida; si cambian, show_changed lo mostrará.

@@ -1,7 +1,7 @@
-# Diseño: enmascarado de datos personales en la ingesta (sin implementar)
+# Diseño: enmascarado de datos personales en la ingesta (implementado)
 
-Escrito el 2026-12-16, después de la alerta de datos personales (`docs/bitacora.md`, 16/12 (9)). Nada de esto está
-en el código; se implementa solo con aprobación. Este documento no reproduce ningún dato: solo dice dónde están.
+Escrito el 2026-12-16, después de la alerta de datos personales (`docs/bitacora.md`, 16/12 (9)). Implementado ese
+mismo día en `src/pii.py` (bitácora 16/12 (14)). Este documento no reproduce ningún dato: solo dice dónde están.
 
 ## Qué hay
 
@@ -78,8 +78,11 @@ NAMES = {  # (doc_id, page): [(n_words, sha256 of the normalized name)]
 
 ## Efecto en la evaluación
 
-- Ninguna fuente esperada del dev-set ni del set ciego está en esas 2 páginas, y ninguna de las 7 corridas de
-  `eval/runs` llevó esos chunks al contexto. **Efecto esperado: ninguno.**
+- Ninguna fuente esperada del dev-set ni del set ciego está en esas 2 páginas. **Efecto esperado: ninguno.**
+- **Corrección (16/12 (14)):** se había escrito que ninguna corrida llevó esos chunks al contexto. Era falso:
+  `caso-rmt-0002` estuvo en el contexto de Q4 a Q7 en 7 de las 8 corridas. La búsqueda se hizo por texto en
+  `eval/runs`, pero esos jsonl guardan ids, no textos. El LLM local recibió los datos, aunque ninguna respuesta
+  guardada los reproduce.
 - **Riesgo de ruido:** con HNSW, reconstruir el índice puede cambiar algún candidato límite (Q10, Q13; bitácora 16/12
   (8)). Por eso conviene implementarlo después de la búsqueda densa exacta. Con ella, el criterio es exacto: el
   contexto debe ser idéntico en 18 de 18 preguntas.
