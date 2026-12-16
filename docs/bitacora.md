@@ -321,3 +321,29 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Marcadores:** ninguna de las 18 respuestas reproduce `[NOMBRE]`, `[DNI]` ni `[RUC 10]`, ni menciona un DNI, un nombre o un gerente.
 - **Q4 cambia solo con enmascarar un chunk del contexto:** es inestable ante cambios mínimos. Refuerza la prioridad del cálculo por código para las preguntas calc.
 - **baseline-pii pasa a ser la referencia.**
+
+## Miércoles 16/12/2026 (16) · Set ciego verificado; alerta de datos personales en la Cartilla p. 27 (feat/eval-diagnosis)
+
+- **Set ciego verificado, 15 de 15, con 6 correcciones tras revisarlo contra los PDF.** Su único origen es `eval/blind-set.xlsx`, sin versionar.
+- **Alerta:** la tabla de ejemplo de la planilla de movilidad (Cartilla p. 27) trae 12 nombres y apellidos de trabajadores, sin DNI. Están en `cartilla-2025-0059` y `cartilla-2025-0060`; el `0059` está en el contexto de la Q15 del dev-set en baseline-pii.
+- **Pendiente para mañana, en commit aparte:** enmascarar esos nombres. Hará falta correr al menos la Q15.
+
+## Miércoles 16/12/2026 (17) · Cierre del día (feat/eval-diagnosis, sin push)
+
+- **Experimentos, los tres descartados:**
+  - `exp/query-rewrite`: traduce el vocabulario (11 → 15 de 19 fuentes), pero la fusión hace perder la fuente de la Q12;
+  - `query-rewrite-w2`: mejora la recuperación, pero la generación empeora (Q3, Q4);
+  - `exp/answer-prompt`: solo mejora la Q7.
+- **Adoptado:** búsqueda densa exacta como default (HNSW variaba entre procesos) y enmascarado de datos personales en la ingesta (DNI, RUC 10, nombres listados).
+- **Nueva referencia: baseline-pii**, con ✅ 11 · ⚠️ 2 · ❌ 5. Set ciego: 15 preguntas verificadas, sin versionar, sin correr.
+- **Lecciones:**
+  - el cuello de botella es la generación, no la recuperación;
+  - la Q4 cambia con cambios mínimos;
+  - el ruido vino de HNSW y no del reranker: medir cada etapa en procesos separados;
+  - auditar cada artefacto en su forma (ids, no textos) y hacer ahí el control positivo.
+- **En cola:**
+  1. enmascarar los nombres de la p. 27;
+  2. el cálculo por código para las preguntas calc;
+  3. probar solo la regla 7;
+  4. rewrite-w2, después de arreglar la generación;
+  5. el enriquecimiento de chunks, en pausa.
