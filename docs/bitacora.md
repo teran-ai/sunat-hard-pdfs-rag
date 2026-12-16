@@ -217,3 +217,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Criterio no cumplido** (2 de 4 suben, pero una ✅ baja). No se corre el LLM; `QUERY_REWRITE` sigue apagado.
 - **Causa: la fusión, más una variante mala.** El RRF da el mismo peso a las 4 listas. Q12: puesto 9 en la original, 3 / 19 / fuera en las variantes (la 3.ª habla de «enajenación de rentas»). Q8: el reranker la pone 37 / 31 / 38 con las variantes, frente a 17 con la original.
 - **Siguiente experimento propuesto:** enriquecer cada chunk con preguntas o palabras clave en lenguaje de pyme, escritas por el LLM local, para el índice denso y el reranker. Sin implementar.
+
+## Miércoles 16/12/2026 (3) · exp/query-rewrite-weighted: descartado (feat/eval-diagnosis)
+
+- **Un cambio:** en el RRF, la pregunta original pesa 2 y cada variante 1 (`REWRITE_ORIGINAL_WEIGHT`, que por defecto sigue en 1). Mismo prompt, mismas 3 variantes (idénticas a las de la corrida sin peso), misma selección. Test: con peso 1 el resultado es idéntico al de la fusión sin peso.
+- **Fuentes en el contexto:** antes 11/19 · sin peso 15/19 · con peso 2 **16/19**. Con peso 2 entra además la Q8 (art. 9: 11 → 9). Mejoran 3 de 4 (Q4, Q8 y Q16 completas; Q2, 2 de 3).
+- **Q12 (✅) sigue perdiendo su fuente:** Carpeta p. 15-16, 9 → 13 con peso 2 (15 sin peso). **Criterio no cumplido; no se corre el LLM.** El peso no se ajusta.
+- **El rewrite sí resolvió el vocabulario:** sin peso, las fuentes pasan de 11 a 15 de 19. Se descarta por la fusión, que deja caer una fuente de una ✅, no por la traducción.
+- **Q5 es ✅ aunque su fuente (R.S. 386 art. 5) se pierde en las tres configuraciones:** perder la fuente no implica una respuesta incorrecta. El criterio de recuperación es más estricto que el veredicto.
+- **Ruido del reranker:** el puesto de la Q13 sin variantes pasa de 10 a 11 entre dos corridas de hoy (fp16 en GPU); su etapa no cambia.
+- **Siguiente:** enriquecimiento de chunks, solo diseño, en `docs/exp-enrichment.md`. El prompt para Q7 y Q13 sigue en cola.
