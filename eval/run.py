@@ -24,6 +24,7 @@ from datetime import datetime
 import hashlib
 import importlib.metadata
 import json
+from pathlib import Path
 import subprocess
 import time
 
@@ -80,10 +81,10 @@ def run_stem(label: str, now: datetime) -> str:
 
 def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING,
                 now: datetime | None = None, rewrite: bool = cfg.QUERY_REWRITE,
-                original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT) -> dict:
+                original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE) -> dict:
     """The exact configuration of a run, for the summary sheet and the log."""
     now = now or datetime.now()
-    prompt = cfg.PROMPT_TEMPLATE.read_bytes()
+    prompt = prompt_path.read_bytes()
     return {
         "date": now.date().isoformat(), "time": f"{now:%H:%M}", "label": label, "commit": git_commit(),
         "embedding_model": f"{cfg.EMBEDDING_MODEL} @ {cfg.EMBEDDING_REVISION[:10]}",
@@ -96,7 +97,7 @@ def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, 
                         f"original question weight {original_weight:g}") if rewrite else "off",
         "llm": f"{cfg.LLM_MODEL} (Ollama), temperature {cfg.LLM_TEMPERATURE}, seed {cfg.LLM_SEED}, "
                f"num_ctx {num_ctx}, think {cfg.LLM_THINK}",
-        "prompt": f"{cfg.PROMPT_TEMPLATE.relative_to(cfg.ROOT).as_posix()} sha256 "
+        "prompt": f"{prompt_path.resolve().relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(prompt).hexdigest()[:12]}",
         "chunking": chunking_meta(),
         "chunks": f"{cfg.CHUNKS_PATH.relative_to(cfg.ROOT).as_posix()} sha256 "
@@ -112,9 +113,9 @@ def _checks(c) -> dict:
 
 def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING,
         num_ctx: int = cfg.LLM_NUM_CTX, rewrite: bool = cfg.QUERY_REWRITE,
-        original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT) -> dict:
+        original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE) -> dict:
     a = answer_mod.answer(row["question"], k=k, ranking=ranking, num_ctx=num_ctx, rewrite_query=rewrite,
-                          original_weight=original_weight)
+                          original_weight=original_weight, template_path=prompt_path)
     if a.prompt_tokens >= NUM_CTX_STOP * num_ctx:
         raise ContextTooLong(f"row {row['id']}: the prompt used {a.prompt_tokens} of num_ctx {num_ctx} tokens")
     cited = [c for c in a.retrieved if c["cited"]]
@@ -131,12 +132,13 @@ def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RA
 
 
 def run(rows: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING, num_ctx: int = cfg.LLM_NUM_CTX,
-        rewrite: bool = cfg.QUERY_REWRITE, original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT) -> list[dict]:
+        rewrite: bool = cfg.QUERY_REWRITE, original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT,
+        prompt_path=cfg.PROMPT_TEMPLATE) -> list[dict]:
     chunks = load_chunks()
     answer_mod.warmup(num_ctx=num_ctx)
     records = []
     for row in rows:
-        r = ask(row, chunks, k, ranking, num_ctx, rewrite, original_weight)
+        r = ask(row, chunks, k, ranking, num_ctx, rewrite, original_weight, prompt_path)
         records.append({"id": row["id"], "type": row["type"], "question": row["question"], "row": row, **r})
         f = r["checks"]["failed"]
         print(f"#{row['id']:>2} {row['type']:<24} {r['t_search'] + r['t_generate']:5.1f}s  {r['prompt_tokens']:>5} tok  "
@@ -310,6 +312,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--rewrite", action="store_true", help="multi-query on for this run (default: config QUERY_REWRITE)")
     p.add_argument("--original-weight", type=float, default=cfg.REWRITE_ORIGINAL_WEIGHT,
                    help="weight of the original question in the multi-query fusion, for this run")
+    p.add_argument("--prompt", type=Path, default=cfg.PROMPT_TEMPLATE,
+                   help="answer prompt template for this run (default: config PROMPT_TEMPLATE)")
     p.add_argument("--base", "--compare", dest="base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
     p.add_argument("--base-name", default="base", help='name of the base run in the column "cambió vs <name>"')
     return p
@@ -323,9 +327,11 @@ def main() -> None:
         rows = [r for r in rows if r["id"] in wanted]
     now = datetime.now()
     rewrite = args.rewrite or cfg.QUERY_REWRITE
-    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now, rewrite, args.original_weight)
+    prompt_path = args.prompt if args.prompt.is_absolute() else cfg.ROOT / args.prompt
+    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now, rewrite, args.original_weight,
+                       prompt_path)
     t0 = time.perf_counter()
-    records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight)
+    records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight, prompt_path)
     meta["questions"] = len(records)
     meta["run_time_s"] = round(time.perf_counter() - t0, 1)
     meta["max_prompt_tokens"] = max(r["prompt_tokens"] for r in records)
