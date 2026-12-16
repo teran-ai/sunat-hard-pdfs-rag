@@ -233,3 +233,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Cambio de criterio:** el filtro de recuperación («ninguna ✅ pierde su fuente») resultó ser un proxy imperfecto (Q5 es ✅ con la fuente perdida).
 - Para query-rewrite-w2, la decisión pasa a los veredictos: se adopta solo si al menos 2 de Q2, Q4, Q8 y Q16 mejoran en veredicto, ninguna ✅ empeora (Q12 incluida) y Q14, Q15 y Q18 siguen ✅.
 - Cambio decidido después de ver la recuperación; se valida con el set ciego.
+
+## Miércoles 16/12/2026 (5) · query-rewrite-w2 con LLM: calificación y descarte (feat/eval-diagnosis)
+
+- **Corrida** (`--rewrite --original-weight 2`, commit c3a5461): 178,1 s; prompt máx. 5 963 tokens. Cambian 12 de 18 respuestas frente a above_far.
+- **Calificación (Carlos):** ✅ 11 · ⚠️ 3 · ❌ 4 (above_far: 11 · 2 · 5). Mejoran Q2 (❌ → ⚠️), Q8 (⚠️ → ✅) y Q16 (❌ → ⚠️). Empeoran Q3 (✅ → ⚠️) y Q4 (⚠️ → ❌). Q14, Q15 y Q18 siguen ✅.
+- **Descartado según el criterio:** la Q3 baja de ✅ a ⚠️, aunque mejoran 3 de 4. `QUERY_REWRITE` sigue apagado y `REWRITE_ORIGINAL_WEIGHT` sigue en 1.
+- **Hallazgo:** la recuperación mejora. La Q12 se mantiene ✅ aunque pierde su fuente, lo que confirma que el filtro de recuperación era imperfecto. Pero la generación empeora con un contexto distinto: la Q3 omite el coeficiente y el 1,5 % teniéndolos en el contexto, y la Q4 se abstiene con el art. 5 y la UIT en el contexto.
+- **Con Q7 y Q13 ya son 4 fallas de generación con el contexto correcto: ahora el cuello de botella es la generación.**
+- **Plan:** rewrite-w2 queda apagado, pendiente de volver a probarse cuando se arregle la generación. El enriquecimiento de chunks queda en pausa. Siguiente: `exp/answer-prompt`.
