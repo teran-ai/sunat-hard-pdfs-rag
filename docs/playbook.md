@@ -1,6 +1,9 @@
 # Playbook
 
-How the work on this RAG is done, step by step. The log of what was done and decided is `docs/bitacora.md`.
+[Versión en español](playbook.es.md)
+
+How the work on this RAG is done, step by step, and the working prompts that guided it, generalized so they can be
+reused in another RAG. The log of what was done and decided, with the figures, is `docs/bitacora.md` (in Spanish).
 
 ## Evaluation
 
@@ -59,7 +62,61 @@ numerals in parentheses with and without the figure. The console prints the chec
 
 ### Diagnosing a failed row
 
-Find the layer before touching the prompt: extraction/chunking (the answer is not in any chunk, or is broken), dense
-retrieval (the chunk is not among the 50 candidates), reranking (it is a candidate but does not reach the top-k), or
-generation (it reached the LLM and the answer is still wrong). `scripts.diagnose_retrieval` gives each expected source's
-rank at every stage; `scripts.simulate_retrieval` tries retrieval variants without the LLM.
+Find the layer before touching the prompt:
+- extraction/chunking: the answer is not in any chunk, or is broken;
+- dense retrieval: the chunk is not among the 50 candidates;
+- reranking: it is a candidate but does not reach the top-k;
+- generation: it reached the LLM and the answer is still wrong.
+
+`scripts.diagnose_retrieval` gives each expected source's rank at every stage; `scripts.simulate_retrieval` tries
+retrieval variants without the LLM.
+
+### Measuring a retrieval change before running the LLM
+
+- A change to retrieval is measured first without generating answers: `scripts.diagnose_retrieval` gives, for every
+  expected source, its rank before and after (dense → reranker or fusion → reaches the context?), including the rows
+  already graded correct. The run with the LLM is made only if the adoption criterion holds in retrieval.
+- Equalize the side effects before comparing: turning the change on must change nothing else (for example, the extra
+  chunks of the selection must be the same with and without query variants). A test proves that the change switched
+  off gives exactly the previous result.
+- Fix the parameter before measuring (for example, the weight of the original question in the fusion) and do not try
+  other values on the same set: if it fails, it is discarded.
+
+### Lessons
+
+- Find the layer first: of the 7 failed rows of 2026-12-15, 4 were lost by the reranker, 2 were generation with the
+  source in the context, 1 was extraction. A prompt does not fix a chunk that never reached the model.
+- Losing the expected source does not mean a wrong answer (Q5 is correct without it); the retrieval criterion is
+  stricter than the verdict.
+- Query rewriting translated the owner's vocabulary into the norm's (expected sources in the context 11 → 15 of 19),
+  but fusing several lists dropped the source of a correct row; discarded because of the fusion, not the translation.
+- The reranker in fp16 on GPU can move a rank by one between identical runs: compare stages, not single ranks.
+
+### Working prompts (evaluation)
+
+Prompts that guided this phase, generalized. Placeholders in `<angle brackets>`.
+
+**Diagnose the failed rows of a graded run**
+
+```
+Diagnose the <wrong> and <partial> rows of the last graded run <results file>. For each one:
+- was the expected source among the <N> dense candidates? in the top-<k> after the reranker? in the context the
+  model saw?
+- classify it: extraction/chunking, retrieval, reranking or generation failure;
+- show the chunk that should have come and the one that came instead.
+Give me a table id | type | where it fails | evidence | fix hypothesis. Do not fix anything yet.
+Then propose one experiment, the one that attacks most failures, with its adoption criterion written before
+seeing results, and log it.
+```
+
+**Run one experiment against a graded run**
+
+```
+Experiment <name>. Conditions:
+1. One change only: <change>, with its value fixed now; if it fails, it is discarded, not tuned.
+2. Everything else equal (<prompt, selection, k, caps>); a test shows that switched off it gives today's result.
+3. Adoption criterion, unchanged: <at least N of the target rows improve>, <no correct row loses its source>,
+   <out-of-scope rows stay correct>.
+4. Report the before/after table of every expected source, including the rows graded correct.
+5. If it passes in retrieval, run the LLM with --label <name> --compare <graded run>; I grade only the changed rows.
+6. If it fails, log it as discarded with its cause, and propose the next experiment without implementing it.
