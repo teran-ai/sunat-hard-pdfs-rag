@@ -57,6 +57,9 @@ en total.
 - `--base <calificada.xlsx>` (alias `--compare`) marca cada fila cuya respuesta completa difiere de la corrida
   calificada (`cambió vs <nombre>`) y copia el veredicto y la nota en las filas sin cambio. Solo se califican las filas
   que cambiaron.
+- `python -m eval.show_changed --label <nombre> [--always <ids>]` imprime esas filas para calificarlas: el veredicto y
+  la nota de la base, si el contexto fue el mismo que en la base (según `eval/runs/*.jsonl`), la pregunta, la respuesta
+  esperada y las respuestas nueva y de la base completas. `--always` agrega filas a vigilar aunque no hayan cambiado.
 - **Piso de ruido:** la corrida por defecto, repetida con la misma configuración, cambió 0 de 18 respuestas
   (2026-12-15). Por eso un cambio en una respuesta viene del cambio que se prueba, no de la variación del LLM. Hay que
   repetir la medida si cambian el modelo, Ollama o el hardware.

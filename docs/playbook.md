@@ -54,6 +54,9 @@ numerals in parentheses with and without the figure. The console prints the chec
 - One variable at a time, behind a flag or argument that is off by default.
 - `--base <graded.xlsx>` (alias `--compare`) marks each row whose full answer differs from the graded run
   (`cambió vs <name>`), and copies the verdict and note into the unchanged rows. Only the changed rows are graded.
+- `python -m eval.show_changed --label <name> [--always <ids>]` prints those rows to grade: the base verdict and note,
+  whether the context was the same as the base's (from `eval/runs/*.jsonl`), the question, the expected answer, and the
+  new and base answers in full. `--always` adds rows to watch even if they did not change.
 - **Noise floor:** the default run repeated with the same configuration changed 0 of 18 answers (2026-12-15). A changed
   answer therefore comes from the change under test, not from the LLM's variance. Repeat the measure if the model,
   Ollama or the hardware changes.

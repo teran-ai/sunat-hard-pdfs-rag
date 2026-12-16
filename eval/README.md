@@ -30,4 +30,8 @@ mano en la hoja `results`. La hoja `summary` guarda la configuración (modelos, 
 los chequeos por tipo; la consola imprime los mismos chequeos al final de la corrida.
 
 `--base <calificada.xlsx>` (alias `--compare`) marca las respuestas que cambiaron frente a una corrida calificada y copia
-su veredicto en las filas sin cambio, así que solo se califican las filas que cambiaron.
+su veredicto en las filas sin cambio, así que solo se califican las filas que cambiaron. Para verlas:
+
+```bash
+.venv/Scripts/python -m eval.show_changed --label <etiqueta> [--always 12,13]
+```
