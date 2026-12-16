@@ -284,3 +284,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Dónde:** en `emit()` de `chunk_document`, antes de contar tokens. Cambian solo esos 2 chunks; los ids y el total (297) se mantienen.
 - **Reindexar:** sí (`scripts.chunk` y luego `src.index`). Efecto esperado en la evaluación: ninguno, porque ninguna fuente ni ninguna corrida usó esas páginas. Se implementa después de la búsqueda exacta, para poder exigir el mismo contexto en 18 de 18.
 - **Playbook:** queda como paso estándar de la ingesta, en sus dos versiones.
+
+## Miércoles 16/12/2026 (11) · Búsqueda densa exacta: medición en 3 procesos (feat/eval-diagnosis)
+
+- **Implementada detrás de un flag** (`DENSE_SEARCH = "hnsw"`, `--dense exact`; commit 71ac821): coseno float64 sobre los 297 embeddings guardados, desempate por `chunk_id`. Test contra una búsqueda exacta de referencia.
+- **3 procesos separados, 18 preguntas:** el top-50 exacto es idéntico en los 3 (ids, orden y puntuaciones bit a bit).
+- **HNSW frente a la exacta:** esta vez difieren Q13, Q14 y Q15, no la Q10. Le faltan de 0 a 3 vecinos exactos según el proceso, y un proceso coincide en todo.
+- **Contexto final (top-10 y extras tras el reranker):** cambia en 3 casos (Q13, Q14 y Q15, cada uno en un solo proceso). La Q14 pierde un candidato del puesto 6.
+- **No se cumple la condición literal** («solo cambian Q10 y Q13»): las preguntas afectadas varían entre procesos, y el ruido de HNSW es mayor que el medido en (8). El default no cambia; la decisión queda para Carlos.

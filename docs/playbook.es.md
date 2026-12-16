@@ -117,8 +117,9 @@ variantes de recuperación sin el LLM.
 - Reescribir la pregunta tradujo el vocabulario del dueño de pyme al de la norma (fuentes esperadas en el contexto:
   11 → 15 de 19), pero fusionar varias listas hizo perder la fuente de una fila correcta. Se descartó por la fusión, no
   por la traducción.
-- El reranker en fp16 sobre GPU puede mover un puesto en uno entre corridas idénticas: hay que comparar etapas, no
-  puestos sueltos.
+- Dos corridas idénticas pueden diferir porque el índice denso aproximado (HNSW) devuelve otro top-50 en otro proceso;
+  el reranker fue determinista con los mismos candidatos. Hay que medir cada etapa en procesos separados antes de
+  culpar a una, y con un corpus pequeño conviene la búsqueda densa exacta (un producto de matrices de 297 chunks).
 
 ### Prompts de trabajo (evaluación)
 

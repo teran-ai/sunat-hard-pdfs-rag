@@ -113,7 +113,9 @@ retrieval variants without the LLM.
   stricter than the verdict.
 - Query rewriting translated the owner's vocabulary into the norm's (expected sources in the context 11 → 15 of 19),
   but fusing several lists dropped the source of a correct row; discarded because of the fusion, not the translation.
-- The reranker in fp16 on GPU can move a rank by one between identical runs: compare stages, not single ranks.
+- Identical runs can differ because the approximate dense index (HNSW) returns another top-50 in another process; the
+  reranker was deterministic for the same candidates. Measure each stage across separate processes before blaming
+  one, and with a small corpus prefer an exact dense search (a 297-chunk matrix product).
 
 ### Working prompts (evaluation)
 
