@@ -313,3 +313,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Contexto idéntico al de above_far-exact en 18 de 18** (búsqueda sin LLM). No hace falta otra corrida.
 - **Corrección de (9):** `caso-rmt-0002` estuvo en el contexto de Q4 a Q7 en 7 de las 8 corridas, above_far-exact incluida. Se buscó el texto en `eval/runs`, que guarda ids, no textos. El LLM es local y ninguna respuesta guardada (8 jsonl y 8 xlsx) reproduce los datos.
 - **Consecuencia:** desde ahora el LLM recibe `[NOMBRE]` y `[DNI]` en ese chunk. Las respuestas de Q4 a Q7 podrían variar en la próxima corrida; si cambian, show_changed lo mostrará.
+
+## Miércoles 16/12/2026 (15) · baseline-pii: nueva referencia (feat/eval-diagnosis)
+
+- **Corrida** (`--label baseline-pii --compare` above_far-exact; búsqueda exacta y chunks enmascarados): 97,3 s; prompt máx. 7 293 tokens. Contexto idéntico en 18 de 18; cambian 3 de 18 respuestas (Q4, Q5 y Q6).
+- **Calificación (Carlos):** Q4 ⚠️ (más pobre: omite el tramo del 29,5 %, el mismo patrón que en answer-prompt) · Q5 ✅ · Q6 ✅ (pierde el matiz «de corresponder», menor). Total ✅ 11 · ⚠️ 2 · ❌ 5, igual que above_far-exact.
+- **Marcadores:** ninguna de las 18 respuestas reproduce `[NOMBRE]`, `[DNI]` ni `[RUC 10]`, ni menciona un DNI, un nombre o un gerente.
+- **Q4 cambia solo con enmascarar un chunk del contexto:** es inestable ante cambios mínimos. Refuerza la prioridad del cálculo por código para las preguntas calc.
+- **baseline-pii pasa a ser la referencia.**
