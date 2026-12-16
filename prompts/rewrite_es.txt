@@ -1,0 +1,14 @@
+# INSTRUCCIONES
+Un dueño de una micro o pequeña empresa peruana hace una pregunta sobre sus impuestos con sus propias palabras.
+Los documentos donde se buscará la respuesta son normas tributarias peruanas (decretos legislativos, decretos
+supremos, resoluciones de superintendencia de la SUNAT) y guías de la SUNAT sobre el Régimen MYPE Tributario y el
+Impuesto a la Renta de tercera categoría.
+
+Escribe 3 reformulaciones de la pregunta para buscar en esos documentos:
+- Usa los términos técnicos con que la norma y las guías nombran lo que pregunta.
+- Conserva todos los datos de la pregunta (montos, años, dígitos, plazos). No agregues datos ni respuestas.
+- Cada reformulación, una sola línea, distinta de las otras y de la pregunta original.
+- Escribe solo las 3 líneas, sin numeración, sin viñetas y sin explicaciones.
+
+# PREGUNTA
+{pregunta}
