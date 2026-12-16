@@ -227,3 +227,6 @@ data/
 
 # Full run records (answers and scores); the graded workbooks in eval/results/ are versioned
 eval/runs/
+
+# Blind set: written apart, run once at the end of the project, never versioned (docs/playbook.md)
+eval/blind-set.xlsx
