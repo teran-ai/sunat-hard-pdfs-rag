@@ -57,7 +57,15 @@ def test_compare_table_marks_sources_that_reach_or_leave_the_context():
     row = lambda q, d, r, st: {"id": q, "type": "t", "source": "S", "dense_rank": d, "rerank_rank": r, "stage": st}
     before = [row("1", 8, 13, dr.RERANK), row("2", 1, 2, dr.TOP), row("3", 2, 3, dr.TOP)]
     after = [row("1", 2, 4, dr.TOP), row("2", 1, 12, dr.RERANK), row("3", 1, 2, dr.TOP)]
-    lines = dr.compare_table(before, after, {"1": "❌", "2": "✅"}).splitlines()[2:]
+    lines = dr.compare_table(before, [("w1", after)], {"1": "❌", "2": "✅"}).splitlines()[2:]
     assert lines[0] == "| 1 | t | ❌ | S | 8 → 13 → lost (rerank) | 2 → 4 → top **↑** |"
     assert lines[1].endswith("1 → 12 → lost (rerank) **↓** |") and lines[2].endswith("1 → 2 → top |")
     assert "| — |" in lines[2]
+
+
+def test_compare_table_has_one_column_per_run_with_variants():
+    row = lambda st: {"id": "1", "type": "t", "source": "S", "dense_rank": 1, "rerank_rank": 1, "stage": st}
+    table = dr.compare_table([row(dr.RERANK)], [("w1", [row(dr.RERANK)]), ("w2", [row(dr.TOP)])], {})
+    head, _, line = table.splitlines()
+    assert "w1: dense" in head and "w2: dense" in head
+    assert line.endswith("1 → 1 → lost (rerank) | 1 → 1 → top **↑** |")
