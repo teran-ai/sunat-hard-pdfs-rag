@@ -250,3 +250,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Regla 7:** «Si la pregunta da por hecho un requisito, una condición o un dato que los fragmentos no establecen, o establecen de otra forma, dilo y responde con lo que los fragmentos sí establecen, citando.» Se quita el ejemplo de la norma derogada.
 - **Criterio (escrito antes de correr):** al menos 2 de Q4, Q7 y Q13 mejoran en veredicto; ninguna ✅ empeora (Q3 incluida); Q14, Q15 y Q18 siguen ✅. Una ✅ que ahora termine con un «Los documentos no cubren:» innecesario cuenta como empeorar.
 - **Idea en cola (sin diseñar):** que el cálculo de las preguntas tipo calc (Q4) lo haga el código, no el LLM.
+
+## Miércoles 16/12/2026 (7) · exp/answer-prompt: calificación y descarte (feat/eval-diagnosis)
+
+- **Corrida** (`--prompt prompts/answer_es_exp.txt`, commit 80b0289): 105,5 s; prompt máx. 7 347 tokens. Contexto idéntico a above_far en 18 de 18; cambian 12 de 18 respuestas.
+- **Calificación (Carlos):** ✅ 11 · ⚠️ 3 · ❌ 4 (above_far: 11 · 2 · 5). Objetivo: Q7 ❌ → ⚠️ (desmiente la premisa, pero sin los 1 700 UIT ni cita); Q4 sigue ⚠️, pero peor (pierde el 29,5 % y la línea final no tiene el formato); Q13 sigue ❌. Ninguna ✅ empeora.
+- **Descartado:** de las 3 objetivo solo mejora la Q7. El default sigue siendo `answer_es.txt`.
+- **Q13 es un problema de contexto** (art. 7 en el puesto 10, con puntuación ≈ 0), no de reglas. **Q4 necesita el cálculo por código** (ya en cola).
+- **Sensibilidad al prompt:** un cambio menor movió 12 de 18 respuestas. Ejemplo: la Q9 habla de «discrepancias» cuando las fuentes coinciden (regla 6 mal aplicada).
+- **Idea en cola:** probar solo la regla 7 nueva.
+- **Pausa de experimentos sobre el dev-set:** hoy van 3 experimentos con las mismas 18 preguntas. Antes de seguir ajustando hace falta el set ciego.
