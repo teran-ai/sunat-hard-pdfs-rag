@@ -195,3 +195,15 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Q5 ❌ → ✅:** distingue la tabla general de la de la Ley 31940. Q1 y Q6 siguen ✅.
 - **Q11 sigue ❌, pero es un fallo más seguro:** ya no da una fecha falsa de la Cartilla p. 6, sino que dice que las fuentes no lo cubren. La fila de enero del #5 (OCR) sigue sin llegar al contexto.
 - **Decisión (Carlos): se adopta la regla `above_far`.** Queda en `src/tables.py` y `src/chunker.py`; los chunks y el índice ya están regenerados con ella.
+
+## Miércoles 16/12/2026 · Diagnóstico de las 7 filas no correctas de above_far (feat/eval-diagnosis)
+
+- `eval.run`: `--compare` (alias de `--base`), hora en el nombre (`<fecha>_<HHMM>_<etiqueta>`), config de chunking en `summary` y resumen por tipo en consola. Nuevo `docs/playbook.md` con el método de evaluación.
+- **Por etapa** (`scripts.diagnose_retrieval`, config actual): todas las fuentes esperadas están entre los 50 candidatos densos; el reranker deja fuera 8 de 19 (5 preguntas).
+- **Reranking (4):** Q2 (densa 8/21/28 → 13/24/34), Q4 (la UIT de la Cartilla p. 3: 11 → 16), Q8 (art. 9: 15 → 17), Q16 (21/42 → 37/38). Son preguntas en lenguaje de dueño de pyme; las simulaciones del 15/12 no recuperan ninguna con top-12, RRF, tope 3 ni solo densa.
+- **Generación (2):** Q7 (art. 1 en el puesto 2) y Q13 (art. 7 en el puesto 10, con puntuaciones del reranker ≈ 0). Ambas responden «no cubren esta pregunta» pese a las reglas 4 y 7 del prompt.
+- **Extracción (1):** Q11, fallo esperado: el OCR perdió la cabecera de dígitos del #5. Además, la fila de enero queda en el puesto 13 tras el reranker.
+- **Próximo experimento propuesto (exp/query-rewrite):** activar la multi-query ya implementada (`QUERY_REWRITE`, 3 variantes, RRF), que ataca las 4 de reranking. Primero se mide solo la recuperación; la corrida con LLM se hace solo si mejora.
+  - Riesgo: falló en los dos proyectos anteriores, y con variantes no se aplican los 2 chunks extra (hay que igualarlo antes de medir).
+- **Criterio de adopción (escrito antes de ver resultados):** al menos 2 de Q2, Q4, Q8 y Q16 suben y ninguna ✅ baja; las `out_of_scope` (Q14, Q15, Q18) siguen ✅.
+- **En cola:** el prompt para Q7 y Q13 (la abstención total como último recurso).
