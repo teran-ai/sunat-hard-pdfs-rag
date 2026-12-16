@@ -60,11 +60,12 @@ def test_extra_respects_its_maximum():
     assert len(add_extra(h, 8, 4, 8, max_extra=1)) == 9
 
 
-def test_extra_applies_by_default_and_not_with_rewriting(monkeypatch):
+def test_extra_applies_by_default_with_and_without_rewriting(monkeypatch):
     h = hits("u", "u", "u", "u", "u", "u", "u", "r", "r", "r", "r")
     monkeypatch.setattr(search_mod, "_ranked", lambda q, n, rerank: [dict(x) for x in h])
     assert len(search("q", k=8)) == 10                                       # extras by default
-    assert len(search("q", k=8, extra_cap=None)) == len(search("q", k=8, variants=["v"])) == 8
+    assert ids(search("q", k=8, variants=["v"])) == ids(search("q", k=8))    # same lists: variants change nothing
+    assert len(search("q", k=8, extra_cap=None)) == len(search("q", k=8, variants=["v"], extra_cap=None)) == 8
 
 
 # ---------------------------------------------------------------- multi-query: RRF fusion
@@ -99,7 +100,7 @@ def test_rrf_smaller_k_weights_the_top_ranks_more():
     assert ids(rrf(lists, k=60))[0] == "y"        # 1/63 + 1/63 > 1/61
 
 
-def test_fuse_caps_each_list_then_the_fused_list():
+def test_fuse_caps_the_fused_list_and_keeps_what_a_variant_brings_up():
     # case #1: the original query brings five UTP chunks first; a variant brings the RENATI ones up
     original = hits("u", "u", "u", "u", "u", "r")                    # u1..u5, r6
     variant = [{"chunk_id": "r6", "doc_id": "r"}, {"chunk_id": "r7", "doc_id": "r"}, {"chunk_id": "u1", "doc_id": "u"}]
@@ -111,6 +112,11 @@ def test_fuse_caps_each_list_then_the_fused_list():
 def test_fuse_with_a_single_list_is_the_capped_search():
     h = hits("u", "u", "u", "u", "u", "r", "r")
     assert ids(fuse([h], k=5, max_per_doc=4)) == ids(cap_per_document(h, 5, 4))
+
+
+def test_fuse_with_a_single_list_keeps_the_extras_of_the_single_query():
+    h = hits("u", "u", "u", "u", "u", "u", "u", "r", "r", "r", "r")
+    assert ids(fuse([h], k=8, max_per_doc=4, extra_cap=6)) == ids(add_extra(h, 8, 4, 6))
 
 
 class _FakeCollection:
