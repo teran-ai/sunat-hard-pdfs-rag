@@ -260,3 +260,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Sensibilidad al prompt:** un cambio menor movió 12 de 18 respuestas. Ejemplo: la Q9 habla de «discrepancias» cuando las fuentes coinciden (regla 6 mal aplicada).
 - **Idea en cola:** probar solo la regla 7 nueva.
 - **Pausa de experimentos sobre el dev-set:** hoy van 3 experimentos con las mismas 18 preguntas. Antes de seguir ajustando hace falta el set ciego.
+
+## Miércoles 16/12/2026 (8) · Ruido entre corridas: viene de HNSW, no del reranker (feat/eval-diagnosis)
+
+- **Hipótesis (reranker distinto entre procesos): no confirmada.** Tres procesos separados (uno con el LLM antes, como `diagnose --rewrite`): con los mismos candidatos, las puntuaciones del reranker son idénticas (diferencia 0) y el top-12 no se mueve.
+- **La fuente real es la búsqueda densa:** el vector de la pregunta es idéntico entre procesos (diferencia 0), pero Chroma devuelve otro top-50 en Q10 (desde el puesto 37) y en Q13 (desde el 49).
+- **Frente a la búsqueda exacta** (coseno sobre los 297 embeddings guardados): un proceso coincide; el otro pierde 1 vecino exacto en Q10 y 1 en Q13. HNSW es aproximado (`ef_search` 100) y su resultado varía entre procesos.
+- Explica la Q13 10 → 11 de hoy: entra o sale un candidato y se corre el orden. El piso de ruido del 15/12 (0 de 18 respuestas cambian) sigue valiendo, pero el contexto puede variar en algún candidato límite.
+- **No se implementa la opción 3** (redondeo y desempate en el reranker): no ataca esta causa. **Propuesta, pendiente de aprobación:** búsqueda densa exacta (son 297 chunks) detrás de un flag apagado.
