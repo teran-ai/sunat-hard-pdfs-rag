@@ -65,10 +65,18 @@ MAX_EXTRA_CHUNKS = 2
 QUERY_REWRITE = False
 REWRITE_VARIANTS = 3
 RRF_K = 60
+# Weight of the original question in the RRF fusion of multi-query (each variant weighs 1). 1 = plain RRF, measured
+# on 2026-12-16 (exp/query-rewrite, discarded); 2 is exp/query-rewrite-weighted, passed explicitly while measured.
+REWRITE_ORIGINAL_WEIGHT = 1
 # Ranking of the candidates: "rerank" (the reranker's order, default) or "rrf" (RRF of the dense and the reranker
 # ranks, k=RRF_K). rrf DISCARDED after run B (docs/bitacora.md, 2026-12-15): kept only to reproduce it.
 RANKING = "rerank"
 RANKINGS = ("rerank", "rrf")
+# Dense candidates: "exact" (cosine over every stored embedding, 297 chunks: one matrix product, the same list in every
+# process) or "hnsw" (Chroma's approximate index). HNSW gave another top-50 across processes in Q10, Q13, Q14 and Q15;
+# "exact" is the default since docs/bitacora.md, 2026-12-16 (12). "hnsw" is kept to reproduce the earlier runs.
+DENSE_SEARCH = "exact"
+DENSE_SEARCHES = ("hnsw", "exact")
 
 INDEX_DIR = DATA_DIR / "index"
 COLLECTION = "sunat_rmt"

@@ -7,11 +7,21 @@ extras) and, if not, the stage where it is lost. Also the documents of the top-k
 and the configuration is not changed.
 
     HF_HUB_OFFLINE=1 python -m scripts.diagnose_retrieval
+    HF_HUB_OFFLINE=1 python -m scripts.diagnose_retrieval --rewrite eval/results/2026-12-15_above-far.xlsx
+
+--rewrite (exp/query-rewrite): each question is measured twice, alone (before) and with the variants of
+answer.rewrite (after). With variants, the dense rank is the best over the queries, and the reranker rank is the
+position in the RRF fusion of the reranked lists, which is what select() takes the chunks for the LLM from. The
+graded workbook given gives the verdict of each row, to see that the rows graded correct do not get worse.
+--original-weight W (exp/query-rewrite-weighted) adds a column where the original question weighs W in the fusion;
+the column of weight 1 is always shown. The variants are written once and used for every column.
 """
+import argparse
 
 from collections import Counter
 
 from eval.compare import alternatives, find, split_refs
+from src import answer as answer_mod
 from src import search as search_mod
 from src.config import EXTRA_CAP, MAX_PER_DOC, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, TOP_K
 from src.index import load_chunks
@@ -55,23 +65,57 @@ def docs_count(hits: list[dict]) -> str:
     return ", ".join(f"{d} {n}" for d, n in Counter(h["doc_id"] for h in hits).most_common())
 
 
-def diagnose(rows: list[dict], chunks: list[dict]) -> list[dict]:
+def best_rank(ids: set[str], ranked_lists: list[list[str]]) -> int | None:
+    """Best 1-based position of any of ids over several rankings, None if in none."""
+    ranks = [r for r in (rank(ids, ranked) for ranked in ranked_lists) if r is not None]
+    return min(ranks) if ranks else None
+
+
+def diagnose(rows: list[dict], chunks: list[dict], variants: dict[str, list[str]] | None = None,
+             original_weight: float = 1) -> list[dict]:
+    """variants: row id → rewritten questions, searched with the question and fused as search() does, the original
+    weighing original_weight."""
     tokens = {c["chunk_id"]: count_tokens(c["text"]) for c in chunks}
     search_mod.warmup()
+    ids = lambda hs: [h["chunk_id"] for h in hs]
     out = []
     for row in rows:
         refs = split_refs([row["expected_sources"]])
         if not refs:
             continue
-        dense = search_mod._ranked(row["question"], RERANK_CANDIDATES, rerank=False)
-        reranked = search_mod._ranked(row["question"], RERANK_CANDIDATES, rerank=True)
+        queries = [row["question"], *(variants or {}).get(row["id"], [])]
+        dense = [ids(search_mod._ranked(q, RERANK_CANDIDATES, rerank=False)) for q in queries]
+        reranked_lists = [search_mod._ranked(q, RERANK_CANDIDATES, rerank=True) for q in queries]
+        weights = [original_weight] + [1] * (len(queries) - 1)
+        reranked = reranked_lists[0] if len(queries) == 1 else search_mod.rrf(reranked_lists, weights=weights)
         given = search_mod.select(reranked, TOP_K, MAX_PER_DOC, EXTRA_CAP)
         top, extra = given[:TOP_K], given[TOP_K:]
-        ids = lambda hs: [h["chunk_id"] for h in hs]
         for ref in refs:
+            d = diagnose_source(ref, chunks, dense[0], ids(reranked), ids(top), ids(extra), tokens)
+            src_ids = {c["chunk_id"] for a in alternatives(ref) for c in find(a, chunks)}
             out.append({"id": row["id"], "type": row["type"], "top_docs": docs_count(top),
-                        **diagnose_source(ref, chunks, ids(dense), ids(reranked), ids(top), ids(extra), tokens)})
+                        **d, "dense_rank": best_rank(src_ids, dense)})
     return out
+
+
+def _short(stage_name: str) -> str:
+    return {TOP: "top", EXTRA: "extra", RERANK: "lost (rerank)", CAP: "lost (cap)", DENSE: "lost (dense)"}[stage_name]
+
+
+def compare_table(before: list[dict], afters: list[tuple[str, list[dict]]], verdicts: dict[str, str]) -> str:
+    """Before and after (one column per variant run) of every expected source: dense → reranker (or fused) rank →
+    reaches the LLM? ↑ / ↓: the source enters / leaves the context against before."""
+    inside = (TOP, EXTRA)
+    cell = lambda r: f"{_cell(r['dense_rank'])} → {_cell(r['rerank_rank'])} → {_short(r['stage'])}"
+    mark = lambda b, a: " **↑**" if b["stage"] not in inside and a["stage"] in inside else \
+        " **↓**" if b["stage"] in inside and a["stage"] not in inside else ""
+    lines = ["| Q | type | verdict | source | before: dense → rerank → context | "
+             + " | ".join(f"{name}: dense → fused → context" for name, _ in afters) + " |",
+             "|---|---|---|---|---|" + "---|" * len(afters)]
+    for i, b in enumerate(before):
+        lines.append(f"| {b['id']} | {b['type']} | {verdicts.get(b['id']) or '—'} | {b['source']} | {cell(b)} | "
+                     + " | ".join(f"{cell(res[i])}{mark(b, res[i])}" for _, res in afters) + " |")
+    return "\n".join(lines)
 
 
 def _cell(x) -> str:
@@ -105,11 +149,34 @@ def summary(results: list[dict]) -> str:
 
 
 def main() -> None:
-    from eval.run import load_rows
-    results = diagnose(load_rows(), load_chunks())
-    print(table(results))
+    from eval.run import load_base, load_rows
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--rewrite", metavar="GRADED_XLSX",
+                   help="measure without and with the query variants; the workbook gives each row's verdict")
+    p.add_argument("--original-weight", type=float,
+                   help="with --rewrite: also measure the fusion where the original question weighs this")
+    args = p.parse_args()
+    rows, chunks = load_rows(), load_chunks()
+    if not args.rewrite:
+        results = diagnose(rows, chunks)
+        print(table(results))
+        print()
+        print(summary(results))
+        return
+    variants = {r["id"]: answer_mod.rewrite(r["question"]) for r in rows if split_refs([r["expected_sources"]])}
+    for r in rows:
+        for v in variants.get(r["id"], []):
+            print(f"Q{r['id']} · {v}")
+    before = diagnose(rows, chunks)
+    afters = [("variants, weight 1", diagnose(rows, chunks, variants))]
+    if args.original_weight and args.original_weight != 1:
+        w = args.original_weight
+        afters.append((f"variants, weight {w:g}", diagnose(rows, chunks, variants, original_weight=w)))
+    verdicts = {k: v["verdict"] for k, v in load_base(args.rewrite).items()}
     print()
-    print(summary(results))
+    print(compare_table(before, afters, verdicts))
+    for name, res in [("before", before), *afters]:
+        print(f"\n{name}\n{summary(res)}")
 
 
 if __name__ == "__main__":

@@ -1,28 +1,37 @@
-# Evaluation
+# Evaluación
 
-`dev-set.xlsx` holds the development set: 18 questions, frozen on 2026-12-15 (`verified` = `CONGELADO`). It is not
-changed while experiments run.
+`dev-set.xlsx` contiene el set de desarrollo: 18 preguntas, congeladas el 2026-12-15 (`verified` = `CONGELADO`). No se
+modifica mientras corren los experimentos.
 
-| Column | Content |
+| Columna | Contenido |
 |---|---|
-| `id`, `question`, `type` | Row number, question in Spanish, kind of question |
-| `expected_answer` | Expected answer, in a few lines |
-| `expected_sources` | `;` between sources, ` / ` between alternatives that count as one: `DL 1269 art. 5`, `Carpeta RMT p. 3`, `Carpeta RMT p. 15-16`, `RS 281-2022 Anexo I` (whole document). Resolved to chunks by `eval.compare.find` |
-| `evidence` | Quote of at most 2 lines, with doc and page, behind the expected answer (the only place with excerpts) |
-| `must_say`, `must_not_say` | Terms separated by ` \| `; alternatives inside a term by ` / ` |
+| `id`, `question`, `type` | Número de fila, pregunta en español, tipo de pregunta |
+| `expected_answer` | Respuesta esperada, en pocas líneas |
+| `expected_sources` | `;` entre fuentes, ` / ` entre alternativas que cuentan como una sola: `DL 1269 art. 5`, `Carpeta RMT p. 3`, `Carpeta RMT p. 15-16`, `RS 281-2022 Anexo I` (el documento entero). `eval.compare.find` las resuelve a chunks |
+| `evidence` | Cita de máximo 2 líneas, con documento y página, que respalda la respuesta esperada (el único lugar con extractos) |
+| `must_say`, `must_not_say` | Términos separados por ` \| `; las alternativas dentro de un término, por ` / ` |
 
-## Comparator rules (`eval/compare.py`)
+## Reglas del comparador (`eval/compare.py`)
 
-- Case, accents and spacing are ignored.
-- A term must start at a word start and may end inside a word (`cerrad` finds "cerrada").
-- Legal numerals in parentheses ("dos (2) años") are read with and without the figure.
-- The checks are a help for the manual grade, never the verdict.
+- Se ignoran mayúsculas, tildes y espacios.
+- Un término debe empezar al inicio de una palabra y puede terminar dentro de ella (`cerrad` encuentra «cerrada»).
+- Los numerales legales entre paréntesis («dos (2) años») se leen con y sin la cifra.
+- Los chequeos ayudan a la calificación manual; nunca son el veredicto.
 
-## Running
+## Cómo se corre
 
 ```bash
 HF_HUB_OFFLINE=1 .venv/Scripts/python -m eval.run --label baseline
 ```
 
-Writes `eval/runs/<date>_<label>.jsonl` (not versioned) and `eval/results/<date>_<label>.xlsx` (versioned). The
-verdict (✅/⚠️/❌) and the note are written by hand in the sheet `results`.
+Escribe `eval/runs/<fecha>_<HHMM>_<etiqueta>.jsonl` (no versionado) y `eval/results/<fecha>_<HHMM>_<etiqueta>.xlsx`
+(versionado; las corridas anteriores al 2026-12-16 no llevan `HHMM`). El veredicto (✅/⚠️/❌) y la nota se escriben a
+mano en la hoja `results`. La hoja `summary` guarda la configuración (modelos, recuperación, LLM, chunking, commit) y
+los chequeos por tipo; la consola imprime los mismos chequeos al final de la corrida.
+
+`--base <calificada.xlsx>` (alias `--compare`) marca las respuestas que cambiaron frente a una corrida calificada y copia
+su veredicto en las filas sin cambio, así que solo se califican las filas que cambiaron. Para verlas:
+
+```bash
+.venv/Scripts/python -m eval.show_changed --label <etiqueta> [--always 12,13]
+```

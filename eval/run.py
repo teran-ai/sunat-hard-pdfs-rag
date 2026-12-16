@@ -4,25 +4,27 @@
     HF_HUB_OFFLINE=1 python -m eval.run --label baseline --ids 1,4     # a few rows (smoke test)
     HF_HUB_OFFLINE=1 python -m eval.run --label exp-top10 --top-k 10 --num-ctx 12288 \
         --base eval/results/2026-12-15_baseline.xlsx                     # one change against a graded run
+                                                                         # (--compare is an alias of --base)
 
 Reused from peru-university-regulations-rag (eval/run.py), reduced to one run per question: no repeats, no comparison
 with a previous run. Writes eval/runs/<date>_<label>.jsonl (everything, not versioned) and
-eval/results/<date>_<label>.xlsx (versioned: the evidence of the manual grade). Sheet "results": one row per question
+eval/results/<date>_<HHMM>_<label>.xlsx (versioned: the evidence of the manual grade). Sheet "results": one row per question
 with the answer, the retrieved chunks (citation · route · kind · score · cited), the expected answer and the automatic
 checks as a help; "Veredicto" (✅/⚠️/❌) and "Nota" are filled in by hand. Sheet "summary": the exact configuration and
 the checks by type. No verdict is computed. With --base (a graded workbook), a column "cambió vs base" says whether the
 full answer differs from the base one; where it does not, the base verdict and note are copied, so only the changed
-rows need grading.
+rows need grading. At the end, the console shows the checks by question type and in total.
 
 The run stops when a prompt reaches NUM_CTX_STOP of the LLM context (num_ctx), before the context is ever truncated.
 """
 
 import argparse
 from dataclasses import asdict
-from datetime import date
+from datetime import datetime
 import hashlib
 import importlib.metadata
 import json
+from pathlib import Path
 import subprocess
 import time
 
@@ -65,21 +67,41 @@ def git_commit() -> str:
     return out.stdout.strip() + ("+dirty" if dirty else "")
 
 
-def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING) -> dict:
+def chunking_meta() -> str:
+    """The chunking parameters of src/config.py, as one line."""
+    return (f"max {cfg.CHUNK_MAX_TOKENS} tokens, overlap {cfg.CHUNK_OVERLAP_TOKENS}, tiny < {cfg.CHUNK_TINY_TOKENS} "
+            f"joins a neighbour, guide sections < {cfg.CHUNK_MIN_TOKENS} merged, table context max "
+            f"{cfg.TABLE_CONTEXT_MAX_TOKENS} tokens (tokenizer {cfg.EMBEDDING_MODEL} @ {cfg.TOKENIZER_REVISION[:10]})")
+
+
+def run_stem(label: str, now: datetime) -> str:
+    """File name of a run without extension: <date>_<HHMM>_<label>, so two runs of one day never overwrite."""
+    return f"{now:%Y-%m-%d_%H%M}_{label}"
+
+
+def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING,
+                now: datetime | None = None, rewrite: bool = cfg.QUERY_REWRITE,
+                original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE,
+                dense: str = cfg.DENSE_SEARCH) -> dict:
     """The exact configuration of a run, for the summary sheet and the log."""
-    prompt = cfg.PROMPT_TEMPLATE.read_bytes()
+    now = now or datetime.now()
+    prompt = prompt_path.read_bytes()
     return {
-        "date": date.today().isoformat(), "label": label, "commit": git_commit(),
+        "date": now.date().isoformat(), "time": f"{now:%H:%M}", "label": label, "commit": git_commit(),
         "embedding_model": f"{cfg.EMBEDDING_MODEL} @ {cfg.EMBEDDING_REVISION[:10]}",
         "reranker": f"{cfg.RERANKER_MODEL} @ {cfg.RERANKER_REVISION[:10]}, max_length {cfg.RERANKER_MAX_LENGTH}",
         "retrieval": f"{cfg.RERANK_CANDIDATES} candidates → rerank → top-{k}, max {cfg.MAX_PER_DOC} per doc, "
                      f"+ up to {cfg.MAX_EXTRA_CHUNKS} extra with a cap of {cfg.EXTRA_CAP}",
+        "dense_search": "exact cosine over the stored embeddings" if dense == "exact" else "Chroma HNSW (approximate)",
         "ranking": "reranker order" if ranking == "rerank" else f"RRF of dense and reranker ranks (k={cfg.RRF_K})",
-        "multi_query": "on" if cfg.QUERY_REWRITE else "off",
+        "multi_query": (f"on: {cfg.REWRITE_VARIANTS} variants ({cfg.REWRITE_PROMPT.relative_to(cfg.ROOT).as_posix()} "
+                        f"sha256 {hashlib.sha256(cfg.REWRITE_PROMPT.read_bytes()).hexdigest()[:12]}), RRF k={cfg.RRF_K}, "
+                        f"original question weight {original_weight:g}") if rewrite else "off",
         "llm": f"{cfg.LLM_MODEL} (Ollama), temperature {cfg.LLM_TEMPERATURE}, seed {cfg.LLM_SEED}, "
                f"num_ctx {num_ctx}, think {cfg.LLM_THINK}",
-        "prompt": f"{cfg.PROMPT_TEMPLATE.relative_to(cfg.ROOT).as_posix()} sha256 "
+        "prompt": f"{prompt_path.resolve().relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(prompt).hexdigest()[:12]}",
+        "chunking": chunking_meta(),
         "chunks": f"{cfg.CHUNKS_PATH.relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(cfg.CHUNKS_PATH.read_bytes()).hexdigest()[:12]}",
         "packages": ", ".join(f"{p} {importlib.metadata.version(p)}" for p in PACKAGES),
@@ -92,8 +114,11 @@ def _checks(c) -> dict:
 
 
 def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING,
-        num_ctx: int = cfg.LLM_NUM_CTX) -> dict:
-    a = answer_mod.answer(row["question"], k=k, ranking=ranking, num_ctx=num_ctx)
+        num_ctx: int = cfg.LLM_NUM_CTX, rewrite: bool = cfg.QUERY_REWRITE,
+        original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT, prompt_path=cfg.PROMPT_TEMPLATE,
+        dense: str = cfg.DENSE_SEARCH) -> dict:
+    a = answer_mod.answer(row["question"], k=k, ranking=ranking, num_ctx=num_ctx, rewrite_query=rewrite,
+                          original_weight=original_weight, template_path=prompt_path, dense=dense)
     if a.prompt_tokens >= NUM_CTX_STOP * num_ctx:
         raise ContextTooLong(f"row {row['id']}: the prompt used {a.prompt_tokens} of num_ctx {num_ctx} tokens")
     cited = [c for c in a.retrieved if c["cited"]]
@@ -105,15 +130,18 @@ def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RA
                       for x in a.retrieved],
         "checks": _checks(c),
         "t_search": round(a.t_search, 2), "t_generate": round(a.t_generate, 2), "prompt_tokens": a.prompt_tokens,
+        "variants": a.variants, "t_rewrite": round(a.t_rewrite, 2),
     }
 
 
-def run(rows: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING, num_ctx: int = cfg.LLM_NUM_CTX) -> list[dict]:
+def run(rows: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RANKING, num_ctx: int = cfg.LLM_NUM_CTX,
+        rewrite: bool = cfg.QUERY_REWRITE, original_weight: float = cfg.REWRITE_ORIGINAL_WEIGHT,
+        prompt_path=cfg.PROMPT_TEMPLATE, dense: str = cfg.DENSE_SEARCH) -> list[dict]:
     chunks = load_chunks()
     answer_mod.warmup(num_ctx=num_ctx)
     records = []
     for row in rows:
-        r = ask(row, chunks, k, ranking, num_ctx)
+        r = ask(row, chunks, k, ranking, num_ctx, rewrite, original_weight, prompt_path, dense)
         records.append({"id": row["id"], "type": row["type"], "question": row["question"], "row": row, **r})
         f = r["checks"]["failed"]
         print(f"#{row['id']:>2} {row['type']:<24} {r['t_search'] + r['t_generate']:5.1f}s  {r['prompt_tokens']:>5} tok  "
@@ -169,6 +197,7 @@ RESULT_COLUMNS = [  # (header, width, value)
     ("answer (full)", 70, lambda r: r["text"]),
     ("answer (LLM only)", 50, lambda r: r["raw"]),
     ("retrieved (citation · route · kind · score · cited)", 70, retrieved_lines),
+    ("query variants", 45, lambda r: "\n".join(r.get("variants") or []) or "—"),
     ("expected_answer", 45, lambda r: r["row"]["expected_answer"]),
     ("expected_sources", 28, lambda r: r["row"]["expected_sources"]),
     ("evidence", 50, lambda r: r["row"]["evidence"]),
@@ -216,6 +245,14 @@ def summary_rows(records: list[dict]) -> list[list]:
                     _pct(_mean([r["checks"]["citation_recall"] for r in rs])),
                     sum(r["checks"]["coverage_ok"] for r in rs)])
     return out
+
+
+def console_summary(records: list[dict]) -> str:
+    """summary_rows as an aligned text table, for the end of a run."""
+    rows = [[str(x) for x in r] for r in summary_rows(records)]
+    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+    return "\n".join("  ".join(x.ljust(w) if i == 0 else x.rjust(w) for i, (x, w) in enumerate(zip(r, widths)))
+                     for r in rows)
 
 
 def write_xlsx(path, records: list[dict], meta: dict) -> None:
@@ -268,23 +305,39 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
     wb.save(path)
 
 
-def main() -> None:
+def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
     p.add_argument("--ids", help="comma-separated row ids, e.g. 1,4 (default: every frozen row)")
     p.add_argument("--top-k", type=int, default=cfg.TOP_K)
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
     p.add_argument("--ranking", choices=cfg.RANKINGS, default=cfg.RANKING)
-    p.add_argument("--base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
+    p.add_argument("--dense", choices=cfg.DENSE_SEARCHES, default=cfg.DENSE_SEARCH,
+                   help="dense candidates from Chroma's HNSW or an exact cosine search, for this run")
+    p.add_argument("--rewrite", action="store_true", help="multi-query on for this run (default: config QUERY_REWRITE)")
+    p.add_argument("--original-weight", type=float, default=cfg.REWRITE_ORIGINAL_WEIGHT,
+                   help="weight of the original question in the multi-query fusion, for this run")
+    p.add_argument("--prompt", type=Path, default=cfg.PROMPT_TEMPLATE,
+                   help="answer prompt template for this run (default: config PROMPT_TEMPLATE)")
+    p.add_argument("--base", "--compare", dest="base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
     p.add_argument("--base-name", default="base", help='name of the base run in the column "cambió vs <name>"')
-    args = p.parse_args()
+    return p
+
+
+def main() -> None:
+    args = parser().parse_args()
     rows = load_rows()
     if args.ids:
         wanted = {x.strip() for x in args.ids.split(",")}
         rows = [r for r in rows if r["id"] in wanted]
-    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking)
+    now = datetime.now()
+    rewrite = args.rewrite or cfg.QUERY_REWRITE
+    prompt_path = args.prompt if args.prompt.is_absolute() else cfg.ROOT / args.prompt
+    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now, rewrite, args.original_weight,
+                       prompt_path, args.dense)
     t0 = time.perf_counter()
-    records = run(rows, args.top_k, args.ranking, args.num_ctx)
+    records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight, prompt_path,
+                  args.dense)
     meta["questions"] = len(records)
     meta["run_time_s"] = round(time.perf_counter() - t0, 1)
     meta["max_prompt_tokens"] = max(r["prompt_tokens"] for r in records)
@@ -293,13 +346,14 @@ def main() -> None:
         meta["base"] = args.base
         meta["base_name"] = args.base_name
         meta["changed_vs_base"] = sum(r["changed"] for r in records)
-    stem = f"{meta['date']}_{args.label}"
+    stem = run_stem(args.label, now)
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     with open(RUNS_DIR / f"{stem}.jsonl", "w", encoding="utf-8") as fh:
         fh.write(json.dumps({"meta": meta}, ensure_ascii=False) + "\n")
         for r in records:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     write_xlsx(RESULTS_DIR / f"{stem}.xlsx", records, meta)
+    print("\n" + console_summary(records) + "\n")
     print(f"{len(records)} questions · {meta['run_time_s']}s · max prompt {meta['max_prompt_tokens']} tokens → "
           f"{RESULTS_DIR / (stem + '.xlsx')}")
 

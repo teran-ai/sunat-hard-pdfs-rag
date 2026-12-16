@@ -1,3 +1,4 @@
+import scripts.diagnose_retrieval as dr
 from scripts.diagnose_retrieval import (CAP, DENSE, EXTRA, RERANK, TOP, diagnose_source, docs_count, rank, stage,
                                         summary)
 
@@ -45,3 +46,26 @@ def test_summary_counts_sources_and_questions_by_their_worst_source():
     assert lines[1].split()[-2:] == ["1", "1"]          # dense: 1 source, 1 question (Q2)
     assert lines[-2].split()[-2:] == ["2", "1"]         # top-8: 2 sources, 1 question (Q3)
     assert lines[-1].split()[-2:] == ["3", "2"]
+
+
+def test_best_rank_is_the_best_position_over_the_queries():
+    assert dr.best_rank({"b"}, [["a", "x", "b"], ["b"], ["c"]]) == 1
+    assert dr.best_rank({"z"}, [["a"], ["b"]]) is None
+
+
+def test_compare_table_marks_sources_that_reach_or_leave_the_context():
+    row = lambda q, d, r, st: {"id": q, "type": "t", "source": "S", "dense_rank": d, "rerank_rank": r, "stage": st}
+    before = [row("1", 8, 13, dr.RERANK), row("2", 1, 2, dr.TOP), row("3", 2, 3, dr.TOP)]
+    after = [row("1", 2, 4, dr.TOP), row("2", 1, 12, dr.RERANK), row("3", 1, 2, dr.TOP)]
+    lines = dr.compare_table(before, [("w1", after)], {"1": "❌", "2": "✅"}).splitlines()[2:]
+    assert lines[0] == "| 1 | t | ❌ | S | 8 → 13 → lost (rerank) | 2 → 4 → top **↑** |"
+    assert lines[1].endswith("1 → 12 → lost (rerank) **↓** |") and lines[2].endswith("1 → 2 → top |")
+    assert "| — |" in lines[2]
+
+
+def test_compare_table_has_one_column_per_run_with_variants():
+    row = lambda st: {"id": "1", "type": "t", "source": "S", "dense_rank": 1, "rerank_rank": 1, "stage": st}
+    table = dr.compare_table([row(dr.RERANK)], [("w1", [row(dr.RERANK)]), ("w2", [row(dr.TOP)])], {})
+    head, _, line = table.splitlines()
+    assert "w1: dense" in head and "w2: dense" in head
+    assert line.endswith("1 → 1 → lost (rerank) | 1 → 1 → top **↑** |")

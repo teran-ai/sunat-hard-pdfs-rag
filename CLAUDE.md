@@ -1,7 +1,10 @@
 # Project rules
 
-- Repo language: English for code, tests, file names, commits and `README.md`.
-  Spanish for `docs/corpus.md`, `docs/bitacora.md` and `docs/extraction-report.md`.
+- Repo language (as in peru-university-regulations-rag): English for code, tests, file names, commits, `README.md`
+  and `docs/playbook.md`. Spanish for `README.es.md` and `docs/playbook.es.md` (mirrors: every change to the English
+  file is made in its mirror too, in the same commit), `docs/corpus.md`, `docs/bitacora.md`,
+  `docs/extraction-report.md`, `docs/exp-*.md`, `eval/README.md` and the study notes in `docs/notes/`.
+  Evaluation questions and RAG answers: Spanish.
 - 100% local. No external APIs.
 - Never version `data/` (official PDFs, synthetic scans, anything derived from them). Sources: `docs/corpus.md`;
   links and sha256: `src/corpus.py`.

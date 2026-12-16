@@ -21,6 +21,7 @@ from src import config
 from src.chunker import chunk_document
 from src.corpus import DOCS, by_num
 from src.doc_rules import RULES
+from src.pii import leftovers
 
 RERANKER_MAX_TOKENS = 512          # limit of the usual cross-encoders (previous project's checklist)
 MIN_ROW_CHARS = 8                  # shorter rows ("0 | 1") are too generic to search for in the text
@@ -135,6 +136,15 @@ def coverage(chunks: list[dict]) -> list[tuple[str, int, int, int, str]]:
     return out
 
 
+def personal_data_left(chunks: list[dict]) -> list[str]:
+    """Ids of the chunks where src.pii.mask would still replace something (text, route, context or table rows); the
+    data itself is never printed."""
+    def fields(c):
+        return [c["text"], c["route"], c.get("context") or "", *(x for row in c.get("table_rows", []) for x in row)]
+    return [c["chunk_id"] for c in chunks
+            if any(leftovers(f, c["doc_id"], range(c["page_start"], c["page_end"] + 1)) for f in fields(c))]
+
+
 def main() -> int:
     chunks = load()
     failed = False
@@ -162,6 +172,11 @@ def main() -> int:
     left = leftover_rows(chunks)
     print(f"{'OK ' if not left else 'ERR'} table rows left in the text: {len(left)}", *left, sep="\n  ")
     failed |= bool(left)
+
+    pii = personal_data_left(chunks)
+    print(f"{'OK ' if not pii else 'ERR'} chunks with personal data left (DNI, RUC 10, listed names): {len(pii)}",
+          *pii, sep="\n  ")
+    failed |= bool(pii)
 
     print("Scans vs digital original:")
     units = scan_units(chunks)

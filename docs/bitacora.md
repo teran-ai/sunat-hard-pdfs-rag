@@ -195,3 +195,155 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Q5 ❌ → ✅:** distingue la tabla general de la de la Ley 31940. Q1 y Q6 siguen ✅.
 - **Q11 sigue ❌, pero es un fallo más seguro:** ya no da una fecha falsa de la Cartilla p. 6, sino que dice que las fuentes no lo cubren. La fila de enero del #5 (OCR) sigue sin llegar al contexto.
 - **Decisión (Carlos): se adopta la regla `above_far`.** Queda en `src/tables.py` y `src/chunker.py`; los chunks y el índice ya están regenerados con ella.
+
+## Miércoles 16/12/2026 · Diagnóstico de las 7 filas no correctas de above_far (feat/eval-diagnosis)
+
+- `eval.run`: `--compare` (alias de `--base`), hora en el nombre (`<fecha>_<HHMM>_<etiqueta>`), config de chunking en `summary` y resumen por tipo en consola. Nuevo `docs/playbook.md` con el método de evaluación.
+- **Por etapa** (`scripts.diagnose_retrieval`, config actual): todas las fuentes esperadas están entre los 50 candidatos densos; el reranker deja fuera 8 de 19 (5 preguntas).
+- **Reranking (4):** Q2 (densa 8/21/28 → 13/24/34), Q4 (la UIT de la Cartilla p. 3: 11 → 16), Q8 (art. 9: 15 → 17), Q16 (21/42 → 37/38). Son preguntas en lenguaje de dueño de pyme; las simulaciones del 15/12 no recuperan ninguna con top-12, RRF, tope 3 ni solo densa.
+- **Generación (2):** Q7 (art. 1 en el puesto 2) y Q13 (art. 7 en el puesto 10, con puntuaciones del reranker ≈ 0). Ambas responden «no cubren esta pregunta» pese a las reglas 4 y 7 del prompt.
+- **Extracción (1):** Q11, fallo esperado: el OCR perdió la cabecera de dígitos del #5. Además, la fila de enero queda en el puesto 13 tras el reranker.
+- **Próximo experimento propuesto (exp/query-rewrite):** activar la multi-query ya implementada (`QUERY_REWRITE`, 3 variantes, RRF), que ataca las 4 de reranking. Primero se mide solo la recuperación; la corrida con LLM se hace solo si mejora.
+  - Riesgo: falló en los dos proyectos anteriores, y con variantes no se aplican los 2 chunks extra (hay que igualarlo antes de medir).
+- **Criterio de adopción (escrito antes de ver resultados):** al menos 2 de Q2, Q4, Q8 y Q16 suben y ninguna ✅ baja; las `out_of_scope` (Q14, Q15, Q18) siguen ✅.
+- **En cola:** el prompt para Q7 y Q13 (la abstención total como último recurso).
+
+## Miércoles 16/12/2026 (2) · exp/query-rewrite, solo recuperación: descartado (feat/eval-diagnosis)
+
+- **Montaje:** nuevo `prompts/rewrite_es.txt`, sin ejemplos del set; 3 variantes, temp. 0. La fusión ahora aplica a la lista RRF la misma `select` (tope 4 + 2 extras) que una sola pregunta; antes, con variantes, no había extras. `diagnose_retrieval --rewrite`.
+- **Variantes:** traducen el vocabulario en Q4, Q8 y Q16; en la Q2 dicen «pagos a cuenta», pero no «tasa».
+- **Fuentes en el contexto:** 11/19 → 15/19. Q4 y Q16 completas (UIT 16 → 4; art. 5 37 → 1; Carpeta p. 3 38 → 6). Q2, 2 de 3 (el art. 5 queda 11.º). Q8 sigue fuera (17 → 11).
+- **Baja una ✅:** en la Q12, la Carpeta p. 15-16 pasa de 9 a 15 y sale del contexto. Las demás ✅ no pierden fuentes.
+- **Criterio no cumplido** (2 de 4 suben, pero una ✅ baja). No se corre el LLM; `QUERY_REWRITE` sigue apagado.
+- **Causa: la fusión, más una variante mala.** El RRF da el mismo peso a las 4 listas. Q12: puesto 9 en la original, 3 / 19 / fuera en las variantes (la 3.ª habla de «enajenación de rentas»). Q8: el reranker la pone 37 / 31 / 38 con las variantes, frente a 17 con la original.
+- **Siguiente experimento propuesto:** enriquecer cada chunk con preguntas o palabras clave en lenguaje de pyme, escritas por el LLM local, para el índice denso y el reranker. Sin implementar.
+
+## Miércoles 16/12/2026 (3) · exp/query-rewrite-weighted: descartado (feat/eval-diagnosis)
+
+- **Un cambio:** en el RRF, la pregunta original pesa 2 y cada variante 1 (`REWRITE_ORIGINAL_WEIGHT`, que por defecto sigue en 1). Mismo prompt, mismas 3 variantes (idénticas a las de la corrida sin peso), misma selección. Test: con peso 1 el resultado es idéntico al de la fusión sin peso.
+- **Fuentes en el contexto:** antes 11/19 · sin peso 15/19 · con peso 2 **16/19**. Con peso 2 entra además la Q8 (art. 9: 11 → 9). Mejoran 3 de 4 (Q4, Q8 y Q16 completas; Q2, 2 de 3).
+- **Q12 (✅) sigue perdiendo su fuente:** Carpeta p. 15-16, 9 → 13 con peso 2 (15 sin peso). **Criterio no cumplido; no se corre el LLM.** El peso no se ajusta.
+- **El rewrite sí resolvió el vocabulario:** sin peso, las fuentes pasan de 11 a 15 de 19. Se descarta por la fusión, que deja caer una fuente de una ✅, no por la traducción.
+- **Q5 es ✅ aunque su fuente (R.S. 386 art. 5) se pierde en las tres configuraciones:** perder la fuente no implica una respuesta incorrecta. El criterio de recuperación es más estricto que el veredicto.
+- **Ruido del reranker:** el puesto de la Q13 sin variantes pasa de 10 a 11 entre dos corridas de hoy (fp16 en GPU); su etapa no cambia.
+- **Siguiente:** enriquecimiento de chunks, solo diseño, en `docs/exp-enrichment.md`. El prompt para Q7 y Q13 sigue en cola.
+
+## Miércoles 16/12/2026 (4) · Cambio de criterio para query-rewrite-w2 (feat/eval-diagnosis)
+
+- **Cambio de criterio:** el filtro de recuperación («ninguna ✅ pierde su fuente») resultó ser un proxy imperfecto (Q5 es ✅ con la fuente perdida).
+- Para query-rewrite-w2, la decisión pasa a los veredictos: se adopta solo si al menos 2 de Q2, Q4, Q8 y Q16 mejoran en veredicto, ninguna ✅ empeora (Q12 incluida) y Q14, Q15 y Q18 siguen ✅.
+- Cambio decidido después de ver la recuperación; se valida con el set ciego.
+
+## Miércoles 16/12/2026 (5) · query-rewrite-w2 con LLM: calificación y descarte (feat/eval-diagnosis)
+
+- **Corrida** (`--rewrite --original-weight 2`, commit c3a5461): 178,1 s; prompt máx. 5 963 tokens. Cambian 12 de 18 respuestas frente a above_far.
+- **Calificación (Carlos):** ✅ 11 · ⚠️ 3 · ❌ 4 (above_far: 11 · 2 · 5). Mejoran Q2 (❌ → ⚠️), Q8 (⚠️ → ✅) y Q16 (❌ → ⚠️). Empeoran Q3 (✅ → ⚠️) y Q4 (⚠️ → ❌). Q14, Q15 y Q18 siguen ✅.
+- **Descartado según el criterio:** la Q3 baja de ✅ a ⚠️, aunque mejoran 3 de 4. `QUERY_REWRITE` sigue apagado y `REWRITE_ORIGINAL_WEIGHT` sigue en 1.
+- **Hallazgo:** la recuperación mejora. La Q12 se mantiene ✅ aunque pierde su fuente, lo que confirma que el filtro de recuperación era imperfecto. Pero la generación empeora con un contexto distinto: la Q3 omite el coeficiente y el 1,5 % teniéndolos en el contexto, y la Q4 se abstiene con el art. 5 y la UIT en el contexto.
+- **Con Q7 y Q13 ya son 4 fallas de generación con el contexto correcto: ahora el cuello de botella es la generación.**
+- **Plan:** rewrite-w2 queda apagado, pendiente de volver a probarse cuando se arregle la generación. El enriquecimiento de chunks queda en pausa. Siguiente: `exp/answer-prompt`.
+
+## Miércoles 16/12/2026 (6) · exp/answer-prompt: criterio y reglas, antes de correr (feat/eval-diagnosis)
+
+- **Un cambio:** solo las reglas 3 y 7 del prompt, en `prompts/answer_es_exp.txt` (`--prompt`). El default `answer_es.txt` no cambia. Se mide sobre above_far, sin rewrite.
+- **Regla 3:** «Antes de decir que los documentos no cubren la pregunta, revisa si algún fragmento responde una parte de ella (aplica la regla 4) o permite corregir algo que la pregunta da por hecho (aplica la regla 7). Solo si no hay nada de eso, responde exactamente: Los documentos no cubren esta pregunta.»
+- **Regla 7:** «Si la pregunta da por hecho un requisito, una condición o un dato que los fragmentos no establecen, o establecen de otra forma, dilo y responde con lo que los fragmentos sí establecen, citando.» Se quita el ejemplo de la norma derogada.
+- **Criterio (escrito antes de correr):** al menos 2 de Q4, Q7 y Q13 mejoran en veredicto; ninguna ✅ empeora (Q3 incluida); Q14, Q15 y Q18 siguen ✅. Una ✅ que ahora termine con un «Los documentos no cubren:» innecesario cuenta como empeorar.
+- **Idea en cola (sin diseñar):** que el cálculo de las preguntas tipo calc (Q4) lo haga el código, no el LLM.
+
+## Miércoles 16/12/2026 (7) · exp/answer-prompt: calificación y descarte (feat/eval-diagnosis)
+
+- **Corrida** (`--prompt prompts/answer_es_exp.txt`, commit 80b0289): 105,5 s; prompt máx. 7 347 tokens. Contexto idéntico a above_far en 18 de 18; cambian 12 de 18 respuestas.
+- **Calificación (Carlos):** ✅ 11 · ⚠️ 3 · ❌ 4 (above_far: 11 · 2 · 5). Objetivo: Q7 ❌ → ⚠️ (desmiente la premisa, pero sin los 1 700 UIT ni cita); Q4 sigue ⚠️, pero peor (pierde el 29,5 % y la línea final no tiene el formato); Q13 sigue ❌. Ninguna ✅ empeora.
+- **Descartado:** de las 3 objetivo solo mejora la Q7. El default sigue siendo `answer_es.txt`.
+- **Q13 es un problema de contexto** (art. 7 en el puesto 10, con puntuación ≈ 0), no de reglas. **Q4 necesita el cálculo por código** (ya en cola).
+- **Sensibilidad al prompt:** un cambio menor movió 12 de 18 respuestas. Ejemplo: la Q9 habla de «discrepancias» cuando las fuentes coinciden (regla 6 mal aplicada).
+- **Idea en cola:** probar solo la regla 7 nueva.
+- **Pausa de experimentos sobre el dev-set:** hoy van 3 experimentos con las mismas 18 preguntas. Antes de seguir ajustando hace falta el set ciego.
+
+## Miércoles 16/12/2026 (8) · Ruido entre corridas: viene de HNSW, no del reranker (feat/eval-diagnosis)
+
+- **Hipótesis (reranker distinto entre procesos): no confirmada.** Tres procesos separados (uno con el LLM antes, como `diagnose --rewrite`): con los mismos candidatos, las puntuaciones del reranker son idénticas (diferencia 0) y el top-12 no se mueve.
+- **La fuente real es la búsqueda densa:** el vector de la pregunta es idéntico entre procesos (diferencia 0), pero Chroma devuelve otro top-50 en Q10 (desde el puesto 37) y en Q13 (desde el 49).
+- **Frente a la búsqueda exacta** (coseno sobre los 297 embeddings guardados): un proceso coincide; el otro pierde 1 vecino exacto en Q10 y 1 en Q13. HNSW es aproximado (`ef_search` 100) y su resultado varía entre procesos.
+- Explica la Q13 10 → 11 de hoy: entra o sale un candidato y se corre el orden. El piso de ruido del 15/12 (0 de 18 respuestas cambian) sigue valiendo, pero el contexto puede variar en algún candidato límite.
+- **No se implementa la opción 3** (redondeo y desempate en el reranker): no ataca esta causa. **Propuesta, pendiente de aprobación:** búsqueda densa exacta (son 297 chunks) detrás de un flag apagado.
+
+## Miércoles 16/12/2026 (9) · Alerta de datos personales: auditoría de lo versionado (feat/eval-diagnosis)
+
+- **Hallazgo (al preparar el set ciego):** la Cartilla p. 28 trae el nombre y el RUC 10 de una persona natural (ese RUC contiene un DNI), y el Caso práctico p. 2, el nombre y el DNI de un gerente. Son ejemplos de guías oficiales; no se puede comprobar si son ficticios.
+- **Auditoría (solo lectura):** se buscaron los nombres, los apellidos, el RUC 10, el DNI que contiene y cualquier RUC 10 en los 267 blobs del historial de git, con los xlsx leídos celda por celda (`eval/dev-set.xlsx` y `eval/results/*.xlsx` incluidos). **Sin coincidencias.** El control positivo (los mismos términos sobre el texto fuente) sí los encuentra.
+- **PDF:** ninguno versionado, ni ahora ni en el historial; nada de `data/` entró nunca al historial.
+- **En local (no versionado):** solo en 2 chunks, `cartilla-2025-0062` y `caso-rmt-0002`, y por tanto en el índice. Ninguna de las 7 corridas de `eval/runs` los llevó al contexto.
+- **Set ciego:** ninguna pregunta depende de esas 2 páginas. Siguiente: diseño del enmascarado en la ingesta.
+
+## Miércoles 16/12/2026 (10) · Alerta de datos personales: diseño del enmascarado (feat/eval-diagnosis)
+
+- **Alerta:** hay datos personales en 2 chunks (Cartilla p. 28, Caso práctico p. 2), solo en local. Se diseña su enmascarado; no se implementa todavía. Diseño: `docs/exp-pii-masking.md`.
+- **Detección sin heurísticas:** el DNI por regex con etiqueta y el RUC 10 completo por regex; los nombres, con una lista explícita por (documento, página) que guarda hashes, no nombres. Los números sueltos de 8 dígitos no se tocan.
+- **Dónde:** en `emit()` de `chunk_document`, antes de contar tokens. Cambian solo esos 2 chunks; los ids y el total (297) se mantienen.
+- **Reindexar:** sí (`scripts.chunk` y luego `src.index`). Efecto esperado en la evaluación: ninguno, porque ninguna fuente ni ninguna corrida usó esas páginas. Se implementa después de la búsqueda exacta, para poder exigir el mismo contexto en 18 de 18.
+- **Playbook:** queda como paso estándar de la ingesta, en sus dos versiones.
+
+## Miércoles 16/12/2026 (11) · Búsqueda densa exacta: medición en 3 procesos (feat/eval-diagnosis)
+
+- **Implementada detrás de un flag** (`DENSE_SEARCH = "hnsw"`, `--dense exact`; commit 71ac821): coseno float64 sobre los 297 embeddings guardados, desempate por `chunk_id`. Test contra una búsqueda exacta de referencia.
+- **3 procesos separados, 18 preguntas:** el top-50 exacto es idéntico en los 3 (ids, orden y puntuaciones bit a bit).
+- **HNSW frente a la exacta:** esta vez difieren Q13, Q14 y Q15, no la Q10. Le faltan de 0 a 3 vecinos exactos según el proceso, y un proceso coincide en todo.
+- **Contexto final (top-10 y extras tras el reranker):** cambia en 3 casos (Q13, Q14 y Q15, cada uno en un solo proceso). La Q14 pierde un candidato del puesto 6.
+- **No se cumple la condición literal** («solo cambian Q10 y Q13»): las preguntas afectadas varían entre procesos, y el ruido de HNSW es mayor que el medido en (8). El default no cambia; la decisión queda para Carlos.
+
+## Miércoles 16/12/2026 (12) · Búsqueda exacta como default: condición reformulada, antes de la corrida (feat/eval-diagnosis)
+
+- **Condición reformulada (Carlos):** la condición escrita («solo cambian Q10 y Q13») buscaba asegurar que las diferencias vinieran solo de HNSW. Ese propósito se cumple: la búsqueda exacta es idéntica en 3 procesos, y cada diferencia es un vecino exacto que HNSW perdió. Lo que falló fue suponer que el ruido de HNSW estaba en Q10 y Q13; es mayor (Q13, Q14 y Q15 en la medición de (11)).
+- **Decisión:** `DENSE_SEARCH = "exact"` pasa a ser el default. Nueva referencia: `--label above_far-exact --compare` contra above_far. Filas que se esperan cambiadas: Q13, Q14 y Q15; Carlos califica solo las que cambien.
+- **Después:** el enmascarado de datos personales (`docs/exp-pii-masking.md`), verificado con el contexto idéntico al de above_far-exact en 18 de 18, sin otra corrida del LLM.
+
+## Miércoles 16/12/2026 (13) · above_far-exact: nueva referencia (feat/eval-diagnosis)
+
+- **Corrida** (`--label above_far-exact --compare` above_far, búsqueda exacta por default, commit 5f4e8e8): 118,2 s; prompt máx. 7 293 tokens.
+- **0 de 18 respuestas cambian y el contexto es idéntico en 18 de 18** (comparado con los jsonl de las dos corridas). Se esperaban cambios en Q13, Q14 y Q15, pero en el proceso de above_far HNSW había coincidido con la búsqueda exacta.
+- **Calificación:** los veredictos se copiaron de above_far, así que no hubo nada que calificar: ✅ 11 · ⚠️ 2 · ❌ 5, igual que above_far.
+- **above_far-exact pasa a ser la referencia:** la misma calidad, sin el ruido de HNSW. Siguiente: el enmascarado de datos personales.
+
+## Miércoles 16/12/2026 (14) · Enmascarado de datos personales: implementado y verificado (feat/eval-diagnosis)
+
+- **Implementado** según `docs/exp-pii-masking.md` (commit 855bc2e): `src/pii.py` se aplica en `emit()`; `report_chunks` falla si queda algo. 9 tests, todos con datos inventados.
+- **Chunks:** siguen siendo 297, con los mismos ids. Cambian solo `cartilla-2025-0062` (340 → 337 tokens) y `caso-rmt-0002`. Chequeo de `report_chunks`: 0 chunks con datos. Índice reconstruido: 0 de 297 documentos con datos.
+- **Contexto idéntico al de above_far-exact en 18 de 18** (búsqueda sin LLM). No hace falta otra corrida.
+- **Corrección de (9):** `caso-rmt-0002` estuvo en el contexto de Q4 a Q7 en 7 de las 8 corridas, above_far-exact incluida. Se buscó el texto en `eval/runs`, que guarda ids, no textos. El LLM es local y ninguna respuesta guardada (8 jsonl y 8 xlsx) reproduce los datos.
+- **Consecuencia:** desde ahora el LLM recibe `[NOMBRE]` y `[DNI]` en ese chunk. Las respuestas de Q4 a Q7 podrían variar en la próxima corrida; si cambian, show_changed lo mostrará.
+
+## Miércoles 16/12/2026 (15) · baseline-pii: nueva referencia (feat/eval-diagnosis)
+
+- **Corrida** (`--label baseline-pii --compare` above_far-exact; búsqueda exacta y chunks enmascarados): 97,3 s; prompt máx. 7 293 tokens. Contexto idéntico en 18 de 18; cambian 3 de 18 respuestas (Q4, Q5 y Q6).
+- **Calificación (Carlos):** Q4 ⚠️ (más pobre: omite el tramo del 29,5 %, el mismo patrón que en answer-prompt) · Q5 ✅ · Q6 ✅ (pierde el matiz «de corresponder», menor). Total ✅ 11 · ⚠️ 2 · ❌ 5, igual que above_far-exact.
+- **Marcadores:** ninguna de las 18 respuestas reproduce `[NOMBRE]`, `[DNI]` ni `[RUC 10]`, ni menciona un DNI, un nombre o un gerente.
+- **Q4 cambia solo con enmascarar un chunk del contexto:** es inestable ante cambios mínimos. Refuerza la prioridad del cálculo por código para las preguntas calc.
+- **baseline-pii pasa a ser la referencia.**
+
+## Miércoles 16/12/2026 (16) · Set ciego verificado; alerta de datos personales en la Cartilla p. 27 (feat/eval-diagnosis)
+
+- **Set ciego verificado, 15 de 15, con 6 correcciones tras revisarlo contra los PDF.** Su único origen es `eval/blind-set.xlsx`, sin versionar.
+- **Alerta:** la tabla de ejemplo de la planilla de movilidad (Cartilla p. 27) trae 12 nombres y apellidos de trabajadores, sin DNI. Están en `cartilla-2025-0059` y `cartilla-2025-0060`; el `0059` está en el contexto de la Q15 del dev-set en baseline-pii.
+- **Pendiente para mañana, en commit aparte:** enmascarar esos nombres. Hará falta correr al menos la Q15.
+
+## Miércoles 16/12/2026 (17) · Cierre del día (feat/eval-diagnosis, sin push)
+
+- **Experimentos, los tres descartados:**
+  - `exp/query-rewrite`: traduce el vocabulario (11 → 15 de 19 fuentes), pero la fusión hace perder la fuente de la Q12;
+  - `query-rewrite-w2`: mejora la recuperación, pero la generación empeora (Q3, Q4);
+  - `exp/answer-prompt`: solo mejora la Q7.
+- **Adoptado:** búsqueda densa exacta como default (HNSW variaba entre procesos) y enmascarado de datos personales en la ingesta (DNI, RUC 10, nombres listados).
+- **Nueva referencia: baseline-pii**, con ✅ 11 · ⚠️ 2 · ❌ 5. Set ciego: 15 preguntas verificadas, sin versionar, sin correr.
+- **Lecciones:**
+  - el cuello de botella es la generación, no la recuperación;
+  - la Q4 cambia con cambios mínimos;
+  - el ruido vino de HNSW y no del reranker: medir cada etapa en procesos separados;
+  - auditar cada artefacto en su forma (ids, no textos) y hacer ahí el control positivo.
+- **En cola:**
+  1. enmascarar los nombres de la p. 27;
+  2. el cálculo por código para las preguntas calc;
+  3. probar solo la regla 7;
+  4. rewrite-w2, después de arreglar la generación;
+  5. el enriquecimiento de chunks, en pausa.
