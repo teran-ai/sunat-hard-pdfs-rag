@@ -41,6 +41,8 @@ reached git. Design: `docs/exp-pii-masking.md` (in Spanish).
   quote of at most 2 lines with doc and page, and `must_say` / `must_not_say` terms. Column details: `eval/README.md`.
 - No example in a system prompt may come from an expected answer of the set.
 - A blind set, written apart and never used to tune, is run once at the end of the project. It is not versioned.
+- The log and the commit messages do not describe the content of the blind set, only its state. The details of its
+  writing and verification go in an unversioned note next to it (here `data/blind-set-notes.md`).
 
 ### One run
 

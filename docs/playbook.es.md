@@ -43,6 +43,8 @@ nada había llegado a git. Diseño: `docs/exp-pii-masking.md`.
   columnas: `eval/README.md`.
 - Ningún ejemplo de un prompt del sistema puede salir de una respuesta esperada del set.
 - Un set ciego, escrito aparte y nunca usado para ajustar, se corre una sola vez al final del proyecto. No se versiona.
+- La bitácora y los mensajes de commit no describen el contenido del set ciego, solo su estado. El detalle de su
+  redacción y verificación va en una nota sin versionar junto a él (aquí `data/blind-set-notes.md`).
 
 ### Una corrida
 
