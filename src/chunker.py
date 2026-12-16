@@ -23,6 +23,7 @@ from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
 from src.extract import PageExtraction, ocr_pages
 from src.lines import Line, join_wrapped, starts_paragraph
 from src.page_text import footnote_lines, ocr_lines, page_lines, page_regions, table_region
+from src.pii import mask
 from src.tables import Table, data_tables, far_paragraph, paragraph_context, table_chunks, table_context
 from src.tokens import count_tokens
 
@@ -425,6 +426,14 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
     chunks: list[dict] = []
 
     def emit(kind: str, text: str, unit: Unit, pages: list[int], sources: set[str], **extra) -> dict:
+        # personal data out before anything is counted or indexed (src/pii.py, docs/exp-pii-masking.md)
+        span = range(min(pages), max(pages) + 1)
+        text = mask(text, spec.doc_id, span)
+        unit = Unit([mask(r, spec.doc_id, span) for r in unit.route], unit.level)
+        if extra.get("context"):
+            extra["context"] = mask(extra["context"], spec.doc_id, span)
+        if "table_rows" in extra:
+            extra["table_rows"] = [[mask(c, spec.doc_id, span) for c in row] for row in extra["table_rows"]]
         chunk = {"chunk_id": f"{spec.doc_id}-{len(chunks) + 1:04d}", "doc_id": spec.doc_id, "num": spec.num,
                  "title": spec.title, "kind": kind, "route": " > ".join(unit.route), "unit": unit.route[-1],
                  "page_start": min(pages), "page_end": max(pages),
