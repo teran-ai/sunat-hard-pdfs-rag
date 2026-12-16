@@ -24,5 +24,10 @@ changed while experiments run.
 HF_HUB_OFFLINE=1 .venv/Scripts/python -m eval.run --label baseline
 ```
 
-Writes `eval/runs/<date>_<label>.jsonl` (not versioned) and `eval/results/<date>_<label>.xlsx` (versioned). The
-verdict (✅/⚠️/❌) and the note are written by hand in the sheet `results`.
+Writes `eval/runs/<date>_<HHMM>_<label>.jsonl` (not versioned) and `eval/results/<date>_<HHMM>_<label>.xlsx`
+(versioned; runs before 2026-12-16 have no `HHMM`). The verdict (✅/⚠️/❌) and the note are written by hand in the sheet
+`results`. The sheet `summary` holds the configuration (models, retrieval, LLM, chunking, commit) and the checks by
+type; the console prints the same checks at the end of the run.
+
+`--base <graded.xlsx>` (alias `--compare`) marks the answers that changed against a graded run and copies its verdict
+into the unchanged rows, so only the changed rows are graded.

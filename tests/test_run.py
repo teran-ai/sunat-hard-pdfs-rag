@@ -101,3 +101,24 @@ def test_the_change_column_names_the_base_run(tmp_path):
     path = tmp_path / "exp.xlsx"
     run_mod.write_xlsx(path, [record(changed=False)], {"label": "exp", "base_name": "A"})
     assert "cambió vs A" in [c.value for c in load_workbook(path)["results"][1]]
+
+
+def test_the_file_name_carries_date_hour_and_label():
+    from datetime import datetime
+    assert run_mod.run_stem("fix-chunks", datetime(2026, 12, 16, 9, 5)) == "2026-12-16_0905_fix-chunks"
+
+
+def test_compare_is_an_alias_of_base():
+    args = run_mod.parser().parse_args(["--label", "x", "--compare", "eval/results/a.xlsx"])
+    assert args.base == "eval/results/a.xlsx"
+
+
+def test_the_chunking_configuration_names_its_parameters():
+    line = run_mod.chunking_meta()
+    assert f"max {run_mod.cfg.CHUNK_MAX_TOKENS} tokens" in line and f"overlap {run_mod.cfg.CHUNK_OVERLAP_TOKENS}" in line
+
+
+def test_the_console_summary_has_one_line_per_type_and_the_total():
+    lines = run_mod.console_summary([record(), record(id="2", type="out_of_scope")]).splitlines()
+    assert lines[0].split()[0] == "type" and [x.split()[0] for x in lines[1:]] == ["guide", "out_of_scope", "total"]
+    assert lines[-1].split() == ["total", "2", "0", "1.0", "1.0", "2"]

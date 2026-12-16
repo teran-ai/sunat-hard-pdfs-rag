@@ -4,22 +4,23 @@
     HF_HUB_OFFLINE=1 python -m eval.run --label baseline --ids 1,4     # a few rows (smoke test)
     HF_HUB_OFFLINE=1 python -m eval.run --label exp-top10 --top-k 10 --num-ctx 12288 \
         --base eval/results/2026-12-15_baseline.xlsx                     # one change against a graded run
+                                                                         # (--compare is an alias of --base)
 
 Reused from peru-university-regulations-rag (eval/run.py), reduced to one run per question: no repeats, no comparison
 with a previous run. Writes eval/runs/<date>_<label>.jsonl (everything, not versioned) and
-eval/results/<date>_<label>.xlsx (versioned: the evidence of the manual grade). Sheet "results": one row per question
+eval/results/<date>_<HHMM>_<label>.xlsx (versioned: the evidence of the manual grade). Sheet "results": one row per question
 with the answer, the retrieved chunks (citation · route · kind · score · cited), the expected answer and the automatic
 checks as a help; "Veredicto" (✅/⚠️/❌) and "Nota" are filled in by hand. Sheet "summary": the exact configuration and
 the checks by type. No verdict is computed. With --base (a graded workbook), a column "cambió vs base" says whether the
 full answer differs from the base one; where it does not, the base verdict and note are copied, so only the changed
-rows need grading.
+rows need grading. At the end, the console shows the checks by question type and in total.
 
 The run stops when a prompt reaches NUM_CTX_STOP of the LLM context (num_ctx), before the context is ever truncated.
 """
 
 import argparse
 from dataclasses import asdict
-from datetime import date
+from datetime import datetime
 import hashlib
 import importlib.metadata
 import json
@@ -65,11 +66,25 @@ def git_commit() -> str:
     return out.stdout.strip() + ("+dirty" if dirty else "")
 
 
-def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING) -> dict:
+def chunking_meta() -> str:
+    """The chunking parameters of src/config.py, as one line."""
+    return (f"max {cfg.CHUNK_MAX_TOKENS} tokens, overlap {cfg.CHUNK_OVERLAP_TOKENS}, tiny < {cfg.CHUNK_TINY_TOKENS} "
+            f"joins a neighbour, guide sections < {cfg.CHUNK_MIN_TOKENS} merged, table context max "
+            f"{cfg.TABLE_CONTEXT_MAX_TOKENS} tokens (tokenizer {cfg.EMBEDDING_MODEL} @ {cfg.TOKENIZER_REVISION[:10]})")
+
+
+def run_stem(label: str, now: datetime) -> str:
+    """File name of a run without extension: <date>_<HHMM>_<label>, so two runs of one day never overwrite."""
+    return f"{now:%Y-%m-%d_%H%M}_{label}"
+
+
+def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, ranking: str = cfg.RANKING,
+                now: datetime | None = None) -> dict:
     """The exact configuration of a run, for the summary sheet and the log."""
+    now = now or datetime.now()
     prompt = cfg.PROMPT_TEMPLATE.read_bytes()
     return {
-        "date": date.today().isoformat(), "label": label, "commit": git_commit(),
+        "date": now.date().isoformat(), "time": f"{now:%H:%M}", "label": label, "commit": git_commit(),
         "embedding_model": f"{cfg.EMBEDDING_MODEL} @ {cfg.EMBEDDING_REVISION[:10]}",
         "reranker": f"{cfg.RERANKER_MODEL} @ {cfg.RERANKER_REVISION[:10]}, max_length {cfg.RERANKER_MAX_LENGTH}",
         "retrieval": f"{cfg.RERANK_CANDIDATES} candidates → rerank → top-{k}, max {cfg.MAX_PER_DOC} per doc, "
@@ -80,6 +95,7 @@ def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, 
                f"num_ctx {num_ctx}, think {cfg.LLM_THINK}",
         "prompt": f"{cfg.PROMPT_TEMPLATE.relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(prompt).hexdigest()[:12]}",
+        "chunking": chunking_meta(),
         "chunks": f"{cfg.CHUNKS_PATH.relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(cfg.CHUNKS_PATH.read_bytes()).hexdigest()[:12]}",
         "packages": ", ".join(f"{p} {importlib.metadata.version(p)}" for p in PACKAGES),
@@ -218,6 +234,14 @@ def summary_rows(records: list[dict]) -> list[list]:
     return out
 
 
+def console_summary(records: list[dict]) -> str:
+    """summary_rows as an aligned text table, for the end of a run."""
+    rows = [[str(x) for x in r] for r in summary_rows(records)]
+    widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+    return "\n".join("  ".join(x.ljust(w) if i == 0 else x.rjust(w) for i, (x, w) in enumerate(zip(r, widths)))
+                     for r in rows)
+
+
 def write_xlsx(path, records: list[dict], meta: dict) -> None:
     columns = [c for c in RESULT_COLUMNS if c[0] != "cambió vs base" or any("changed" in r for r in records)]
     name = meta.get("base_name", "base")
@@ -268,21 +292,26 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
     wb.save(path)
 
 
-def main() -> None:
+def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
     p.add_argument("--ids", help="comma-separated row ids, e.g. 1,4 (default: every frozen row)")
     p.add_argument("--top-k", type=int, default=cfg.TOP_K)
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
     p.add_argument("--ranking", choices=cfg.RANKINGS, default=cfg.RANKING)
-    p.add_argument("--base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
+    p.add_argument("--base", "--compare", dest="base", help="graded workbook to compare with: marks changed answers, copies the other verdicts")
     p.add_argument("--base-name", default="base", help='name of the base run in the column "cambió vs <name>"')
-    args = p.parse_args()
+    return p
+
+
+def main() -> None:
+    args = parser().parse_args()
     rows = load_rows()
     if args.ids:
         wanted = {x.strip() for x in args.ids.split(",")}
         rows = [r for r in rows if r["id"] in wanted]
-    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking)
+    now = datetime.now()
+    meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now)
     t0 = time.perf_counter()
     records = run(rows, args.top_k, args.ranking, args.num_ctx)
     meta["questions"] = len(records)
@@ -293,13 +322,14 @@ def main() -> None:
         meta["base"] = args.base
         meta["base_name"] = args.base_name
         meta["changed_vs_base"] = sum(r["changed"] for r in records)
-    stem = f"{meta['date']}_{args.label}"
+    stem = run_stem(args.label, now)
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     with open(RUNS_DIR / f"{stem}.jsonl", "w", encoding="utf-8") as fh:
         fh.write(json.dumps({"meta": meta}, ensure_ascii=False) + "\n")
         for r in records:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     write_xlsx(RESULTS_DIR / f"{stem}.xlsx", records, meta)
+    print("\n" + console_summary(records) + "\n")
     print(f"{len(records)} questions · {meta['run_time_s']}s · max prompt {meta['max_prompt_tokens']} tokens → "
           f"{RESULTS_DIR / (stem + '.xlsx')}")
 
