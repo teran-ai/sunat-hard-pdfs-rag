@@ -165,3 +165,13 @@ def test_answer_passes_ranking_to_the_search_and_num_ctx_to_the_llm(monkeypatch)
     assert seen == {"k": 10, "ranking": "rrf", "num_ctx": 12288}
     answer_mod.answer("¿?")
     assert seen == {"k": 10, "ranking": "rerank", "num_ctx": 12288}    # defaults adopted after run A
+
+
+def test_the_answer_records_the_sha256_of_the_exact_prompt(monkeypatch):
+    import hashlib
+    seen = {}
+    monkeypatch.setattr(answer_mod.search_mod, "search",
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [dict(CARPETA3)])
+    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("x", 9))
+    a = answer_mod.answer("¿Cuánto pago?")
+    assert a.prompt_sha256 == hashlib.sha256(seen["p"].encode("utf-8")).hexdigest()
