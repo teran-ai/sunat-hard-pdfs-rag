@@ -445,3 +445,11 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Q16, tres variantes con el resto del prompt idéntico:** «Descripción[^18.4]» → no cubren; «Descripción4» y «Descripción» → da las tasas. Cambia por un token en una tabla que no tiene que ver con la pregunta: es inestabilidad de generación, como la Q4 del 16/12, y no pérdida de información.
 - **Decisión:** se adopta tal cual y table-notes pasa a ser la referencia. No se quitan las marcas en el prompt: no tiene una justificación general y solo serviría para la Q16.
 - **Sube la prioridad de probar la regla 7** (cuándo el modelo dice que los documentos no cubren la pregunta). Ojo: en `answer_es.txt` eso lo fija la regla 3; la 7 trata de las premisas falsas. Por confirmar cuál se prueba.
+
+## Jueves 17/12/2026 (13) · Definiciones en dos columnas, corrida definition-terms (fix/extraction-defects)
+
+- **Causa:** en las listas «término : definición», la segunda línea del término se leía dentro de la definición de al lado. Era nuestro, no del PDF. Dos casos en los documentos digitales; en los dos escaneados no se puede medir (sin posiciones).
+- **Arreglo:** esa línea vuelve a su término. Cambian solo `dl1269-0003` y `rs386-0007`; siguen siendo 297 chunks, con los mismos ids.
+- **Limitación:** «1792004-EF», sin guion, está así en el PDF oficial. No se corrige.
+- **Corrida** (`--label definition-terms --compare` table-notes, Ollama 0.40.23): cambian 3 prompts (Q15, Q16 y Q18) y 1 respuesta, la Q16, que vuelve a dar las tasas. Calificación pendiente (Carlos).
+- **Lectura:** la Q16 ya tenía las tasas en el contexto; que responda no es mérito del arreglo, sino la misma inestabilidad de (12).
