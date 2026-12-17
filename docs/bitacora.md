@@ -433,6 +433,6 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 
 Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo lectura sobre los 297 chunks:
 
-1. **Llamadas a notas pegadas en encabezados de tabla** («Descripción2», «Régimen MYPE Tributario3»): 4 tablas (5 de los 99 chunks de tabla), todas de la Carpeta RMT, p. 17, 18 (dos) y 19: `carpeta-rmt-0021` a `0025`.
+1. **Llamadas a notas pegadas en celdas de tabla** («Descripción2», «Régimen MYPE Tributario3»): 7 llamadas en 6 tablas (7 de los 99 chunks de tabla): Carpeta RMT p. 17, 18 (dos) y 19 (`carpeta-rmt-0021` a `0025`) y Cartilla p. 29 y 37 (`cartilla-2025-0066` y `0091`). Corregido: el primer conteo decía 4 tablas, porque buscó por texto y no por tamaño y posición. Limitación: la llamada 6 está en la p. 19 y su nota, al pie de la p. 18, así que `[^19.6]` no apunta a la página de la nota.
 2. **`dl1269-0003`:** texto duplicado en la definición de la Ley del Impuesto y un número de norma sin guion («1792004-EF»). Falta ver si viene del PDF o de la extracción.
 3. **Chunks que terminan en dos puntos:** 20. En 11 el texto sigue en el chunk siguiente de su sección (como `cartilla-2025-0074` y `rs386-0007`); en 7 lo que sigue es una tabla, que va aparte por diseño; 2 son fórmulas de la norma («DECRETA:»).
