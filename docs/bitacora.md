@@ -365,4 +365,5 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **title-fix contra baseline-ollama-0.40.23:** cambia solo la Q17 (redacción de 3 viñetas; `0030` está en el contexto, sin citarse). Repetida, title-fix da las mismas 18 respuestas: con la misma versión, el LLM es determinista.
 - **Corrección de la entrada anterior:** Q1–Q10 no eran variación aleatoria del LLM, sino efecto de la versión de Ollama.
 - **Pendiente (Carlos):** calificar las 8 filas de baseline-ollama-0.40.23 y la Q17 de title-fix.
+- **Actualizaciones automáticas de Ollama desactivadas** (Carlos), para que la versión no cambie entre corridas.
 - **Lección:** fijar en cada corrida la versión del runtime, no solo la del modelo.
