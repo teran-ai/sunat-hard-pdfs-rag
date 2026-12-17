@@ -392,3 +392,11 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 
 - **Decisión (Carlos):** mask-p27 es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5): regla de títulos, nombres de tablas enmascarados y Ollama 0.40.23.
 - `docs/exp-pii-masking.md` describe ahora la regla por estructura.
+
+## Jueves 17/12/2026 (7) · Cálculo por código, fase 1 (exp/calc-by-code)
+
+- **Diseño aprobado** (`docs/exp-calc.md`): antes del LLM, catálogo cerrado (escala del RMT y UIT a soles), solo fase 1, espacio `{calculo}` vacío sin cálculo. Rama con rebase sobre `main` tras la fusión del PR #16.
+- **Hallazgo previo:** la Q2 y la Q4 omiten el mismo tramo por causas distintas. Q4: generación (tiene la escala y la UIT en el contexto). Q2 y Q16: recuperación (no les llega ni el 29,5 % ni la UIT); quedan para la fase 2.
+- **Implementado:** detector por reglas, cálculo con `Decimal`, 4 parámetros con su chunk de origen (`report_chunks` falla si faltan) y el sha256 del prompt en el jsonl (commit aparte). Tests con montos inventados.
+- **Detector:** se activa solo en la Q4 del dev-set; en el set ciego, en ninguna (no se corrió).
+- **Corrida** (`--label calc-phase1 --compare` mask-p27): 128,9 s. Cambia solo la Q4; las otras 17 reciben el prompt idéntico byte a byte (sha256). La Q4 da S/ 13 851,25 con sus pasos y citas, y pasa todos sus chequeos (recall de citas 1,0). Calificación pendiente (Carlos).
