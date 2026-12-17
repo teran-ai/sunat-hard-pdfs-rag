@@ -1,7 +1,7 @@
-# Diseño: regla 3 del prompt, cuándo decir «Los documentos no cubren esta pregunta» (propuesta, sin correr)
+# Diseño: regla 3 del prompt, cuándo decir «Los documentos no cubren esta pregunta»
 
 Escrito el 2026-12-17, antes de correr el LLM. Referencia: definition-terms (✅ 12 · ⚠️ 3 · ❌ 3), prompt
-`prompts/answer_es.txt` sha256 `60d402780f4f`. Pendiente de la aprobación de Carlos.
+`prompts/answer_es.txt` sha256 `60d402780f4f`. Variante aprobada por Carlos el mismo día, con el criterio ampliado: el objetivo principal pasa a ser la Q7.
 
 ## Por qué
 
@@ -37,7 +37,7 @@ generación.** Antes de calc-phase2a, sin rewrite, las tasas no llegaban a su co
 
 ## La variante (una sola)
 
-Cambia solo la regla 3; el resto del prompt queda idéntico. Iría en `prompts/answer_es_rule3.txt`.
+Cambia solo la regla 3; el resto del prompt queda idéntico. Está en `prompts/answer_es_rule3.txt`.
 
 ```
 3. Si ningún fragmento responde la pregunta, ni siquiera en parte, responde
@@ -55,41 +55,42 @@ Cambia solo la regla 3; el resto del prompt queda idéntico. Iría en `prompts/a
   la 7. Aquí la 7 no se toca.
 - **Riesgo:** al bajar el umbral para responder, la Q14, la Q15 y la Q18 podrían recibir una respuesta parcial.
 
-## Las 2 perturbaciones neutras
+## Las perturbaciones neutras
 
-Solo en el prompt de la Q16. Cambian una llamada a una nota en el encabezado de la tabla de `carpeta-rmt-0023` (multas), que
-aparece una sola vez. El resto del prompt queda idéntico byte a byte.
+Dos por pregunta. Cambian solo llamadas a notas que aparecen una vez en el prompt; el resto queda idéntico byte a byte.
+Ninguna se ha corrido con los chunks de definition-terms.
 
-| | Texto en el prompt | sha256 del prompt con la regla actual |
-|---|---|---|
-| Sin perturbar | `Descripción[^18.4]` | el de definition-terms |
-| P1 | `Descripción4` | `ecafae70f288` |
-| P2 | `Descripción` | `36e3617eb6c8` |
+| Pregunta | Dónde | Sin perturbar | P1 | P2 |
+|---|---|---|---|---|
+| Q16 | encabezado de la tabla de multas, `carpeta-rmt-0023` | `Descripción[^18.4]` | `Descripción4` | `Descripción` |
+| Q7 | título de `cartilla-2025-0150` | `RENTA[^63.1][^63.2][^63.3]` | `RENTA123` | `RENTA` |
 
-Con los chunks de definition-terms, P1 y P2 no se han corrido con ninguna regla.
+En la Q7 no se usa la llamada de `carpeta-rmt-0002`, porque ese chunk también es fuente esperada.
 
-## Criterio (fijado antes de correr)
+| sha256 del prompt | Sin perturbar | P1 | P2 |
+|---|---|---|---|
+| Q16, regla actual | `2d69fc402a08` | `ecafae70f288` | `36e3617eb6c8` |
+| Q16, variante | `d7557a2c08fb` | `9d9580c7d22b` | `1db92905b39f` |
+| Q7, variante | `31b29a8d382d` | `caa4851b4823` | `2cbecfb3c196` |
 
-1. **Éxito:** la Q16 responde con las tasas (10 % y 29,5 %) en la corrida de la variante.
-2. **Estabilidad:** la Q16 también responde con las tasas en P1 y en P2, con la variante.
-3. **Veto (a):** la Q14, la Q15 o la Q18 deja de negarse, o inventa.
-4. **Veto (b):** alguna de las 12 ✅ empeora, según la calificación de Carlos.
+## Criterio (ampliado por Carlos y fijado antes de correr)
 
-La variante se acepta solo si se cumplen 1 y 2 y no hay ningún veto. Si no, se descarta y sigue la regla actual. No se
-prueba una segunda redacción en este experimento.
+1. **Control, primero:** P1 y P2 de la Q16 con la regla actual. Si responde con las tasas en las dos, la Q16 deja de ser
+   objetivo. Si falla en alguna, sigue siendo objetivo secundario: con la variante debe dar las tasas (10 % y 29,5 %) en
+   la corrida, en P1 y en P2.
+2. **Objetivo principal, la Q7:** se negó en 16 de 17 corridas con su fuente en el contexto (`dl1269-0002`, puesto 2 del
+   reranker). Éxito si deja de negarse y responde con su fuente, y la Q16 no empeora.
+3. **Estabilidad de la Q7:** si responde en la corrida, debe responder también en P1 y en P2 con la variante.
+4. **Veto (a):** la Q14, la Q15 o la Q18 deja de negarse, o inventa.
+5. **Veto (b):** alguna de las 12 ✅ empeora, según la calificación de Carlos.
 
-### Control propuesto (por decidir)
+La variante se acepta solo si cumple todo y no hay ningún veto. Si no, se descarta y sigue la regla actual. No se prueba
+una segunda redacción en este experimento.
 
-**La Q16 ya responde con la regla actual en definition-terms**, así que la variante podría cumplir el punto 1 sin aportar
-nada. Propuesta: correr también P1 y P2 con la regla actual y añadir una condición:
+## Pasos
 
-5. **Aporte:** la regla actual falla en P1 o en P2. Si responde en las dos, no hay evidencia a favor de la variante y
-   se queda la actual.
-
-## Pasos, después de la aprobación
-
-1. Crear `prompts/answer_es_rule3.txt` y comprobar que solo cambia la regla 3.
+1. El control de la Q16 (2 llamadas al LLM, regla actual).
 2. `eval.run --label rule3 --prompt prompts/answer_es_rule3.txt --compare` contra
    `eval/results/2026-12-17_1210_definition-terms.xlsx`, con Ollama 0.40.23. Mismo contexto en las 18.
-3. P1 y P2 de la Q16 con la variante y, si se aprueba el control, con la regla actual: 2 o 4 llamadas más al LLM.
+3. Si la Q7 responde, sus P1 y P2 con la variante. Las de la Q16, solo si sigue siendo objetivo.
 4. Carlos califica las filas que cambian; la decisión sale del criterio. El default no cambia sin su aprobación.
