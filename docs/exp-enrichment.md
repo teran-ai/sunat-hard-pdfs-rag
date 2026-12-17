@@ -1,8 +1,11 @@
-# Diseño: exp/chunk-enrichment (sin implementar)
+# exp/chunk-enrichment: descartado en recuperación (17/12)
+
+**Resultado:** no cumple el criterio fijado antes de medir. 0 de 4 preguntas objetivo ganan una fuente, la Q6 pierde la
+suya y el total baja de 11 a 10 de 19. No se corre el LLM y `ENRICHED_INDEX` sigue en `False`. Detalle al final.
 
 Escrito el 2026-12-16, después de descartar `exp/query-rewrite` y `exp/query-rewrite-weighted` (`docs/bitacora.md`).
 Actualizado el 2026-12-17, con el cálculo por código (fases 1 y 2a) ya adoptado: referencia calc-phase2a
-(✅ 12 · ⚠️ 3 · ❌ 3). Nada de esto está en el código; se implementa solo con aprobación.
+(✅ 12 · ⚠️ 3 · ❌ 3). El diseño se deja como se aprobó; el resultado está en la última sección.
 
 ## Hipótesis
 
@@ -126,3 +129,56 @@ temas que el fragmento no trata. Responde solo con las líneas PREGUNTAS: y CLAV
    por veredictos: ninguna ✅ empeora y Q14, Q15 y Q18 siguen ✅.
    - En Q2, Q4 y Q16 las fases fijan las fuentes, así que su contexto cambia poco; lo que pueda cambiar ahí viene de
      los otros chunks del top-10.
+
+## Resultado (17/12)
+
+Medido con `scripts.measure_enrichment`, sin LLM y sin fases de cálculo. Dos corridas en procesos distintos dan lo
+mismo, y el índice por defecto no cambió. Cada celda es «índice actual → enriquecido»; «no entra» es fuera de los 50
+candidatos.
+
+| Q | Hoy | Fuente esperada | Denso | Rerank | En el contexto |
+|---|---|---|---|---|---|
+| Q1 | ✅ | Cartilla 2025 p. 3 | 1 → 1 | 1 → 1 | sí → sí |
+| Q2 | ⚠️ | Carpeta RMT p. 3 | 28 → 31 | 24 → 19 | no → no |
+| Q2 | ⚠️ | DL 1269 art. 5 | 21 → 43 | 34 → 35 | no → no |
+| Q2 | ⚠️ | DL 1269 art. 6 | 8 → 32 | 13 → 20 | no → no |
+| Q3 | ✅ | Carpeta RMT p. 3 / DL 1269 art. 6 | 5 → 6 | 3 → 4 | sí → sí |
+| Q4 | ✅ | DL 1269 art. 5 | 1 → 4 | 9 → 5 | sí → sí |
+| Q4 | ✅ | Cartilla 2025 p. 3 | 11 → 6 | 16 → 18 | no → no |
+| Q5 | ✅ | RS 386-2025 art. 5 | 25 → 15 | 12 → 12 | no → no |
+| Q6 | ✅ | RS 386-2025 art. 6 | 15 → 13 | 10 → 12 | sí (extra) → **no** |
+| Q7 | ❌ | DL 1269 art. 1 / Carpeta RMT p. 3 | 4 → 3 | 2 → 6 | sí → sí |
+| Q8 | ⚠️ | DL 1269 art. 9 | 15 → 5 | 17 → 12 | no → no |
+| Q9 | ✅ | Carpeta RMT p. 14 | 1 → 1 | 2 → 1 | sí → sí |
+| Q10 | ✅ | DS 403-2016-EF art. 8 | 2 → 1 | 4 → 2 | sí → sí |
+| Q11 | ❌ | RS 281-2022 Anexo I | 6 → 3 | 8 → 4 | sí → sí |
+| Q12 | ✅ | Carpeta RMT p. 15-16 | 5 → 11 | 9 → 8 | sí → sí |
+| Q13 | ❌ | DL 1269 art. 7 | 23 → 2 | 11 → 1 | sí → sí |
+| Q16 | ⚠️ | DL 1269 art. 5 | 42 → 43 | 37 → 27 | no → no |
+| Q16 | ⚠️ | Carpeta RMT p. 3 | 21 → no entra | 38 → no entra | no → no |
+| Q17 | ✅ | Carpeta RMT p. 17-19 | 1 → 1 | 1 → 1 | sí → sí |
+
+| Criterio | Resultado | ¿Cumple? |
+|---|---|---|
+| Éxito: al menos 2 de Q2, Q4, Q8 y Q16 ganan una fuente | 0 (la Q4 ya tenía una) | no |
+| Veto (a): ninguna ✅ pierde todas sus fuentes | la Q6 pierde la única | vetado |
+| Veto (b): el total no baja | 11 → 10 de 19 | vetado |
+
+**Por qué no funciona:** el enriquecimiento no distingue los fragmentos entre sí. 195 de los 297 hablan ahora de
+«pagar» y 191 de «impuesto», porque casi todo el corpus trata de eso. La tabla mensual sube en la Q2 (puntuación del
+reranker 0,03 → 0,11), pero el puesto 10 también sube (0,23 → 0,32). En la Q16, los demás fragmentos se acercan más a la
+pregunta y sacan a la Carpeta p. 3 de los 50 candidatos.
+
+**Lo que sí mejora:** Q13 (11 → 1), Q11 (8 → 4) y Q8 (17 → 12, sin llegar al contexto). Son temas concretos, donde las
+preguntas generadas sí distinguen el fragmento.
+
+**Diagnóstico:**
+
+- **Más de 512 tokens por el enriquecimiento:** 36 fragmentos. Ocupan 24 → 19 puestos del top-10, sumadas las 18
+  preguntas; 21 no aparecen nunca. Solo uno es fuente esperada (`carpeta-rmt-0020`, Q17) y sigue en el contexto: el
+  truncado no explica el resultado.
+- **Preguntas repetidas en 3 o más fragmentos:** las tienen 48 fragmentos. Ocupan 35 → 35 de los 180 puestos del top-10:
+  no desplazan a los demás.
+- **Los marcados en la revisión:** `dl1269-0005` ❌ entra una vez, como extra (Q7); `rs386-0007` ❌ sigue en la Q16,
+  donde ya estaba; `rs386-0015` ⚠️ no entra nunca.
+- **Muestra revisada a mano (Carlos):** ✅ 14 · ⚠️ 4 · ❌ 2. El prompt no se ajustó.
