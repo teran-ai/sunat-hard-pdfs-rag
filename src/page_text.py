@@ -8,6 +8,7 @@ from dataclasses import replace
 import pdfplumber
 
 from src.columns import Region, regions
+from src.definitions import join_terms, with_term
 from src.lines import Line
 from src.superscripts import glyphs, mark_superscripts
 from src.tables import Table
@@ -99,12 +100,12 @@ def page_lines(page: pdfplumber.page.Page, layout: str = "single", tables: list[
         if r.kind == "box" and skip_boxes:
             continue
         area = clean if r.kind == "page" else clean.crop(r.bbox)
-        for tl in area.extract_text_lines(return_chars=True):
+        for tl, term in join_terms(area.extract_text_lines(return_chars=True)):
             chars = [c for c in tl["chars"] if c["text"].strip()]
             if not chars or not tl["text"].strip():
                 continue
             bold = sum(bool(BOLD_FONT.search(c["fontname"])) for c in chars) / len(chars) > 0.8
-            text = mark_superscripts(tl["text"].strip(), tl["chars"], page.page_number)
+            text = with_term(mark_superscripts(tl["text"].strip(), tl["chars"], page.page_number), term)
             out.append(Line(page.page_number, text, tl["top"], tl["bottom"], tl["x0"], tl["x1"],
                             round(statistics.median(c["size"] for c in chars), 1), bold, i,
                             title_bold=title_bold(tl["text"].strip(), tl["chars"])))
