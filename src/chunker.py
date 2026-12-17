@@ -23,7 +23,7 @@ from src.doc_rules import RULES, STYLE_SIZE_STEP, DocRules
 from src.extract import PageExtraction, ocr_pages
 from src.lines import Line, join_wrapped, starts_paragraph
 from src.page_text import footnote_lines, ocr_lines, page_lines, page_regions, table_region
-from src.pii import mask
+from src.pii import mask, mask_table
 from src.tables import Table, data_tables, far_paragraph, paragraph_context, table_chunks, table_context
 from src.tokens import count_tokens
 
@@ -456,6 +456,7 @@ def chunk_document(spec: DocSpec, path: Path | None = None, rules: DocRules | No
             extra["context"] = mask(extra["context"], spec.doc_id, span)
         if "table_rows" in extra:
             extra["table_rows"] = [[mask(c, spec.doc_id, span) for c in row] for row in extra["table_rows"]]
+            text, extra["table_rows"] = mask_table(text, extra["table_rows"])
         chunk = {"chunk_id": f"{spec.doc_id}-{len(chunks) + 1:04d}", "doc_id": spec.doc_id, "num": spec.num,
                  "title": spec.title, "kind": kind, "route": " > ".join(unit.route), "unit": unit.route[-1],
                  "page_start": min(pages), "page_end": max(pages),

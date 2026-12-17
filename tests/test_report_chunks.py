@@ -17,3 +17,11 @@ def test_units_are_compared_by_identifier_not_by_title_text():
 def test_sizes_counts_chunks_over_the_reranker_limit():
     [line] = sizes([{"kind": "text", "n_tokens": 100}, {"kind": "text", "n_tokens": 590}])
     assert "2 chunks" in line and "> 512: 1" in line
+
+
+def test_a_names_column_not_masked_is_personal_data_left():
+    from scripts.report_chunks import personal_data_left
+    base = {"doc_id": "doc", "page_start": 1, "page_end": 1, "route": "Guía", "text": "| [NOMBRE] |"}
+    masked = {**base, "chunk_id": "doc-0001", "table_rows": [["Fecha", "Nombres y apellidos"], ["1", "[NOMBRE]"]]}
+    left = {**base, "chunk_id": "doc-0002", "table_rows": [["Fecha", "Nombres y apellidos"], ["1", "Rosa Lima"]]}
+    assert personal_data_left([masked, left]) == ["doc-0002"]
