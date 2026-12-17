@@ -35,6 +35,9 @@ MAX_HEADING_LINES = 5
 MAX_GUIDE_WRAP_LINES = 2    # lines a guide title takes in another style (see _wraps_guide_title)
 LIST_ITEM = re.compile(r"[a-z]{1,2}[.)]\s")
 TITLE_END = ".:;!?"
+# "(", ")" and a subsection reference "c)" / "ii)" with no "(" of its own (see open_parens)
+PAREN_TOKEN = re.compile(r"\(|(?<![(\w])(?:[a-z]{1,2}|[ivx]+)\)|\)")
+SMALLER_REF_PT = 1.05       # a guide title's legal reference, still in its parenthesis, may be 1 pt smaller
 
 
 @dataclass
@@ -242,20 +245,39 @@ def _continues_heading(head: Line, nxt: Line, level: int, rules: DocRules, body:
     return nxt.top - head.bottom <= max(head.height, 1.0)
 
 
+def open_parens(text: str) -> int:
+    """Parentheses still open at the end of text. Inside an open one, a bare "c)" or "ii)" is a reference to a
+    subsection ("inciso c) del artículo"), not its closing; "(c)" is a pair."""
+    depth = 0
+    for m in PAREN_TOKEN.finditer(text):
+        tok = m.group()
+        if tok == "(":
+            depth += 1
+        elif tok == ")":
+            depth = max(depth - 1, 0)
+    return depth
+
+
 def _wraps_guide_title(title: str, head: Line, nxt: Line, rules: DocRules, body: float | None) -> bool:
     """A guide title that goes on in another style (a bold item whose second line is regular, a caps title whose
-    parenthesis is not): an open parenthesis, a last word that cannot close a title, or a line with no final
-    punctuation followed by a lowercase one. A list item ("a)", "b.") is never part of the title."""
+    parenthesis is not): an open parenthesis (its line may be up to SMALLER_REF_PT smaller), a final comma, a last
+    word that cannot close a title, or a line with no final punctuation followed by a lowercase one. A list item
+    ("a)", "b.") is never part of the title, unless it is inside an open parenthesis."""
     if not nxt.text or heading_level(nxt, rules, body) is not None or nxt.page != head.page:
         return False
-    if head.size is not None and nxt.size is not None and abs(head.size - nxt.size) > 0.3:
-        return False
+    in_paren = open_parens(title) > 0
+    if head.size is not None and nxt.size is not None:
+        smaller = head.size - nxt.size
+        if smaller < -0.3 or smaller > SMALLER_REF_PT or (smaller > 0.3 and not in_paren):
+            return False
     if head.bottom is not None and nxt.top is not None and nxt.top - head.bottom > max(head.height, 1.0):
         return False
-    if title.count("(") > title.count(")"):
+    if in_paren:
         return True
     if LIST_ITEM.match(nxt.text):
         return False
+    if title.rstrip().endswith(","):
+        return True
     return ends_open(title) or (title.rstrip()[-1:] not in TITLE_END and nxt.text[0].islower())
 
 

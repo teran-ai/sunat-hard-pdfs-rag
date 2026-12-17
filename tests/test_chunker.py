@@ -167,6 +167,52 @@ def test_a_guide_title_goes_on_in_another_style_up_to_two_lines():
     assert units[1].lines()[0].text == "sigue el cuerpo, que ya no es título."
 
 
+def _headings(lines, rules=ITEMS):
+    return [u.heading for u in parse_units(lines, rules) if u.paragraphs]
+
+
+def test_a_subsection_reference_inside_an_open_parenthesis_does_not_close_it():
+    # (a) "c)" inside "(segundo párrafo …" is a reference; the next line starts with a number
+    lines = [ln("4. Las cuotas del local usado por la persona", 100, 11, bold=True),
+             ln("natural como oficina (segundo párrafo del inciso c) del artículo", 112, 11),
+             ln("12º de la Ley e inciso d) del artículo 8º del Reglamento).(RTF N° 100-2-01)", 124, 11),
+             ln("Esta deducción solo procede en parte.", 140, 11)]
+    assert _headings(lines) == [
+        "4. Las cuotas del local usado por la persona natural como oficina (segundo párrafo del inciso c) del"
+        " artículo 12º de la Ley e inciso d) del artículo 8º del Reglamento).(RTF N° 100-2-01)"]
+    # (f) "(c)" is a pair: the parenthesis closes and a line starting with a number is body
+    lines = [ln("4. Las cuotas del local (c) del artículo", 100, 11, bold=True),
+             ln("12º de la Ley rige desde enero.", 112, 11)]
+    assert _headings(lines) == ["4. Las cuotas del local (c) del artículo"]
+
+
+def test_the_last_line_of_a_guide_title_may_be_1_pt_smaller_only_inside_an_open_parenthesis():
+    title = [ln("5. Las mermas de inventario,", 100, 11, bold=True),
+             ln("siempre que se acrediten (inciso k) del artículo 12° de la Ley", 112, 11)]
+    # (b) 1 pt smaller, parenthesis open: joins
+    assert _headings(title + [ln("e inciso m) del artículo 8° del Reglamento).", 124, 10),
+                              ln("Cuerpo de la sección.", 140, 11)]) == [
+        "5. Las mermas de inventario, siempre que se acrediten (inciso k) del artículo 12° de la Ley"
+        " e inciso m) del artículo 8° del Reglamento)."]
+    # (d) 2 pt smaller: does not join
+    assert _headings(title + [ln("e inciso m) del artículo 8° del Reglamento).", 124, 9)]) == [
+        "5. Las mermas de inventario, siempre que se acrediten (inciso k) del artículo 12° de la Ley"]
+    # (c) 1 pt smaller with no open parenthesis: does not join
+    lines = [ln("5. Las mermas de inventario de la", 100, 11, bold=True),
+             ln("empresa en el ejercicio", 112, 10), ln("Cuerpo.", 124, 11)]
+    assert _headings(lines) == ["5. Las mermas de inventario de la"]
+
+
+def test_a_guide_title_ending_in_a_comma_goes_on_even_in_capitals():
+    # (e) the next line is in capitals; then its open parenthesis takes one more line
+    lines = [ln("3.4 ZONAS FRANCAS DEL NORTE (ZFN) antes PARQUES DE ACOPIO, EMBALAJE,", 100, 11, bold=True),
+             ln("DISTRIBUCIÓN Y SERVICIOS – PADES (Ley N° 10000, Decreto Supremo Nº 10-", 112, 11),
+             ln("90-EF)", 124, 11), ln("Los PADES son organismos públicos.", 140, 11)]
+    assert _headings(lines) == [
+        "3.4 ZONAS FRANCAS DEL NORTE (ZFN) antes PARQUES DE ACOPIO, EMBALAJE, DISTRIBUCIÓN Y SERVICIOS – PADES"
+        " (Ley N° 10000, Decreto Supremo Nº 10- 90-EF)"]
+
+
 def test_a_list_item_below_a_guide_title_is_not_part_of_it():
     for item in ("a) Formulario Virtual N° 710.", "b. Formulario Virtual N° 710."):
         lines = [ln("1.4 MEDIOS Y PLAZOS PARA DECLARAR", 100, 11), ln(item, 112, 11)]
