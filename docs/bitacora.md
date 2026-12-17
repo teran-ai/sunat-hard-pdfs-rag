@@ -451,5 +451,7 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Causa:** en las listas «término : definición», la segunda línea del término se leía dentro de la definición de al lado. Era nuestro, no del PDF. Dos casos en los documentos digitales; en los dos escaneados no se puede medir (sin posiciones).
 - **Arreglo:** esa línea vuelve a su término. Cambian solo `dl1269-0003` y `rs386-0007`; siguen siendo 297 chunks, con los mismos ids.
 - **Limitación:** «1792004-EF», sin guion, está así en el PDF oficial. No se corrige.
-- **Corrida** (`--label definition-terms --compare` table-notes, Ollama 0.40.23): cambian 3 prompts (Q15, Q16 y Q18) y 1 respuesta, la Q16, que vuelve a dar las tasas. Calificación pendiente (Carlos).
+- **Corrida** (`--label definition-terms --compare` table-notes, Ollama 0.40.23): cambian 3 prompts (Q15, Q16 y Q18) y 1 respuesta, la Q16, que vuelve a dar las tasas.
 - **Lectura:** la Q16 ya tenía las tasas en el contexto; que responda no es mérito del arreglo, sino la misma inestabilidad de (12).
+- **Calificación (Carlos):** Q16 ❌ → ⚠️ (las mismas tasas que en calc-phase2a, sin el IGV). Total ✅ 12 · ⚠️ 3 · ❌ 3.
+- **Decisión:** definition-terms pasa a ser la referencia. Siguiente: la regla 3 del prompt (`exp/rule3`).
