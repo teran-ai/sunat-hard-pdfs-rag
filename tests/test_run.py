@@ -212,3 +212,57 @@ def test_the_dense_search_is_an_option_of_one_run_recorded_and_passed_on(monkeyp
            "type": "out_of_scope", "expected_answer": "", "evidence": ""}
     run_mod.ask(row, [], dense="exact")
     assert seen["dense"] == "exact"
+
+
+# ---------------------------------------------------------------- sets other than the dev set (invented questions)
+
+def test_only_the_dev_set_writes_to_the_versioned_folder(tmp_path):
+    assert run_mod.results_dir(run_mod.DEV_SET) == run_mod.RESULTS_DIR
+    assert run_mod.results_dir(run_mod.cfg.ROOT / "eval" / ".." / "eval" / "dev-set.xlsx") == run_mod.RESULTS_DIR
+    assert run_mod.results_dir(tmp_path / "dev-set.xlsx") == run_mod.PRIVATE_RESULTS_DIR     # same name, another file
+
+
+def test_git_ignores_the_workbooks_and_the_records_of_another_set():
+    import subprocess
+    for folder in (run_mod.PRIVATE_RESULTS_DIR, run_mod.RUNS_DIR):
+        path = (folder / "2026-01-01_0000_x.xlsx").relative_to(run_mod.cfg.ROOT).as_posix()
+        assert subprocess.run(["git", "check-ignore", "-q", path], cwd=run_mod.cfg.ROOT).returncode == 0
+
+
+def run_main(monkeypatch, tmp_path, questions):
+    monkeypatch.setattr(run_mod, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(run_mod, "PRIVATE_RESULTS_DIR", tmp_path / "private")
+    monkeypatch.setattr(run_mod, "RUNS_DIR", tmp_path / "runs")
+    monkeypatch.setattr(run_mod, "config_meta", lambda *a, **k: {"label": "x"})
+    monkeypatch.setattr(run_mod, "run", lambda rows, *a, **k: [record(id=r["id"], type=r["type"]) for r in rows])
+    monkeypatch.setattr("sys.argv", ["run", "--label", "x", "--questions", str(questions)])
+    run_mod.main()
+
+
+def test_a_run_of_another_set_leaves_nothing_in_the_versioned_folder(monkeypatch, tmp_path):
+    path = tmp_path / "other.xlsx"
+    write_set(path, [[1, "¿Inventada?", "guide", "x", "", None, "", None, "CONGELADO"]])
+    run_main(monkeypatch, tmp_path, path)
+    assert not (tmp_path / "results").exists()
+    [out] = (tmp_path / "private").glob("*_x.xlsx")
+    wb = load_workbook(out)
+    assert [c.value for c in wb["results"][1]][-3:] == ["Veredicto", "Nota", "Error de cita"]
+    meta = {row[0].value: row[1].value for row in wb["summary"].iter_rows()}
+    assert meta["question_set"].startswith("other.xlsx sha256 ")
+
+
+def test_a_set_without_frozen_rows_does_not_run(monkeypatch, tmp_path):
+    path = tmp_path / "other.xlsx"
+    write_set(path, [[1, "¿Inventada?", "guide", "x", "", None, "", None, "OK"]])
+    with pytest.raises(SystemExit, match="CONGELADO"):
+        run_main(monkeypatch, tmp_path, path)
+    assert not (tmp_path / "private").exists()
+
+
+def test_the_counts_to_publish_show_n_by_type_and_the_citation_errors_apart():
+    rows = run_mod.grade_table([record(), record(id="2"), record(id="3", type="calc")], "B", "AB", "AD")
+    assert rows[0] == ["Para publicar", "n", "✅", "⚠️", "❌", "Error de cita", "sin calificar"]
+    assert [r[:2] for r in rows[1:]] == [["calc", 1], ["guide", 2], ["total", 3]]
+    assert rows[2][2] == '=COUNTIFS(results!B2:B4,"guide",results!AB2:AB4,"✅")'
+    assert rows[2][5] == '=COUNTIFS(results!B2:B4,"guide",results!AD2:AD4,"sí")'
+    assert rows[3][2] == '=COUNTIFS(results!AB2:AB4,"✅")'

@@ -475,3 +475,18 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Decisión según el criterio:** descartada. El default sigue siendo `answer_es.txt` y la referencia, definition-terms.
 - **Balance de la Q7:** ni la regla 3 ni la 7 por separado la mueven. Solo respondió con las dos cambiadas a la vez (answer-prompt, 16/12), sin citar su fuente.
 - **Balance del prompt:** tres cambios de reglas movieron 12, 11 y 10 respuestas de 18, y ninguno se adoptó.
+
+## Jueves 17/12/2026 (16) · Cierre de los ajustes del prompt; la Q7, limitación conocida (exp/rule7)
+
+- **Limitación conocida:** la Q7 (premisa falsa: un número de trabajadores para el RMT) se niega aunque su fuente está en el contexto (`dl1269-0002`, puesto 2). Debería corregir la premisa.
+- **Decisión (Carlos):** se cierran los ajustes del prompt para este proyecto. Queda `answer_es.txt`.
+- **Por qué:** tres cambios de reglas (3 y 7 juntas, solo la 3, solo la 7) movieron 12, 11 y 10 respuestas de 18, y ninguno se adoptó. Seguir sería sobreajustar al dev-set.
+- **Siguiente:** el corte de `cartilla-2025-0016` (`fix/cartilla-0016`). Después, el set ciego, con el sistema cerrado y un plan de corrida aprobado antes.
+
+## Jueves 17/12/2026 (17) · `cartilla-2025-0016`, limitación conocida; plan del set ciego (fix/cartilla-0016)
+
+- **El corte:** el chunk termina en la frase que introduce una lista de requisitos, y el siguiente (`0017`) empieza en «a)» sin ella. Es el único de los 11 casos en que la frase no se repite.
+- **Causa:** la frase sola mide 20 tokens y cabría en el solapamiento (80), pero está unida a los dos párrafos anteriores (111 en total). El espacio entre ellos es 0,72 de la altura de línea y el umbral es 0,75.
+- **Decisión (Carlos):** limitación conocida. No se toca el umbral de 0,75.
+- **Candidato para después del set ciego:** si un chunk empieza con un ítem de lista y la frase de entrada no entró en el solapamiento, anteponérsela.
+- **Set ciego:** plan aprobado (`docs/plan-blind-run.md`). Sus resultados van a una carpeta ignorada por git; se publican solo los totales y la tabla por tipo. Las citas no cambian el veredicto, igual que en el dev-set: van en una columna aparte.

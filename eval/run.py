@@ -42,7 +42,8 @@ from src.index import load_chunks
 
 DEV_SET = cfg.ROOT / "eval" / "dev-set.xlsx"
 RUNS_DIR = cfg.ROOT / "eval" / "runs"
-RESULTS_DIR = cfg.ROOT / "eval" / "results"
+RESULTS_DIR = cfg.ROOT / "eval" / "results"                  # versioned: only for the dev set
+PRIVATE_RESULTS_DIR = cfg.ROOT / "eval" / "blind-results"    # in .gitignore: any other set, such as the blind one
 FROZEN = "CONGELADO"
 VERDICTS = "✅,⚠️,❌"
 NUM_CTX_STOP = 0.9          # stop the run when a prompt uses this share of num_ctx
@@ -60,6 +61,16 @@ def load_rows(path=DEV_SET) -> list[dict]:
     head = next(rows)
     out = [{h: "" if v is None else str(v) for h, v in zip(head, r)} for r in rows]
     return [r for r in out if r["verified"] == FROZEN]
+
+
+def is_dev_set(path: Path) -> bool:
+    return path.resolve() == DEV_SET.resolve()
+
+
+def results_dir(questions: Path) -> Path:
+    """Where the workbook of a run goes. It holds the questions and the expected answers, so only the dev set's is
+    versioned."""
+    return RESULTS_DIR if is_dev_set(questions) else PRIVATE_RESULTS_DIR
 
 
 def git_commit() -> str:
@@ -244,7 +255,8 @@ RESULT_COLUMNS = [  # (header, width, value)
     ("Veredicto", 10, lambda r: r.get("verdict")),
     ("Nota", 40, lambda r: r.get("note")),
 ]
-MANUAL = ("Veredicto", "Nota")
+CITATION_ERROR = "Error de cita"     # graded apart from the verdict, in the runs of a set other than the dev set
+MANUAL = ("Veredicto", "Nota", CITATION_ERROR)
 
 HEAD = Font(bold=True)
 HEAD_FILL = PatternFill("solid", fgColor="DDE4EE")
@@ -278,10 +290,30 @@ def console_summary(records: list[dict]) -> str:
                      for r in rows)
 
 
-def write_xlsx(path, records: list[dict], meta: dict) -> None:
+def grade_table(records: list[dict], type_col: str, verdict_col: str, citation_col: str) -> list[list]:
+    """The counts to publish, by type and in total, as formulas over the manual columns of the sheet results."""
+    last = len(records) + 1
+
+    def rng(col: str) -> str:
+        return f"results!{col}2:{col}{last}"
+
+    out = [["Para publicar", "n", *VERDICTS.split(","), CITATION_ERROR, "sin calificar"]]
+    types = sorted({r["type"] for r in records})
+    for name in [*types, "total"]:
+        only = f'{rng(type_col)},"{name}",' if name != "total" else ""
+        n = sum(r["type"] == name for r in records) if only else len(records)
+        out.append([name, n, *[f'=COUNTIFS({only}{rng(verdict_col)},"{v}")' for v in VERDICTS.split(",")],
+                    f'=COUNTIFS({only}{rng(citation_col)},"sí")', f'=COUNTIFS({only}{rng(verdict_col)},"")'])
+    return out
+
+
+def write_xlsx(path, records: list[dict], meta: dict, citation_errors: bool = False) -> None:
+    """citation_errors: add the manual column "Error de cita" and the table of counts to publish."""
     columns = [c for c in RESULT_COLUMNS if c[0] != "cambió vs base" or any("changed" in r for r in records)]
     name = meta.get("base_name", "base")
     columns = [(f"cambió vs {name}" if h == "cambió vs base" else h, w, f) for h, w, f in columns]
+    if citation_errors:
+        columns.append((CITATION_ERROR, 10, lambda r: None))
     wb = Workbook()
     ws = wb.active
     ws.title = "results"
@@ -302,6 +334,11 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
     dv = DataValidation(type="list", formula1=f'"{VERDICTS}"', allow_blank=True)
     dv.add(f"{verdict_col}2:{verdict_col}{len(records) + 1}")
     ws.add_data_validation(dv)
+    if citation_errors:
+        citation_col = get_column_letter(len(columns))
+        yes_no = DataValidation(type="list", formula1='"sí,no"', allow_blank=True)
+        yes_no.add(f"{citation_col}2:{citation_col}{len(records) + 1}")
+        ws.add_data_validation(yes_no)
 
     sm = wb.create_sheet("summary")
     for k, v in meta.items():
@@ -320,6 +357,13 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
     for v in VERDICTS.split(","):
         sm.append([v, f'=COUNTIF({rng},"{v}")'])
     sm.append(["not graded", f"=COUNTBLANK({rng})"])
+    if citation_errors:
+        sm.append([])
+        first = sm.max_row + 1
+        for row in grade_table(records, "B", verdict_col, citation_col):
+            sm.append(row)
+        for cell in sm[first]:
+            cell.font, cell.fill = HEAD, MANUAL_FILL
     sm.column_dimensions["A"].width = 30
     sm.column_dimensions["B"].width = 100
     for col in "CDEF":
@@ -331,6 +375,9 @@ def write_xlsx(path, records: list[dict], meta: dict) -> None:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
+    p.add_argument("--questions", type=Path, default=DEV_SET,
+                   help="workbook of questions (default: the dev set); the results of any other go to "
+                        "eval/blind-results/, which git ignores")
     p.add_argument("--ids", help="comma-separated row ids, e.g. 1,4 (default: every frozen row)")
     p.add_argument("--top-k", type=int, default=cfg.TOP_K)
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)
@@ -350,7 +397,10 @@ def parser() -> argparse.ArgumentParser:
 def main() -> None:
     cfg.utf8_console()
     args = parser().parse_args()
-    rows = load_rows()
+    questions = args.questions if args.questions.is_absolute() else cfg.ROOT / args.questions
+    rows = load_rows(questions)
+    if not rows:
+        raise SystemExit(f"{questions.name}: no row with verified = {FROZEN}")
     if args.ids:
         wanted = {x.strip() for x in args.ids.split(",")}
         rows = [r for r in rows if r["id"] in wanted]
@@ -359,6 +409,7 @@ def main() -> None:
     prompt_path = args.prompt if args.prompt.is_absolute() else cfg.ROOT / args.prompt
     meta = config_meta(args.label, args.top_k, args.num_ctx, args.ranking, now, rewrite, args.original_weight,
                        prompt_path, args.dense)
+    meta["question_set"] = f"{questions.name} sha256 {hashlib.sha256(questions.read_bytes()).hexdigest()[:12]}"
     t0 = time.perf_counter()
     records = run(rows, args.top_k, args.ranking, args.num_ctx, rewrite, args.original_weight, prompt_path,
                   args.dense)
@@ -376,10 +427,11 @@ def main() -> None:
         fh.write(json.dumps({"meta": meta}, ensure_ascii=False) + "\n")
         for r in records:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    write_xlsx(RESULTS_DIR / f"{stem}.xlsx", records, meta)
+    out = results_dir(questions) / f"{stem}.xlsx"
+    write_xlsx(out, records, meta, citation_errors=not is_dev_set(questions))
     print("\n" + console_summary(records) + "\n")
     print(f"{len(records)} questions · {meta['run_time_s']}s · max prompt {meta['max_prompt_tokens']} tokens → "
-          f"{RESULTS_DIR / (stem + '.xlsx')}")
+          f"{out}")
 
 
 if __name__ == "__main__":
