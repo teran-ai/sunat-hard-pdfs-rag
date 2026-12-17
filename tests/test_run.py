@@ -155,7 +155,7 @@ def test_the_run_passes_rewrite_and_weight_to_the_answer(monkeypatch):
     seen = {}
     class A:
         text = raw = "Los documentos no cubren esta pregunta."; coverage = "none"; retrieved = []; variants = ["v"]
-        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""
+        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""; pinned = []
     def fake(q, **kw):
         seen.update(kw)
         return A()
@@ -182,7 +182,7 @@ def test_the_run_passes_the_prompt_to_the_answer(monkeypatch):
     seen = {}
     class A:
         text = raw = "Los documentos no cubren esta pregunta."; coverage = "none"; retrieved = []; variants = []
-        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""
+        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""; pinned = []
     def fake(q, **kw):
         seen.update(kw)
         return A()
@@ -203,7 +203,7 @@ def test_the_dense_search_is_an_option_of_one_run_recorded_and_passed_on(monkeyp
     seen = {}
     class A:
         text = raw = "Los documentos no cubren esta pregunta."; coverage = "none"; retrieved = []; variants = []
-        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""
+        t_search = t_generate = t_rewrite = 0.1; prompt_tokens = 10; prompt_sha256 = "ab"; calc = calc_total = ""; pinned = []
     def fake(q, **kw):
         seen.update(kw)
         return A()

@@ -57,6 +57,12 @@ def _stored() -> tuple[list[str], list[str], list[dict], np.ndarray]:
     return got["ids"], got["documents"], got["metadatas"], vectors
 
 
+def stored_chunks() -> list[dict]:
+    """Every chunk of the index, shaped like search hits with score 0.0 (to resolve references, src/refs.py)."""
+    ids, docs, metas, _ = _stored()
+    return [{"chunk_id": cid, "text": doc, "score": 0.0, **meta} for cid, doc, meta in zip(ids, docs, metas)]
+
+
 def by_ids(chunk_ids: list[str]) -> list[dict]:
     """Stored chunks by id, in the given order, shaped like search hits (score 0.0: not retrieved, added on purpose)."""
     got = _collection().get(ids=list(chunk_ids), include=["documents", "metadatas"])

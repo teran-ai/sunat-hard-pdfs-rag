@@ -108,17 +108,23 @@ def build_prompt(question: str, chunks: list[dict], template_path=PROMPT_TEMPLAT
             .replace("{pregunta}", question.strip()))
 
 
-def with_calculation(question: str, chunks: list[dict]) -> tuple[list[dict], str, str]:
-    """(chunks, block, total): with a calculation, its source chunks are added to the context when missing, so the
-    block's citations resolve like any other. Without one: (chunks, "", "")."""
-    if calc_mod.detect(question) is None:
-        return chunks, "", ""
+def with_calculation(question: str, chunks: list[dict]) -> tuple[list[dict], str, str, list[str]]:
+    """(chunks, block, total, pinned). Phase 1, a calculation: its source chunks are added to the context when missing,
+    so the block's citations resolve like any other. Phase 2a, a question on the rates with no amount: the sources of
+    the rates are pinned into the context when missing, with no block. Otherwise: (chunks, "", "", [])."""
     have = {c["chunk_id"] for c in chunks}
+    if calc_mod.detect(question) is None:
+        if not calc_mod.asks_rates(question):
+            return chunks, "", "", []
+        stored = search_mod.stored_chunks()
+        by_id = {c["chunk_id"]: c for c in stored}
+        pinned = [cid for cid in calc_mod.pinned_ids(stored) if cid not in have]
+        return chunks + [by_id[cid] for cid in pinned], "", "", pinned
     needed = list(dict.fromkeys(p.chunk_id for p in calc_mod.PARAMS.values()))
     chunks = chunks + search_mod.by_ids([cid for cid in needed if cid not in have])
     cite = {c["chunk_id"]: citation(c) for c in chunks}
     block, _, total = calc_mod.block(question, cite)
-    return chunks, block, total
+    return chunks, block, total, []
 
 
 def coverage(answer_text: str) -> str:
@@ -212,6 +218,7 @@ class Answer:
     prompt_sha256: str = ""  # of the exact prompt sent to the LLM (UTF-8), to prove two runs gave it the same prompt
     calc: str = ""           # block of src/calc.py given to the LLM, empty with no calculation
     calc_total: str = ""     # its total, to check that the answer carries it
+    pinned: list[str] = field(default_factory=list)   # chunks pinned into the context by src/calc.py (phase 2a)
 
 
 def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int | None = MAX_PER_DOC,
@@ -228,7 +235,7 @@ def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int 
     t_search = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    chunks, calculo, calc_total = with_calculation(question, chunks)
+    chunks, calculo, calc_total, pinned = with_calculation(question, chunks)
     prompt = build_prompt(question, chunks, template_path, calculo)
     raw, tokens = call_llm(prompt, num_ctx)
     t_generate = time.perf_counter() - t0
@@ -238,4 +245,4 @@ def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int 
     for label, c in zip(LABELS, chunks):
         c.update(label=label, citation=citation(c), cited=c["chunk_id"] in cited_ids)
     return Answer(question, text, raw, coverage(raw), chunks, t_search, t_generate, tokens, variants, t_rewrite,
-                  prompt_sha256(prompt), calculo, calc_total)
+                  prompt_sha256(prompt), calculo, calc_total, pinned)

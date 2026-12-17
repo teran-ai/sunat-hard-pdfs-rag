@@ -213,3 +213,20 @@ def test_without_a_calculation_the_prompt_is_the_one_of_the_template_without_the
     assert "{calculo}" in PROMPT_TEMPLATE.read_text(encoding="utf-8")
     assert seen["p"] == answer_mod.build_prompt("¿Cuánto pago?", [dict(CARPETA3)], old)
     assert a.calc == "" and a.calc_total == ""
+
+
+def test_a_rates_question_with_no_amount_gets_the_pinned_sources_and_no_block(monkeypatch):
+    stored = [{"chunk_id": "carpeta-rmt-0006", "doc_id": "carpeta-rmt", "page_start": 3, "page_end": 3, "doc": "Carpeta",
+               "route": "Carpeta > 2.1", "kind": "table", "score": 0.0, "text": "| Hasta 15 UIT | 10% |"},
+              {"chunk_id": "carpeta-rmt-0005", "doc_id": "carpeta-rmt", "page_start": 3, "page_end": 3, "doc": "Carpeta",
+               "route": "Carpeta > 2.1", "kind": "table", "score": 0.0, "text": "| Hasta 300 UIT | 1% |"},
+              {**_scale_chunk(), "doc_id": "dl1269", "route": "D. Leg. 1269 > Artículo 5.- Tasa"}]
+    seen = {}
+    monkeypatch.setattr(answer_mod.search_mod, "search",
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [dict(stored[2])])
+    monkeypatch.setattr(answer_mod.search_mod, "stored_chunks", lambda: stored)
+    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("x", 9))
+    a = answer_mod.answer("¿Qué % de mis ganancias se va a la SUNAT?")
+    assert a.pinned == ["carpeta-rmt-0006", "carpeta-rmt-0005"]              # the article was already retrieved
+    assert [c["chunk_id"] for c in a.retrieved] == ["dl1269-0007", "carpeta-rmt-0006", "carpeta-rmt-0005"]
+    assert "# CÁLCULO" not in seen["p"] and a.calc == ""

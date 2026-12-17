@@ -150,7 +150,7 @@ def ask(row: dict, chunks: list[dict], k: int = cfg.TOP_K, ranking: str = cfg.RA
         "checks": _checks(c),
         "t_search": round(a.t_search, 2), "t_generate": round(a.t_generate, 2), "prompt_tokens": a.prompt_tokens,
         "variants": a.variants, "t_rewrite": round(a.t_rewrite, 2), "prompt_sha256": a.prompt_sha256,
-        "calc": a.calc, "calc_total": a.calc_total,
+        "calc": a.calc, "calc_total": a.calc_total, "pinned": a.pinned,
         "calc_total_in_answer": calc_mod.total_in(a.text, a.calc_total) if a.calc_total else None,
     }
 

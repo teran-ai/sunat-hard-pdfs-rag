@@ -3,7 +3,8 @@ from decimal import Decimal as D
 
 import pytest
 
-from src.calc import (PARAMS, Param, block, detect, impuesto_anual_rmt, money, param_problems, parse_amount,
+from src.calc import (PARAMS, RATE_SOURCES, Param, Source, asks_rates, block, detect, impuesto_anual_rmt, money,
+                      param_problems, parse_amount, pinned_ids, resolve, source_problems,
                       total_in, uit_a_soles)
 
 CITE = {"cartilla-2025-0001": "(Cartilla, p. 3)", "dl1269-0007": "(D. Leg. 1269, p. 4)"}
@@ -98,3 +99,65 @@ def test_a_parameter_missing_from_its_source_chunk_is_reported():
     assert param_problems({"dl1269-0007": texts["dl1269-0007"]}) == ["uit_2025"]
     assert set(PARAMS) == {"uit_2025", "tramo_uit", "tasa_tramo", "tasa_exceso"}
     assert param_problems({"x": "S/ 5 350"}, {"uit": Param(D("5350"), "x", r"S/\s*5\s?350\b")}) == []
+
+
+# ---------- phase 2a: pinned sources of the rates ----------
+
+def _chunk(cid, doc_id, page, route, text):
+    return {"chunk_id": cid, "doc_id": doc_id, "page_start": page, "page_end": page, "route": route, "text": text}
+
+
+CORPUS = [
+    _chunk("carpeta-a", "carpeta-rmt", 3, "Carpeta > 2.1 TASAS", "| Hasta 300 UIT | 1% |"),
+    _chunk("carpeta-b", "carpeta-rmt", 3, "Carpeta > 2.1 TASAS", "| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |"),
+    _chunk("carpeta-c", "carpeta-rmt", 3, "Carpeta > 2.1 TASAS", "Las tasas del impuesto son las siguientes."),
+    _chunk("carpeta-d", "carpeta-rmt", 4, "Carpeta > 2.2", "| Hasta 15 UIT | 10% |"),          # another page
+    _chunk("dl-a", "dl1269", 4, "D. Leg. > Artículo 5.- Tasa", "La tasa del impuesto es:"),
+    _chunk("dl-b", "dl1269", 4, "D. Leg. > Artículo 5.- Tasa", "| Hasta 15 UIT | 10% |"),
+    _chunk("dl-c", "dl1269", 4, "D. Leg. > Artículo 15.- Otro", "| Hasta 15 UIT | 10% |"),     # art. 15, not art. 5
+]
+
+
+def test_each_source_resolves_by_reference_to_the_one_chunk_that_carries_its_figure():
+    assert [[c["chunk_id"] for c in resolve(s, CORPUS)] for s in RATE_SOURCES] == [["carpeta-b"], ["dl-b"], ["carpeta-a"]]
+    assert source_problems(CORPUS) == [] and pinned_ids(CORPUS) == ["carpeta-b", "dl-b", "carpeta-a"]
+
+
+def test_a_source_that_follows_its_figure_to_another_chunk_still_resolves():
+    moved = [c for c in CORPUS if c["chunk_id"] != "carpeta-b"] + [
+        _chunk("carpeta-z", "carpeta-rmt", 3, "Carpeta > 2.1 TASAS", "| Hasta 15 UIT | 10% |")]
+    assert pinned_ids(moved) == ["carpeta-z", "dl-b", "carpeta-a"]
+
+
+def test_a_source_with_no_chunk_or_two_chunks_with_its_figure_fails():
+    gone = [c for c in CORPUS if c["chunk_id"] != "carpeta-a"]
+    twice = CORPUS + [_chunk("dl-d", "dl1269", 4, "D. Leg. > Artículo 5.- Tasa", "| Hasta 15 UIT | 10% |")]
+    assert source_problems(gone) == ["Carpeta RMT p. 3 (0 chunks)"]
+    assert source_problems(twice) == ["DL 1269 art. 5 (2 chunks)"]
+    with pytest.raises(ValueError):
+        pinned_ids(twice)
+    assert source_problems([], (Source("Revista X p. 1", r"."),)) == ["Revista X p. 1 (0 chunks)"]
+
+
+@pytest.mark.parametrize("question", [
+    "Abrí mi negocio en el RMT, ¿cuánto pago de impuesto a la SUNAT?",
+    "¿Qué porcentaje de mi utilidad le pago a la SUNAT?",
+    "¿Qué tasa de impuesto a la renta tiene el RMT?",
+    "¿Cuánto se paga de renta cada mes en el Régimen MYPE?",
+])
+def test_phase_2a_fires_on_the_rates_with_no_amount(question):
+    assert asks_rates(question) and detect(question) is None
+
+
+@pytest.mark.parametrize("question", [
+    "Tuve S/ 90 000 de renta neta en 2025 en el RMT, ¿cuánto pago de impuesto anual?",   # an amount: phase 1
+    "Vendí S/ 300 000 en el RMT, ¿cuánto pago a la SUNAT?",                              # an amount of sales
+    "Este año pasaré las 300 UIT, ¿cambia lo que pago cada mes?",                       # no rate asked
+    "¿Hasta cuándo pago la renta anual si mi RUC termina en 3?",                         # a deadline
+    "¿Puedo suspender mis pagos a cuenta? ¿Cuánto pago entonces a la SUNAT?",            # suspension
+    "¿Qué porcentaje de las compras de laptops puedo depreciar?",                        # depreciation
+    "En el Régimen General, ¿qué tasa de impuesto pago?",                                # another regime
+    "¿Cuánto vale la UIT en 2025?",                                                      # not a rate
+])
+def test_phase_2a_does_not_fire(question):
+    assert not asks_rates(question)

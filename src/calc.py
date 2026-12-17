@@ -6,10 +6,13 @@ parameters, each with the chunk it comes from, and the result reaches the prompt
 is empty and the prompt is byte for byte the one without this module.
 
 Closed catalogue: the RMT scale (D. Leg. 1269 art. 5) and UIT to soles. No deductible-expense limits.
+Phase 2a: for questions on the rates with no amount, the sources of the rates are pinned into the context (no block).
 """
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 import re
+
+from src.refs import find
 
 CENT = Decimal("0.01")
 
@@ -140,3 +143,52 @@ def total_in(answer_text: str, total: str) -> bool:
     """The total appears in the answer, whatever the separators ("13 851,25", "13,851.25", "13851")."""
     digits = lambda s: re.sub(r"[^\d]", "", s)
     return bool(total) and digits(total)[:-2] in digits(answer_text)
+
+
+# ---------- phase 2a: pinned sources of the rates, for questions without an amount ----------
+# Pinning the sources of the central figure, not a retrieval improvement: the reranker leaves the rate tables out of
+# Q2 and Q16 (docs/exp-calc.md, phase 2). The general fix is still chunk enrichment.
+
+@dataclass(frozen=True)
+class Source:
+    ref: str            # as the dev-set writes expected sources, resolved by src.refs.find
+    pattern: str        # the figure the chunk must carry: picks one chunk among those of the reference
+
+
+RATE_SOURCES: tuple[Source, ...] = (
+    Source("Carpeta RMT p. 3", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%"),      # table of the annual scale
+    Source("DL 1269 art. 5", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%"),        # the article of the scale
+    Source("Carpeta RMT p. 3", r"Hasta\s+300\s+UIT\s*\|\s*1\s?%"),      # table of the monthly payments
+)
+
+
+def resolve(source: Source, chunks: list[dict]) -> list[dict]:
+    """The chunks of the reference that carry the figure (exactly one when the source is sound)."""
+    return [c for c in find(source.ref, chunks) if re.search(source.pattern, c["text"], re.IGNORECASE)]
+
+
+def source_problems(chunks: list[dict], sources: tuple[Source, ...] = RATE_SOURCES) -> list[str]:
+    """The sources that resolve to no chunk with their figure, or to more than one."""
+    return [f"{s.ref} ({len(resolve(s, chunks))} chunks)" for s in sources if len(resolve(s, chunks)) != 1]
+
+
+def pinned_ids(chunks: list[dict], sources: tuple[Source, ...] = RATE_SOURCES) -> list[str]:
+    """The chunk id of every source, in catalogue order; fails loudly on a source that is not sound."""
+    if bad := source_problems(chunks, sources):
+        raise ValueError(f"calc sources not resolved to exactly one chunk: {bad}")
+    return list(dict.fromkeys(resolve(s, chunks)[0]["chunk_id"] for s in sources))
+
+
+RATE_QUESTION_RX = re.compile(r"cu[áa]nto\s+(?:pago|se\s+paga|tengo\s+que\s+pagar|debo\s+pagar|pagar[ée])"
+                              r"|qu[ée]\s+(?:%|porcentaje|tasa)|\btasas?\b", re.IGNORECASE)
+TAX_TOPIC_RX = re.compile(r"sunat|impuesto|\brenta\b|ganancia|utilidad|\bRMT\b|mype", re.IGNORECASE)
+NOT_RATES_RX = re.compile(r"plazo|vence|venc|hasta\s+cu[áa]ndo|libros?|suspend|depreci|deduc|gasto|multa|fraccion"
+                          r"|aplaz|cuotas?|inter[ée]s", re.IGNORECASE)
+
+
+def asks_rates(question: str) -> bool:
+    """A question for how much or which rate is paid to the SUNAT in the RMT, with no amount (with one, phase 1 or
+    nothing). Not for deadlines, books, suspension, deductions, fines or instalments, nor another regime."""
+    return bool(RATE_QUESTION_RX.search(question) and TAX_TOPIC_RX.search(question)
+                and not NOT_RATES_RX.search(question) and not OTHER_REGIME_RX.search(question)
+                and not AMOUNT_RX.search(question))
