@@ -436,3 +436,12 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 1. **Llamadas a notas pegadas en celdas de tabla** («Descripción2», «Régimen MYPE Tributario3»): 7 llamadas en 6 tablas (7 de los 99 chunks de tabla): Carpeta RMT p. 17, 18 (dos) y 19 (`carpeta-rmt-0021` a `0025`) y Cartilla p. 29 y 37 (`cartilla-2025-0066` y `0091`). Corregido: el primer conteo decía 4 tablas, porque buscó por texto y no por tamaño y posición. Limitación: la llamada 6 está en la p. 19 y su nota, al pie de la p. 18, así que `[^19.6]` no apunta a la página de la nota.
 2. **`dl1269-0003`:** texto duplicado en la definición de la Ley del Impuesto y un número de norma sin guion («1792004-EF»). Falta ver si viene del PDF o de la extracción.
 3. **Chunks que terminan en dos puntos:** 20. En 11 el texto sigue en el chunk siguiente de su sección (como `cartilla-2025-0074` y `rs386-0007`); en 7 lo que sigue es una tabla, que va aparte por diseño; 2 son fórmulas de la norma («DECRETA:»).
+
+## Jueves 17/12/2026 (12) · table-notes: llamadas a notas en celdas, nueva referencia (fix/extraction-defects)
+
+- **Arreglo:** la regla de las llamadas a notas (dígito pequeño y elevado) se aplica también dentro de las celdas. Cambian solo los 7 chunks previstos; entre ellos, un número de ley alterado («311101» → «31110[^29.1]»).
+- **Corrida** (`--label table-notes --compare` calc-phase2a, Ollama 0.40.23): cambian 3 de 18 respuestas (Q9, Q16 y Q17).
+- **Calificación (Carlos):** Q9 ✅ y Q17 ✅ (misma información, otra redacción); Q16 ⚠️ → ❌ (no responde aunque tiene las tasas en el contexto). Total ✅ 12 · ⚠️ 2 · ❌ 4.
+- **Q16, tres variantes con el resto del prompt idéntico:** «Descripción[^18.4]» → no cubren; «Descripción4» y «Descripción» → da las tasas. Cambia por un token en una tabla que no tiene que ver con la pregunta: es inestabilidad de generación, como la Q4 del 16/12, y no pérdida de información.
+- **Decisión:** se adopta tal cual y table-notes pasa a ser la referencia. No se quitan las marcas en el prompt: no tiene una justificación general y solo serviría para la Q16.
+- **Sube la prioridad de probar la regla 7** (cuándo el modelo dice que los documentos no cubren la pregunta). Ojo: en `answer_es.txt` eso lo fija la regla 3; la 7 trata de las premisas falsas. Por confirmar cuál se prueba.
