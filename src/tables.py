@@ -14,6 +14,7 @@ import pdfplumber
 
 from src import config
 from src.lines import Line, PARA_GAP, join_lines
+from src.superscripts import mark_superscripts
 from src.tokens import count_tokens
 
 MIN_ROWS = 2              # a "table" with one row or one column is a framed text box: it stays in the text
@@ -38,10 +39,28 @@ def is_data_table(rows: list[list[str | None]]) -> bool:
     return len(filled) >= MIN_ROWS and max((len(r) for r in filled), default=0) >= MIN_COLS
 
 
+def mark_calls(value: str | None, page: pdfplumber.page.Page, bbox: tuple[float, float, float, float]) -> str | None:
+    """The text of a cell with its footnote calls marked, line by line, by the same rule as the text of the page:
+    "Descripción2" -> "Descripción[^17.2]", a law "Nº 284243" -> "Nº 28424[^45.3]"."""
+    if not value or not any(ch.isdigit() for ch in value):
+        return value
+    lines = value.split("\n")
+    for tl in page.crop(bbox, strict=False).extract_text_lines(return_chars=True):
+        text = tl["text"].strip()
+        marked = mark_superscripts(text, tl["chars"], page.page_number)
+        if marked != text and text in lines:
+            lines[lines.index(text)] = marked
+    return "\n".join(lines)
+
+
 def data_tables(page: pdfplumber.page.Page) -> list[Table]:
-    found = [(t.bbox, t.extract()) for t in page.find_tables()]
-    kept = [(bbox, rows) for bbox, rows in found if is_data_table(rows)]
-    return [Table(page.page_number, i, tuple(bbox), rows) for i, (bbox, rows) in enumerate(kept, 1)]
+    kept = [(t, rows) for t in page.find_tables() if is_data_table(rows := t.extract())]
+    out = []
+    for i, (t, rows) in enumerate(kept, 1):
+        marked = [[mark_calls(value, page, bbox) if bbox else value for value, bbox in zip(row, cells.cells)]
+                  for row, cells in zip(rows, t.rows)]
+        out.append(Table(page.page_number, i, tuple(t.bbox), marked))
+    return out
 
 
 def split_title_row(rows: list[list[str | None]]) -> tuple[str | None, list[list[str | None]]]:

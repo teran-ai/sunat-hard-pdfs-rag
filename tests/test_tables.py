@@ -79,3 +79,30 @@ def test_the_far_paragraph_is_only_a_fallback_and_never_across_another_table():
     assert far_paragraph(intro, far, [far]) == intro                      # 40 pt away: fallback
     between = Table(3, 1, (36, 115, 239, 140), SCHEDULE)
     assert far_paragraph(intro, far, [between, far]) == []                # another table between: no fallback
+
+
+def _cells(tmp_path, texts):
+    """The cells of an invented 2 x 3 table on page 1."""
+    import pdfplumber
+    from tests.pdfs import grid, make_pdf
+    from src.tables import data_tables
+    with pdfplumber.open(make_pdf(tmp_path / "t.pdf", texts, grid(40, 100, [200, 200], 30, 3))) as pdf:
+        [table] = data_tables(pdf.pages[0])
+    return table.rows
+
+
+def test_footnote_calls_are_marked_inside_the_cells_of_a_table(tmp_path):
+    rows = _cells(tmp_path, [
+        (50, 110, "Concepto"), (91, 110, "2", 5.8),                        # a header with its call
+        (250, 110, "Ley N 12345"), (305, 110, "1", 5.8),                   # a law number followed by a call
+        (50, 140, "Multa de 3"), (250, 140, "50% de 2 UIT"),               # full-size digits
+        (50, 170, "Entidades sin lucro"), (138, 170, "4", 5.8), (250, 170, "10"),      # a call in a body row
+    ])
+    assert rows == [["Concepto[^1.2]", "Ley N 12345[^1.1]"], ["Multa de 3", "50% de 2 UIT"],
+                    ["Entidades sin lucro[^1.4]", "10"]]
+
+
+def test_a_table_without_calls_is_left_as_extracted(tmp_path):
+    rows = _cells(tmp_path, [(50, 110, "Ingresos"), (250, 110, "Tasa"), (50, 135, "Hasta 300"), (50, 146, "UIT 2025"),
+                             (250, 140, "1%"), (50, 170, "Nota 2", 5.8), (250, 170, "2", 5.8)])
+    assert rows == [["Ingresos", "Tasa"], ["Hasta 300\nUIT 2025", "1%"], ["Nota 2", "2"]]   # small, but not raised
