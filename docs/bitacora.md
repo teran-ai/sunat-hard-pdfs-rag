@@ -347,3 +347,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   3. probar solo la regla 7;
   4. rewrite-w2, después de arreglar la generación;
   5. el enriquecimiento de chunks, en pausa.
+
+## Jueves 17/12/2026 · Títulos cortados de las guías: regla y corrida title-fix (fix/title-paths)
+
+- **Datos:** 3 títulos del #7 cortados: el ítem 2 (la «c)» de un inciso cerraba el paréntesis), el ítem 3 (la última línea, 1 pt menor) y el 5.2 (terminaba en coma). Los ids de la entrada del 15/12 se corrieron: hoy son los chunks `0028`–`0032` y `0146`.
+- **Regla (solo guías, test con datos inventados):** dentro de un paréntesis abierto, «c)» o «ii)» no lo cierra; la línea siguiente puede ser 1 pt menor solo con el paréntesis abierto; un título que termina en coma sigue aunque la línea siguiente esté en mayúsculas.
+- **Chunks:** 297, con los mismos ids. Cambian la ruta y el texto de 6 chunks (3 unidades del #7) y nada en los otros 6 documentos. `report_chunks` en verde. Índice reconstruido.
+- **Limitación conocida:** en el #2 (norma con OCR, sin estilo), el título de la PRIMERA Disposición Complementaria Transitoria pierde sus 2 últimas líneas. Queda fuera para no tocar las normas.
+- **Corrida** (`--label title-fix --compare` baseline-pii): 118,3 s. Cambian 8 de 18 respuestas (Q1, Q2, Q3, Q4, Q6, Q9, Q10 y Q17); calificación pendiente (Carlos).
+- **Solo la Q17 tiene en su contexto un chunk cambiado (`0030`).** Q1 a Q10 cambian con los mismos chunks, en el mismo orden y con el mismo número de tokens en el prompt: es variación del LLM, no efecto de la regla. Q14 y Q15 tienen chunks cambiados en el contexto, pero no cambian.
