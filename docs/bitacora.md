@@ -387,3 +387,8 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Chunks:** 297, con los mismos ids. Cambian solo esos 3 (`text`, `table_rows`, `n_tokens`); 0 rutas. Quedan 0 de 24 nombres en los chunks y en el índice. `report_chunks` en verde.
 - **La Q15 no necesita distinguir trabajadores** (fuera de corpus): se usa `[NOMBRE]`.
 - **Corrida** (`--label mask-p27 --compare` title-fix): 117,8 s. 0 de 18 respuestas cambian. La Q15 recibe `0059` enmascarado (6 483 → 6 473 tokens) y responde igual. ✅ 11 · ⚠️ 2 · ❌ 5.
+
+## Jueves 17/12/2026 (6) · mask-p27 pasa a ser la referencia (fix/mask-names-p27)
+
+- **Decisión (Carlos):** mask-p27 es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5): regla de títulos, nombres de tablas enmascarados y Ollama 0.40.23.
+- `docs/exp-pii-masking.md` describe ahora la regla por estructura.
