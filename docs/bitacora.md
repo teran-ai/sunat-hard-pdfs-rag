@@ -367,3 +367,9 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Pendiente (Carlos):** calificar las 8 filas de baseline-ollama-0.40.23 y la Q17 de title-fix.
 - **Actualizaciones automáticas de Ollama desactivadas** (Carlos), para que la versión no cambie entre corridas.
 - **Lección:** fijar en cada corrida la versión del runtime, no solo la del modelo.
+
+## Jueves 17/12/2026 (3) · Calificación de baseline-ollama-0.40.23 y title-fix (fix/title-paths)
+
+- **baseline-ollama-0.40.23 (Carlos):** las 8 filas que cambian conservan el veredicto de baseline-pii. Q2 ❌ (olvida el 29,5 %), Q4 ⚠️ (le falta detalle, sin cálculo), Q9 ✅ (más detallada). Total ✅ 11 · ⚠️ 2 · ❌ 5, igual que baseline-pii.
+- **title-fix:** la Q17 queda ✅; el resto se copia de baseline-ollama-0.40.23. Total ✅ 11 · ⚠️ 2 · ❌ 5: la regla de títulos no cambia la calidad.
+- **Siguiente:** enmascarar los nombres de la p. 27 en una rama nueva desde `fix/title-paths`, comparada contra title-fix.
