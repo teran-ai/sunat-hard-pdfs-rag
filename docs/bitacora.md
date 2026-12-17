@@ -400,3 +400,10 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Implementado:** detector por reglas, cálculo con `Decimal`, 4 parámetros con su chunk de origen (`report_chunks` falla si faltan) y el sha256 del prompt en el jsonl (commit aparte). Tests con montos inventados.
 - **Detector:** se activa solo en la Q4 del dev-set; en el set ciego, en ninguna (no se corrió).
 - **Corrida** (`--label calc-phase1 --compare` mask-p27): 128,9 s. Cambia solo la Q4; las otras 17 reciben el prompt idéntico byte a byte (sha256). La Q4 da S/ 13 851,25 con sus pasos y citas, y pasa todos sus chequeos (recall de citas 1,0). Calificación pendiente (Carlos).
+
+## Jueves 17/12/2026 (8) · calc-phase1: calificación y nueva referencia (exp/calc-by-code)
+
+- **Calificación (Carlos):** Q4 ⚠️ → ✅: la cuenta, las fuentes y el aviso final, correctos. Total ✅ 12 · ⚠️ 1 · ❌ 5.
+- **Decisión:** calc-phase1 pasa a ser el default y la nueva referencia. Se aprueba que el detector no se active con ingresos o ventas.
+- **Alcance:** el detector no se activa en ninguna pregunta del set ciego; mejora 1 de 33 preguntas (dev-set y set ciego).
+- **La Q2 y la Q16 siguen siendo un fallo de recuperación:** la escala y la UIT no llegan a su contexto. Siguiente: el diseño de la fase 2.
