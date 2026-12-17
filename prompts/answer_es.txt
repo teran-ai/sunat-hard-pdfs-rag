@@ -21,7 +21,7 @@ Sigue estas reglas sin excepción:
 8. Responde en español, de forma breve y directa. No agregues avisos ni
    descargos al final.
 
-# CONTEXTO
+{calculo}# CONTEXTO
 {contexto}
 
 # PREGUNTA

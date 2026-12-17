@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 
+from src import calc as calc_mod
 from src import search as search_mod
 from src.config import (DENSE_SEARCH, EXTRA_CAP, LLM_MODEL, LLM_NUM_CTX, LLM_SEED, LLM_TEMPERATURE, LLM_THINK, LLM_TIMEOUT_S,
                         MAX_PER_DOC, OLLAMA_URL, PROMPT_TEMPLATE, QUERY_REWRITE, RANKING, REWRITE_ORIGINAL_WEIGHT,
@@ -99,9 +100,25 @@ def prompt_sha256(prompt: str) -> str:
     return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
 
 
-def build_prompt(question: str, chunks: list[dict], template_path=PROMPT_TEMPLATE) -> str:
+def build_prompt(question: str, chunks: list[dict], template_path=PROMPT_TEMPLATE, calculo: str = "") -> str:
+    """The template with its slots filled. {calculo} is empty with no calculation (src/calc.py), so the prompt is then
+    byte for byte the one of a template without that slot."""
     template = template_path.read_text(encoding="utf-8")
-    return template.replace("{contexto}", build_context(chunks)).replace("{pregunta}", question.strip())
+    return (template.replace("{calculo}", calculo).replace("{contexto}", build_context(chunks))
+            .replace("{pregunta}", question.strip()))
+
+
+def with_calculation(question: str, chunks: list[dict]) -> tuple[list[dict], str, str]:
+    """(chunks, block, total): with a calculation, its source chunks are added to the context when missing, so the
+    block's citations resolve like any other. Without one: (chunks, "", "")."""
+    if calc_mod.detect(question) is None:
+        return chunks, "", ""
+    have = {c["chunk_id"] for c in chunks}
+    needed = list(dict.fromkeys(p.chunk_id for p in calc_mod.PARAMS.values()))
+    chunks = chunks + search_mod.by_ids([cid for cid in needed if cid not in have])
+    cite = {c["chunk_id"]: citation(c) for c in chunks}
+    block, _, total = calc_mod.block(question, cite)
+    return chunks, block, total
 
 
 def coverage(answer_text: str) -> str:
@@ -193,6 +210,8 @@ class Answer:
     variants: list[str] = field(default_factory=list)   # rewritten queries (multi-query), empty when off
     t_rewrite: float = 0.0
     prompt_sha256: str = ""  # of the exact prompt sent to the LLM (UTF-8), to prove two runs gave it the same prompt
+    calc: str = ""           # block of src/calc.py given to the LLM, empty with no calculation
+    calc_total: str = ""     # its total, to check that the answer carries it
 
 
 def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int | None = MAX_PER_DOC,
@@ -209,7 +228,8 @@ def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int 
     t_search = time.perf_counter() - t0
 
     t0 = time.perf_counter()
-    prompt = build_prompt(question, chunks, template_path)
+    chunks, calculo, calc_total = with_calculation(question, chunks)
+    prompt = build_prompt(question, chunks, template_path, calculo)
     raw, tokens = call_llm(prompt, num_ctx)
     t_generate = time.perf_counter() - t0
 
@@ -218,4 +238,4 @@ def answer(question: str, rerank: bool = True, k: int = TOP_K, max_per_doc: int 
     for label, c in zip(LABELS, chunks):
         c.update(label=label, citation=citation(c), cited=c["chunk_id"] in cited_ids)
     return Answer(question, text, raw, coverage(raw), chunks, t_search, t_generate, tokens, variants, t_rewrite,
-                  prompt_sha256(prompt))
+                  prompt_sha256(prompt), calculo, calc_total)

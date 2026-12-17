@@ -175,3 +175,41 @@ def test_the_answer_records_the_sha256_of_the_exact_prompt(monkeypatch):
     monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("x", 9))
     a = answer_mod.answer("¿Cuánto pago?")
     assert a.prompt_sha256 == hashlib.sha256(seen["p"].encode("utf-8")).hexdigest()
+
+
+def _uit_chunk():
+    return {"chunk_id": "cartilla-2025-0001", "text": "UIT: S/ 5 350", "score": 0.0, "doc": "Cartilla",
+            "page_start": 3, "page_end": 3, "route": "Cartilla > 1. GENERALIDADES", "kind": "text"}
+
+
+def _scale_chunk():
+    return {**dict(DL), "chunk_id": "dl1269-0007", "text": "| Hasta 15 UIT | 10% |"}
+
+
+def test_a_calc_question_gets_the_block_and_the_missing_source_chunks(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(answer_mod.search_mod, "search",
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [_scale_chunk()])
+    monkeypatch.setattr(answer_mod.search_mod, "by_ids", lambda ids: seen.update(ids=ids) or [_uit_chunk()])
+    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("Pagas S/ 19 751,25.", 9))
+    a = answer_mod.answer("¿Cuánto pago de impuesto anual con una renta neta de S/ 120,000?")
+    assert seen["ids"] == ["cartilla-2025-0001"]                       # the scale chunk was already retrieved
+    assert [c["chunk_id"] for c in a.retrieved] == ["dl1269-0007", "cartilla-2025-0001"]
+    assert seen["p"].index("# CÁLCULO HECHO POR CÓDIGO") < seen["p"].index("# CONTEXTO")
+    assert "Impuesto anual: S/ 19 751,25 " not in seen["p"] and "Impuesto anual: S/ 19 751,25" in seen["p"]
+    assert a.calc_total == "S/ 19 751,25" and a.calc.startswith("# CÁLCULO")
+
+
+def test_without_a_calculation_the_prompt_is_the_one_of_the_template_without_the_slot(monkeypatch, tmp_path):
+    from src.config import PROMPT_TEMPLATE
+    old = tmp_path / "old.txt"
+    old.write_text(PROMPT_TEMPLATE.read_text(encoding="utf-8").replace("{calculo}", ""), encoding="utf-8")
+    seen = {}
+    monkeypatch.setattr(answer_mod.search_mod, "search",
+                        lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [dict(CARPETA3)])
+    monkeypatch.setattr(answer_mod.search_mod, "by_ids", lambda ids: pytest.fail("no source chunks without a calculation"))
+    monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("x", 9))
+    a = answer_mod.answer("¿Cuánto pago?")
+    assert "{calculo}" in PROMPT_TEMPLATE.read_text(encoding="utf-8")
+    assert seen["p"] == answer_mod.build_prompt("¿Cuánto pago?", [dict(CARPETA3)], old)
+    assert a.calc == "" and a.calc_total == ""

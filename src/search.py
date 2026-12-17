@@ -57,6 +57,13 @@ def _stored() -> tuple[list[str], list[str], list[dict], np.ndarray]:
     return got["ids"], got["documents"], got["metadatas"], vectors
 
 
+def by_ids(chunk_ids: list[str]) -> list[dict]:
+    """Stored chunks by id, in the given order, shaped like search hits (score 0.0: not retrieved, added on purpose)."""
+    got = _collection().get(ids=list(chunk_ids), include=["documents", "metadatas"])
+    found = {cid: (doc, meta) for cid, doc, meta in zip(got["ids"], got["documents"], got["metadatas"])}
+    return [{"chunk_id": cid, "text": found[cid][0], "score": 0.0, **found[cid][1]} for cid in chunk_ids if cid in found]
+
+
 def _exact(query: list[float], n: int) -> dict:
     """Exact cosine search, in the shape of Chroma's query result: the n stored chunks most similar to the query
     vector, ties broken by chunk_id, so the same vector gives the same list in every process (HNSW is approximate and
