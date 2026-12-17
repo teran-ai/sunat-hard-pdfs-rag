@@ -179,17 +179,20 @@ def test_the_answer_records_the_sha256_of_the_exact_prompt(monkeypatch):
 
 def _uit_chunk():
     return {"chunk_id": "cartilla-2025-0001", "text": "UIT: S/ 5 350", "score": 0.0, "doc": "Cartilla",
-            "page_start": 3, "page_end": 3, "route": "Cartilla > 1. GENERALIDADES", "kind": "text"}
+            "page_start": 3, "page_end": 3, "route": "Cartilla > 1. GENERALIDADES", "kind": "text",
+            "doc_id": "cartilla-2025"}
 
 
 def _scale_chunk():
-    return {**dict(DL), "chunk_id": "dl1269-0007", "text": "| Hasta 15 UIT | 10% |"}
+    return {**dict(DL), "chunk_id": "dl1269-0007", "route": "D. Leg. 1269 > Artículo 5.- Tasa",
+            "text": "| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |"}
 
 
 def test_a_calc_question_gets_the_block_and_the_missing_source_chunks(monkeypatch):
     seen = {}
     monkeypatch.setattr(answer_mod.search_mod, "search",
                         lambda q, k, rerank, max_per_doc, variants, extra_cap, ranking, original_weight, dense: [_scale_chunk()])
+    monkeypatch.setattr(answer_mod.search_mod, "stored_chunks", lambda: [_uit_chunk(), _scale_chunk()])
     monkeypatch.setattr(answer_mod.search_mod, "by_ids", lambda ids: seen.update(ids=ids) or [_uit_chunk()])
     monkeypatch.setattr(answer_mod, "call_llm", lambda prompt, num_ctx: seen.update(p=prompt) or ("Pagas S/ 19 751,25.", 9))
     a = answer_mod.answer("¿Cuánto pago de impuesto anual con una renta neta de S/ 120,000?")

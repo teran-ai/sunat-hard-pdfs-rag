@@ -93,6 +93,10 @@ Una tabla en `src/calc.py`: valor, documento, página y chunk donde aparece. **N
 valor debe aparecer en el texto de su chunk fuente. Si el corpus o el chunking cambian y el valor deja de estar ahí,
 el chequeo falla.
 
+**Actualización (17/12, tras la fase 2a):** los parámetros ya no se fijan por `chunk_id` sino por referencia
+(`Cartilla 2025 p. 3`, `DL 1269 art. 5`) más el patrón del valor, como las fuentes de la fase 2a. El chequeo falla si
+una referencia resuelve a ningún chunk con el valor o a más de uno.
+
 ### Detector (reglas, sin LLM)
 
 - **Calcula** solo si la pregunta pide el impuesto anual (vocabulario de la norma: «impuesto anual», «renta anual»,
@@ -208,7 +212,7 @@ el patrón del dato que debe traer, para elegir entre los chunks de esa referenc
   dato.
 - **`report_chunks` falla** si una referencia resuelve a ningún chunk con su dato, o a más de uno. Si el chunking
   cambia y el dato pasa a otro chunk, la fuente lo sigue; si el dato desaparece o queda ambiguo, falla.
-- **Los parámetros de la fase 1 siguen fijados por `chunk_id`.** Pasarlos a referencias sería otro cambio, aparte.
+- **Los parámetros de la fase 1** pasaron después también a referencias, en un cambio aparte (ver arriba).
 
 - **Solo chunks, sin bloque (fase 2a).** El diagnóstico es de recuperación: falta el dato, no la cuenta. Se prueba
   primero solo eso, una variable a la vez. Si con los chunks en el contexto la respuesta sigue omitiendo el 29,5 %,

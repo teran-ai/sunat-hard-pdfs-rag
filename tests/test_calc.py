@@ -4,10 +4,12 @@ from decimal import Decimal as D
 import pytest
 
 from src.calc import (PARAMS, RATE_SOURCES, Param, Source, asks_rates, block, detect, impuesto_anual_rmt, money,
-                      param_problems, parse_amount, pinned_ids, resolve, source_problems,
+                      param_ids, param_problems, parse_amount, pinned_ids, resolve, source_problems,
                       total_in, uit_a_soles)
 
 CITE = {"cartilla-2025-0001": "(Cartilla, p. 3)", "dl1269-0007": "(D. Leg. 1269, p. 4)"}
+IDS = {"uit_2025": "cartilla-2025-0001", "tramo_uit": "dl1269-0007", "tasa_tramo": "dl1269-0007",
+       "tasa_exceso": "dl1269-0007"}
 
 
 # ---------- the scale: 10 % up to 15 UIT (S/ 80 250), 29,5 % of the excess ----------
@@ -77,13 +79,13 @@ def test_the_detector_does_not_fire(question):
 # ---------- block and checks ----------
 
 def test_the_block_carries_every_step_with_its_citation_and_ends_in_a_blank_line():
-    text, sources, total = block("¿Cuánto pago de impuesto anual con renta neta de S/ 120,000?", CITE)
+    text, sources, total = block("¿Cuánto pago de impuesto anual con renta neta de S/ 120,000?", CITE, IDS)
     assert total == "S/ 19 751,25" and sources == ["cartilla-2025-0001", "dl1269-0007"]
     assert text.startswith("# CÁLCULO HECHO POR CÓDIGO\n") and text.endswith("\n\n")
     for piece in ("S/ 5 350,00 (Cartilla, p. 3)", "S/ 80 250,00 (D. Leg. 1269, p. 4)", "10 % de S/ 80 250,00",
                   "29,5 % del exceso, S/ 39 750,00 = S/ 11 726,25", "Impuesto anual: S/ 19 751,25"):
         assert piece in text
-    assert block("¿Qué regímenes hay?", CITE) == ("", [], "")
+    assert block("¿Qué regímenes hay?", CITE, IDS) == ("", [], "")
 
 
 def test_the_total_is_found_in_the_answer_whatever_the_separators():
@@ -91,14 +93,31 @@ def test_the_total_is_found_in_the_answer_whatever_the_separators():
     assert total_in("Pagas S/ 19751", "S/ 19 751,25") and not total_in("Pagas S/ 8 025", "S/ 19 751,25")
 
 
-def test_a_parameter_missing_from_its_source_chunk_is_reported():
-    texts = {"cartilla-2025-0001": "Unidad Impositiva Tributaria (UIT): S/ 5 350.",
-             "dl1269-0007": "| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |"}
-    assert param_problems(texts) == []
-    assert param_problems({**texts, "cartilla-2025-0001": "UIT: S/ 5 150"}) == ["uit_2025"]
-    assert param_problems({"dl1269-0007": texts["dl1269-0007"]}) == ["uit_2025"]
+def test_each_parameter_resolves_by_reference_to_the_one_chunk_that_carries_its_value():
+    uit = _chunk("cart-a", "cartilla-2025", 3, "Cartilla > 1. GENERALIDADES", "Unidad Impositiva Tributaria: S/ 5 350.")
+    other = _chunk("cart-b", "cartilla-2025", 3, "Cartilla > 1. GENERALIDADES", "La UIT sirve de referencia.")
+    scale = _chunk("dl-x", "dl1269", 4, "D. Leg. > Artículo 5.- Tasa", "| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |")
+    corpus = [uit, other, scale]
     assert set(PARAMS) == {"uit_2025", "tramo_uit", "tasa_tramo", "tasa_exceso"}
-    assert param_problems({"x": "S/ 5 350"}, {"uit": Param(D("5350"), "x", r"S/\s*5\s?350\b")}) == []
+    assert param_problems(corpus) == []
+    assert param_ids(corpus) == {"uit_2025": "cart-a", "tramo_uit": "dl-x", "tasa_tramo": "dl-x", "tasa_exceso": "dl-x"}
+    moved = [{**uit, "chunk_id": "cart-z"}, other, scale]                      # the chunking changes: it follows
+    assert param_ids(moved)["uit_2025"] == "cart-z"
+
+
+def test_a_parameter_whose_value_is_gone_or_twice_is_reported():
+    uit = _chunk("cart-a", "cartilla-2025", 3, "Cartilla > 1", "UIT: S/ 5 350.")
+    scale = _chunk("dl-x", "dl1269", 4, "D. Leg. > Artículo 5.- Tasa", "| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |")
+    gone = [{**uit, "text": "UIT: S/ 5 150."}, scale]
+    twice = [uit, {**uit, "chunk_id": "cart-b"}, scale]
+    other_page = [{**uit, "page_start": 4, "page_end": 4}, scale]
+    assert [p.split(" (")[1] for p in param_problems(gone)] == ["0 chunks)"]
+    assert [p.split(" (")[1] for p in param_problems(twice)] == ["2 chunks)"]
+    assert [p.split(":")[0] for p in param_problems(other_page)] == ["uit_2025"]
+    with pytest.raises(ValueError):
+        param_ids([scale])
+    one = {"uit": Param(D("5350"), Source("Cartilla 2025 p. 3", r"S/\s*5\s?350\b"))}
+    assert param_problems([uit], one) == []
 
 
 # ---------- phase 2a: pinned sources of the rates ----------
