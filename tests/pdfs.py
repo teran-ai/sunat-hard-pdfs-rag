@@ -6,14 +6,15 @@ def esc(text: str) -> str:
 
 
 def make_pdf(path, texts=(), rects=(), width=612, height=792, size=10, bold=()):
-    """texts: (x, top, text) with top measured from the top of the page like pdfplumber; rects: (x0, top, x1, bottom).
+    """texts: (x, top, text) or (x, top, text, size), with top measured from the top of the page like pdfplumber (a
+    smaller text at the same top sits raised, like a superscript); rects: (x0, top, x1, bottom).
     bold: indexes of texts set in Helvetica-Bold."""
     ops = []
     for x0, top, x1, bottom in rects:
         ops.append(f"{x0} {height - bottom} {x1 - x0} {bottom - top} re S")
-    for i, (x, top, text) in enumerate(texts):
-        font = "/F2" if i in bold else "/F1"
-        ops.append(f"BT {font} {size} Tf {x} {height - top - size} Td ({esc(text)}) Tj ET")
+    for i, (x, top, text, *own) in enumerate(texts):
+        font, pt = "/F2" if i in bold else "/F1", own[0] if own else size
+        ops.append(f"BT {font} {pt} Tf {x} {height - top - pt} Td ({esc(text)}) Tj ET")
     stream = "\n".join(ops)
     objs = [
         "<< /Type /Catalog /Pages 2 0 R >>",
