@@ -373,3 +373,8 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **baseline-ollama-0.40.23 (Carlos):** las 8 filas que cambian conservan el veredicto de baseline-pii. Q2 ❌ (olvida el 29,5 %), Q4 ⚠️ (le falta detalle, sin cálculo), Q9 ✅ (más detallada). Total ✅ 11 · ⚠️ 2 · ❌ 5, igual que baseline-pii.
 - **title-fix:** la Q17 queda ✅; el resto se copia de baseline-ollama-0.40.23. Total ✅ 11 · ⚠️ 2 · ❌ 5: la regla de títulos no cambia la calidad.
 - **Siguiente:** enmascarar los nombres de la p. 27 en una rama nueva desde `fix/title-paths`, comparada contra title-fix.
+
+## Jueves 17/12/2026 (4) · title-fix pasa a ser la referencia (fix/title-paths)
+
+- **Decisión (Carlos):** title-fix es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5), con la regla de títulos y Ollama 0.40.23.
+- **Nota:** la Q2 sigue ❌, ahora porque omite el tramo del 29,5 %, igual que la Q4. Refuerza la prioridad del cálculo por código para las preguntas calc.
