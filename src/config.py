@@ -81,6 +81,10 @@ DENSE_SEARCHES = ("hnsw", "exact")
 
 INDEX_DIR = DATA_DIR / "index"
 COLLECTION = "sunat_rmt"
+# Chunk enrichment (docs/exp-enrichment.md), an experiment: a second collection whose embeddings and reranker text carry
+# the generated questions and keywords (src/enrich.py). Off by default; the default collection is not touched by it.
+COLLECTION_ENRICHED = "sunat_rmt_enriched"
+ENRICHED_INDEX = False
 
 OLLAMA_URL = "http://localhost:11434"
 LLM_MODEL = "gemma4:26b"

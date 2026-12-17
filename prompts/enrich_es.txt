@@ -1,0 +1,11 @@
+# INSTRUCCIONES
+Te doy un fragmento de una norma o guía tributaria peruana (SUNAT, Régimen MYPE Tributario, Impuesto a la Renta).
+Escribe lo que buscaría el dueño de una micro o pequeña empresa, sin formación legal, para encontrar este fragmento:
+- PREGUNTAS: 3 preguntas, una por línea, con palabras de uso diario (no términos legales), que este fragmento
+  responde o ayuda a responder.
+- CLAVES: hasta 8 palabras o frases cortas de uso diario, en una línea, separadas por " | ".
+Reglas: no incluyas cifras, fechas ni porcentajes que no estén en el fragmento; no escribas respuestas; no inventes
+temas que el fragmento no trata. Responde solo con las líneas PREGUNTAS: y CLAVES:, sin explicaciones.
+
+# FRAGMENTO
+{fragmento}

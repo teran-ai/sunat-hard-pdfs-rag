@@ -1,4 +1,7 @@
-from src.index import METADATA_KEYS, doc_name, metadata
+import pytest
+
+from src import enrich
+from src.index import METADATA_KEYS, doc_name, enriched_texts, metadata
 
 
 def chunk(**kw):
@@ -19,3 +22,12 @@ def test_metadata_keeps_scalar_fields_only_and_adds_the_document_name():
     assert set(meta) == set(METADATA_KEYS) | {"doc"}
     assert meta["doc"] == "Carpeta tributaria RMT" and meta["kind"] == "table" and meta["page_end"] == 4
     assert all(isinstance(v, (str, int, float, bool)) for v in meta.values())   # what Chroma accepts
+
+
+def test_enriched_texts_need_a_fresh_enrichment_of_every_chunk():
+    template, c = "T {fragmento}", {"chunk_id": "a", "text": "Ruta\ncuerpo"}
+    record = enrich.enrich_one(c, template, lambda p: "PREGUNTAS: ¿A?\nCLAVES: a")
+    assert enriched_texts([c], {"a": record}, template) == ["Ruta\nPreguntas: ¿A? · Claves: a\ncuerpo"]
+    for records, chunk_ in (({}, c), ({"a": record}, {**c, "text": "Ruta\notro"})):
+        with pytest.raises(ValueError):
+            enriched_texts([chunk_], records, template)

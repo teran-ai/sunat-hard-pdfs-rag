@@ -418,3 +418,21 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Decisión:** calc-phase2a pasa a ser el default y la nueva referencia.
 - **Comparador:** «1 %» no encontraba «1%» (falso negativo en la Q2). Ahora ignora los espacios, como dice `eval/README.md`; dev-set intacto.
 - **Después:** consola en UTF-8 (sin `PYTHONIOENCODING`) y parámetros de la fase 1 por referencia, no por `chunk_id`; en ambos casos, los 18 prompts con el sha256 de calc-phase2a (sin LLM).
+
+## Jueves 17/12/2026 (10) · Enriquecimiento de chunks: descartado en recuperación (exp/chunk-enrichment)
+
+- **Criterio fijado antes de medir** (`docs/exp-enrichment.md`, paso 5). Prompt sin ajustar; 297 fragmentos en 14 min; muestra de 20 revisada por Carlos: ✅ 14 · ⚠️ 4 · ❌ 2.
+- **Índice aparte** (`sunat_rmt_enriched`, `ENRICHED_INDEX = False`): el reranker lee el texto enriquecido y el LLM, siempre el original. El índice por defecto no cambia.
+- **Resultado, sin LLM ni fases de cálculo:** 0 de Q2, Q4, Q8 y Q16 ganan una fuente (hacían falta 2); la Q6 (✅) pierde la única que tenía (veto a); fuentes en el contexto, 11 → 10 de 19 (veto b). Dos corridas idénticas.
+- **Decisión según el criterio:** descartado; no se corre el LLM. La referencia sigue siendo calc-phase2a.
+- **Causa:** casi todo el corpus habla de pagar impuestos, y el enriquecimiento también (195 de 297 dicen «pagar»). Suben las tablas de tasas y también sus competidoras. Ayuda en temas concretos: Q13 11 → 1, Q11 8 → 4.
+- **No fue el truncado ni las preguntas repetidas:** 36 fragmentos pasan de 512 tokens, pero ninguna fuente se pierde por eso; los 48 con preguntas repetidas ocupan los mismos 35 puestos del top-10.
+- **Lección:** enriquecer ayuda si las preguntas distinguen un fragmento de sus vecinos, no si solo traducen el tema común.
+
+## Jueves 17/12/2026 (11) · Pendientes de extracción, para una rama propia (sin tocar)
+
+Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo lectura sobre los 297 chunks:
+
+1. **Llamadas a notas pegadas en encabezados de tabla** («Descripción2», «Régimen MYPE Tributario3»): 4 tablas (5 de los 99 chunks de tabla), todas de la Carpeta RMT, p. 17, 18 (dos) y 19: `carpeta-rmt-0021` a `0025`.
+2. **`dl1269-0003`:** texto duplicado en la definición de la Ley del Impuesto y un número de norma sin guion («1792004-EF»). Falta ver si viene del PDF o de la extracción.
+3. **Chunks que terminan en dos puntos:** 20. En 11 el texto sigue en el chunk siguiente de su sección (como `cartilla-2025-0074` y `rs386-0007`); en 7 lo que sigue es una tabla, que va aparte por diseño; 2 son fórmulas de la norma («DECRETA:»).

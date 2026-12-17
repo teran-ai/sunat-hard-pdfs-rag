@@ -287,3 +287,38 @@ def test_by_ids_returns_the_stored_chunks_in_the_given_order_with_score_zero(mon
     assert search_mod.by_ids(["b", "zz", "a"]) == [
         {"chunk_id": "b", "text": "texto b", "score": 0.0, "doc": "B"},
         {"chunk_id": "a", "text": "texto a", "score": 0.0, "doc": "A"}]
+
+
+def test_with_the_enriched_index_the_reranker_reads_the_enriched_text_and_the_hits_carry_the_original(monkeypatch):
+    seen = {}
+
+    class Embedder:
+        def encode(self, texts, normalize_embeddings):
+            return _FakeVectors([[0.0]])
+
+    class Reranker:
+        def predict(self, pairs):
+            seen["pairs"] = pairs
+            return [0.5]
+
+    class Enriched:
+        def query(self, query_embeddings, n_results):
+            return {"ids": [["a"]], "documents": [["original"]], "distances": [[0.1]],
+                    "metadatas": [[{"doc_id": "x", "indexed_text": "original + preguntas"}]]}
+
+        def get(self, ids, include):
+            return {"ids": ["a"], "documents": ["original"], "metadatas": [{"doc_id": "x", "indexed_text": "e"}]}
+
+    monkeypatch.setattr(search_mod, "_embedder", lambda: Embedder())
+    monkeypatch.setattr(search_mod, "_reranker", lambda: Reranker())
+    monkeypatch.setattr(search_mod, "_collection", lambda: Enriched())
+    monkeypatch.setattr(search_mod, "_release_gpu_cache", lambda: None)
+    hit = search_mod._ranked("q", 1, True, dense="hnsw")[0]
+    assert seen["pairs"] == [("q", "original + preguntas")]
+    assert hit == {"chunk_id": "a", "text": "original", "score": 0.5, "doc_id": "x"}
+    assert "indexed_text" not in search_mod.by_ids(["a"])[0]
+
+
+def test_the_default_index_is_the_one_without_enrichment():
+    from src.config import COLLECTION, ENRICHED_INDEX
+    assert ENRICHED_INDEX is False and search_mod._active == COLLECTION
