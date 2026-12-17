@@ -460,8 +460,8 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 
 - **Diseño y criterio:** `docs/exp-rule3.md`, fijados en commits antes de correr. Un solo cambio: la regla 3, en `prompts/answer_es_rule3.txt`.
 - **Control:** con la regla actual, la Q16 da las tasas en las 2 perturbaciones; deja de ser objetivo.
-- **Corrida** (`--label rule3 --compare` definition-terms, Ollama 0.40.23): mismo contexto en 18 de 18; cambian 11 respuestas. Calificación pendiente (Carlos).
+- **Corrida** (`--label rule3 --compare` definition-terms, Ollama 0.40.23): mismo contexto en 18 de 18; cambian 11 respuestas, sin calificar: descartado por su objetivo (Carlos).
 - **Objetivo:** la Q7 se sigue negando, con la misma respuesta. La Q14, la Q15 y la Q18 también se niegan, como deben.
 - **Decisión según el criterio:** descartada. El default sigue siendo `answer_es.txt` y la referencia, definition-terms.
-- **Sensibilidad al prompt:** cambiar una regla movió 11 de 18 respuestas (12 de 18 con answer-prompt, el 16/12) sin mover la que se buscaba.
+- **Sensibilidad al prompt:** cambiar una regla movió 11 de 18 respuestas (12 de 18 con answer-prompt, el 16/12) sin mover la que se buscaba. Un efecto: la Q3 cita la p. 5 de la Carpeta para un dato que está en las pp. 3-4.
 - **Pista para la Q7:** solo respondió en answer-prompt, que también cambiaba la regla 7 (premisas falsas). Con la regla 3 sola no basta.

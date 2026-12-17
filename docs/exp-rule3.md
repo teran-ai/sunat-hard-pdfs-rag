@@ -103,6 +103,6 @@ una segunda redacción en este experimento.
 | 2. Objetivo: la Q7 deja de negarse | **no:** misma negativa, palabra por palabra |
 | 3. Estabilidad de la Q7 | no se corre: la Q7 no respondió |
 | 4. Veto (a): Q14, Q15 y Q18 | no se activa: las tres se niegan igual |
-| 5. Veto (b): alguna ✅ empeora | pendiente de la calificación de Carlos |
+| 5. Veto (b): alguna ✅ empeora | sin calificar: descartado por su objetivo |
 
 **La variante no cumple el objetivo principal, así que se descarta** sea cual sea la calificación. Sigue la regla actual.
