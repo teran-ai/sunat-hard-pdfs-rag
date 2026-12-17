@@ -378,3 +378,12 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 
 - **Decisión (Carlos):** title-fix es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5), con la regla de títulos y Ollama 0.40.23.
 - **Nota:** la Q2 sigue ❌, ahora porque omite el tramo del 29,5 %, igual que la Q4. Refuerza la prioridad del cálculo por código para las preguntas calc.
+
+## Jueves 17/12/2026 (5) · Nombres en tablas: enmascarado por estructura (fix/mask-names-p27)
+
+- **Regla (sin lista de nombres):** en una tabla, cada celda bajo un encabezado «Nombres y apellidos» o «Apellidos y nombres» pasa a `[NOMBRE]`, en `table_rows` y en el texto. No se tocan: totales, «razón social», formularios etiqueta-valor. `report_chunks` falla si queda un nombre. Tests con datos inventados.
+- **Detecta 3 chunks (2 tablas):** Cartilla p. 27 (`cartilla-2025-0059`, `0060`) y **`caso-rmt-0006`** (#8 p. 4, otra planilla de movilidad, 12 nombres).
+- **Corrección de la auditoría del 16/12 (9):** la búsqueda por casos conocidos no vio `caso-rmt-0006`; la regla por estructura sí. Solo había entrado en un contexto en `exp-rrf-top8` (Q7); ninguna respuesta ni archivo versionado tiene esos nombres.
+- **Chunks:** 297, con los mismos ids. Cambian solo esos 3 (`text`, `table_rows`, `n_tokens`); 0 rutas. Quedan 0 de 24 nombres en los chunks y en el índice. `report_chunks` en verde.
+- **La Q15 no necesita distinguir trabajadores** (fuera de corpus): se usa `[NOMBRE]`.
+- **Corrida** (`--label mask-p27 --compare` title-fix): 117,8 s. 0 de 18 respuestas cambian. La Q15 recibe `0059` enmascarado (6 483 → 6 473 tokens) y responde igual. ✅ 11 · ⚠️ 2 · ❌ 5.
