@@ -1,5 +1,6 @@
 """Project configuration: paths and parameters shared by the scripts."""
 import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -98,3 +99,11 @@ def embedding_device() -> str:
     import torch."""
     import torch
     return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def utf8_console() -> None:
+    """Write stdout and stderr in UTF-8: the Windows console defaults to cp1252, which cannot print «✅» or «⚠️»
+    (without this, a run needed PYTHONIOENCODING=utf-8)."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8")
