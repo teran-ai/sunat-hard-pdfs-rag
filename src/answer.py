@@ -120,10 +120,11 @@ def with_calculation(question: str, chunks: list[dict]) -> tuple[list[dict], str
         by_id = {c["chunk_id"]: c for c in stored}
         pinned = [cid for cid in calc_mod.pinned_ids(stored) if cid not in have]
         return chunks + [by_id[cid] for cid in pinned], "", "", pinned
-    needed = list(dict.fromkeys(p.chunk_id for p in calc_mod.PARAMS.values()))
+    ids = calc_mod.param_ids(search_mod.stored_chunks())
+    needed = list(dict.fromkeys(ids.values()))
     chunks = chunks + search_mod.by_ids([cid for cid in needed if cid not in have])
     cite = {c["chunk_id"]: citation(c) for c in chunks}
-    block, _, total = calc_mod.block(question, cite)
+    block, _, total = calc_mod.block(question, cite, ids)
     return chunks, block, total, []
 
 

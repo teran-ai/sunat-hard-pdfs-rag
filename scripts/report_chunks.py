@@ -180,8 +180,8 @@ def main() -> int:
           *pii, sep="\n  ")
     failed |= bool(pii)
 
-    params = param_problems({c["chunk_id"]: c["text"] for c in chunks})
-    print(f"{'OK ' if not params else 'ERR'} calc parameters missing from their source chunk (src/calc.py): "
+    params = param_problems(chunks)
+    print(f"{'OK ' if not params else 'ERR'} calc parameters not resolved to exactly one chunk with their value (src/calc.py): "
           f"{len(params)}", *params, sep="\n  ")
     failed |= bool(params)
 

@@ -12,7 +12,7 @@ import time
 import chromadb
 
 from src.config import (CHUNKS_PATH, COLLECTION, EMBEDDING_BATCH_SIZE, EMBEDDING_MODEL, EMBEDDING_REVISION, INDEX_DIR,
-                        embedding_device)
+                        embedding_device, utf8_console)
 
 METADATA_KEYS = ("doc_id", "num", "title", "kind", "route", "unit", "page_start", "page_end", "part", "parts",
                  "n_tokens", "scanned", "source")
@@ -77,4 +77,5 @@ def build_index() -> None:
 
 
 if __name__ == "__main__":
+    utf8_console()
     build_index()

@@ -2,7 +2,7 @@
 
 The LLM had the figures in its context and did not do the sum (dev-set Q4). Here a rule-based detector reads the
 question; if it asks for the annual RMT tax on a stated net income, the tax is computed with Decimal from versioned
-parameters, each with the chunk it comes from, and the result reaches the prompt as a block. With no match the block
+parameters, each with the source it comes from, and the result reaches the prompt as a block. With no match the block
 is empty and the prompt is byte for byte the one without this module.
 
 Closed catalogue: the RMT scale (D. Leg. 1269 art. 5) and UIT to soles. No deductible-expense limits.
@@ -18,25 +18,42 @@ CENT = Decimal("0.01")
 
 
 @dataclass(frozen=True)
+class Source:
+    ref: str            # as the dev-set writes expected sources, resolved by src.refs.find
+    pattern: str        # the figure the chunk must carry: picks one chunk among those of the reference
+
+
+def resolve(source: Source, chunks: list[dict]) -> list[dict]:
+    """The chunks of the reference that carry the figure (exactly one when the source is sound)."""
+    return [c for c in find(source.ref, chunks) if re.search(source.pattern, c["text"], re.IGNORECASE)]
+
+
+@dataclass(frozen=True)
 class Param:
     value: Decimal
-    chunk_id: str        # chunk whose text carries the value (src/index); report_chunks checks it is still there
-    pattern: str         # how the value is written in that chunk
+    source: Source       # where the value is written; report_chunks checks it resolves to exactly one chunk
 
 
 PARAMS: dict[str, Param] = {
-    "uit_2025": Param(Decimal("5350"), "cartilla-2025-0001", r"S/\s*5\s?350\b"),               # Cartilla p. 3
-    "tramo_uit": Param(Decimal("15"), "dl1269-0007", r"Hasta\s+15\s+UIT"),                   # D. Leg. 1269 art. 5
-    "tasa_tramo": Param(Decimal("0.10"), "dl1269-0007", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%"),
-    "tasa_exceso": Param(Decimal("0.295"), "dl1269-0007", r"M[áa]s\s+de\s+15\s+UIT\s*\|\s*29,50?\s?%"),
+    "uit_2025": Param(Decimal("5350"), Source("Cartilla 2025 p. 3", r"S/\s*5\s?350\b")),
+    "tramo_uit": Param(Decimal("15"), Source("DL 1269 art. 5", r"Hasta\s+15\s+UIT")),
+    "tasa_tramo": Param(Decimal("0.10"), Source("DL 1269 art. 5", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%")),
+    "tasa_exceso": Param(Decimal("0.295"), Source("DL 1269 art. 5", r"M[áa]s\s+de\s+15\s+UIT\s*\|\s*29,50?\s?%")),
 }
 YEAR = 2025              # the only UIT in the corpus
 
 
-def param_problems(texts: dict[str, str], params: dict[str, Param] = PARAMS) -> list[str]:
-    """Names of the parameters whose value no longer appears in the text of their source chunk."""
-    return [name for name, p in params.items()
-            if not re.search(p.pattern, texts.get(p.chunk_id, ""), re.IGNORECASE)]
+def param_problems(chunks: list[dict], params: dict[str, Param] = PARAMS) -> list[str]:
+    """The parameters whose source resolves to no chunk with their value, or to more than one."""
+    return [f"{name}: {p.source.ref} ({len(resolve(p.source, chunks))} chunks)" for name, p in params.items()
+            if len(resolve(p.source, chunks)) != 1]
+
+
+def param_ids(chunks: list[dict], params: dict[str, Param] = PARAMS) -> dict[str, str]:
+    """The chunk id of every parameter; fails loudly on a source that is not sound."""
+    if bad := param_problems(chunks, params):
+        raise ValueError(f"calc parameters not resolved to exactly one chunk: {bad}")
+    return {name: resolve(p.source, chunks)[0]["chunk_id"] for name, p in params.items()}
 
 
 # ---------- amounts ----------
@@ -116,14 +133,16 @@ def detect(question: str) -> Decimal | None:
 
 # ---------- block for the prompt ----------
 
-def block(question: str, cite: dict[str, str], params: dict[str, Param] = PARAMS) -> tuple[str, list[str], str]:
+def block(question: str, cite: dict[str, str], ids: dict[str, str],
+          params: dict[str, Param] = PARAMS) -> tuple[str, list[str], str]:
     """(block, source chunk ids, total) for the prompt; ("", [], "") with no calculation. cite maps a chunk id to its
-    CITA. The block ends in a blank line so it sits right before "# CONTEXTO"."""
+    CITA, ids a parameter to its chunk id (param_ids). The block ends in a blank line so it sits right before
+    "# CONTEXTO"."""
     renta = detect(question)
     if renta is None:
         return "", [], ""
     t = impuesto_anual_rmt(renta, params)
-    uit, scale = cite[params["uit_2025"].chunk_id], cite[params["tasa_tramo"].chunk_id]
+    uit, scale = cite[ids["uit_2025"]], cite[ids["tasa_tramo"]]
     lines = [
         "# CÁLCULO HECHO POR CÓDIGO",
         "Cifras calculadas por el sistema con los parámetros citados. Úsalas tal cual, sin recalcular, y cita sus "
@@ -135,7 +154,7 @@ def block(question: str, cite: dict[str, str], params: dict[str, Param] = PARAMS
         f"- {pct(params['tasa_exceso'].value)} del exceso, {money(t.base_2)} = {money(t.impuesto_2)} {scale}",
         f"- Impuesto anual: {money(t.total)}",
     ]
-    sources = list(dict.fromkeys(params[n].chunk_id for n in params))
+    sources = list(dict.fromkeys(ids[n] for n in params))
     return "\n".join(lines) + "\n\n", sources, money(t.total)
 
 
@@ -149,22 +168,11 @@ def total_in(answer_text: str, total: str) -> bool:
 # Pinning the sources of the central figure, not a retrieval improvement: the reranker leaves the rate tables out of
 # Q2 and Q16 (docs/exp-calc.md, phase 2). The general fix is still chunk enrichment.
 
-@dataclass(frozen=True)
-class Source:
-    ref: str            # as the dev-set writes expected sources, resolved by src.refs.find
-    pattern: str        # the figure the chunk must carry: picks one chunk among those of the reference
-
-
 RATE_SOURCES: tuple[Source, ...] = (
     Source("Carpeta RMT p. 3", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%"),      # table of the annual scale
     Source("DL 1269 art. 5", r"Hasta\s+15\s+UIT\s*\|\s*10\s?%"),        # the article of the scale
     Source("Carpeta RMT p. 3", r"Hasta\s+300\s+UIT\s*\|\s*1\s?%"),      # table of the monthly payments
 )
-
-
-def resolve(source: Source, chunks: list[dict]) -> list[dict]:
-    """The chunks of the reference that carry the figure (exactly one when the source is sound)."""
-    return [c for c in find(source.ref, chunks) if re.search(source.pattern, c["text"], re.IGNORECASE)]
 
 
 def source_problems(chunks: list[dict], sources: tuple[Source, ...] = RATE_SOURCES) -> list[str]:

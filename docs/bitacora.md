@@ -417,3 +417,4 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Calificación (Carlos):** Q2 ❌ → ⚠️ (no dice que el 1 % va sobre los ingresos netos del mes) y Q16 ❌ → ⚠️ (falta el IGV 18 % y que grava ventas). 2 ❌ suben a ⚠️, 0 regresiones. Total ✅ 12 · ⚠️ 3 · ❌ 3.
 - **Decisión:** calc-phase2a pasa a ser el default y la nueva referencia.
 - **Comparador:** «1 %» no encontraba «1%» (falso negativo en la Q2). Ahora ignora los espacios, como dice `eval/README.md`; dev-set intacto.
+- **Después:** consola en UTF-8 (sin `PYTHONIOENCODING`) y parámetros de la fase 1 por referencia, no por `chunk_id`; en ambos casos, los 18 prompts con el sha256 de calc-phase2a (sin LLM).

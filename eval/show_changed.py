@@ -89,6 +89,7 @@ def report(run_path: Path, base_path: Path, base_name: str, always: set[str], ru
 
 
 def main() -> None:
+    cfg.utf8_console()
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
     p.add_argument("--base", type=Path, help="graded base workbook (default: the one in the run's summary)")

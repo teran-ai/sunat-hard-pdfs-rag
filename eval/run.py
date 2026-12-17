@@ -348,6 +348,7 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    cfg.utf8_console()
     args = parser().parse_args()
     rows = load_rows()
     if args.ids:
