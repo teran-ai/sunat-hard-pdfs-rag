@@ -347,3 +347,48 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
   3. probar solo la regla 7;
   4. rewrite-w2, después de arreglar la generación;
   5. el enriquecimiento de chunks, en pausa.
+
+## Jueves 17/12/2026 · Títulos cortados de las guías: regla y corrida title-fix (fix/title-paths)
+
+- **Datos:** 3 títulos del #7 cortados: el ítem 2 (la «c)» de un inciso cerraba el paréntesis), el ítem 3 (la última línea, 1 pt menor) y el 5.2 (terminaba en coma). Los ids de la entrada del 15/12 se corrieron: hoy son los chunks `0028`–`0032` y `0146`.
+- **Regla (solo guías, test con datos inventados):** dentro de un paréntesis abierto, «c)» o «ii)» no lo cierra; la línea siguiente puede ser 1 pt menor solo con el paréntesis abierto; un título que termina en coma sigue aunque la línea siguiente esté en mayúsculas.
+- **Chunks:** 297, con los mismos ids. Cambian la ruta y el texto de 6 chunks (3 unidades del #7) y nada en los otros 6 documentos. `report_chunks` en verde. Índice reconstruido.
+- **Limitación conocida:** en el #2 (norma con OCR, sin estilo), el título de la PRIMERA Disposición Complementaria Transitoria pierde sus 2 últimas líneas. Queda fuera para no tocar las normas.
+- **Corrida** (`--label title-fix --compare` baseline-pii): 118,3 s. Cambian 8 de 18 respuestas (Q1, Q2, Q3, Q4, Q6, Q9, Q10 y Q17); calificación pendiente (Carlos).
+- **Solo la Q17 tiene en su contexto un chunk cambiado (`0030`).** Q1 a Q10 cambian con los mismos chunks, en el mismo orden y con el mismo número de tokens en el prompt: es variación del LLM, no efecto de la regla. Q14 y Q15 tienen chunks cambiados en el contexto, pero no cambian.
+
+## Jueves 17/12/2026 (2) · Ollama se actualizó solo; title-fix contra la nueva base (fix/title-paths)
+
+- **Causa:** Ollama se actualizó solo de 0.40.22 a 0.40.23 hoy a las 07:42; el modelo es el mismo (`gemma4:26b`, digest `001e5dafc3c7`). title-fix (08:03) mezclaba la regla con la versión.
+- **Ahora `summary` registra la versión de Ollama y el digest del modelo** (rama `chore/ollama-version`, con merge en esta rama).
+- **baseline-ollama-0.40.23** (código y chunks de baseline-pii, sha `e854fb5a81ac`): cambian 8 de 18 respuestas (Q1, Q2, Q3, Q4, Q6, Q9, Q10 y Q17) con el mismo contexto. Q1–Q10 coinciden palabra por palabra con title-fix.
+- **title-fix contra baseline-ollama-0.40.23:** cambia solo la Q17 (redacción de 3 viñetas; `0030` está en el contexto, sin citarse). Repetida, title-fix da las mismas 18 respuestas: con la misma versión, el LLM es determinista.
+- **Corrección de la entrada anterior:** Q1–Q10 no eran variación aleatoria del LLM, sino efecto de la versión de Ollama.
+- **Pendiente (Carlos):** calificar las 8 filas de baseline-ollama-0.40.23 y la Q17 de title-fix.
+- **Actualizaciones automáticas de Ollama desactivadas** (Carlos), para que la versión no cambie entre corridas.
+- **Lección:** fijar en cada corrida la versión del runtime, no solo la del modelo.
+
+## Jueves 17/12/2026 (3) · Calificación de baseline-ollama-0.40.23 y title-fix (fix/title-paths)
+
+- **baseline-ollama-0.40.23 (Carlos):** las 8 filas que cambian conservan el veredicto de baseline-pii. Q2 ❌ (olvida el 29,5 %), Q4 ⚠️ (le falta detalle, sin cálculo), Q9 ✅ (más detallada). Total ✅ 11 · ⚠️ 2 · ❌ 5, igual que baseline-pii.
+- **title-fix:** la Q17 queda ✅; el resto se copia de baseline-ollama-0.40.23. Total ✅ 11 · ⚠️ 2 · ❌ 5: la regla de títulos no cambia la calidad.
+- **Siguiente:** enmascarar los nombres de la p. 27 en una rama nueva desde `fix/title-paths`, comparada contra title-fix.
+
+## Jueves 17/12/2026 (4) · title-fix pasa a ser la referencia (fix/title-paths)
+
+- **Decisión (Carlos):** title-fix es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5), con la regla de títulos y Ollama 0.40.23.
+- **Nota:** la Q2 sigue ❌, ahora porque omite el tramo del 29,5 %, igual que la Q4. Refuerza la prioridad del cálculo por código para las preguntas calc.
+
+## Jueves 17/12/2026 (5) · Nombres en tablas: enmascarado por estructura (fix/mask-names-p27)
+
+- **Regla (sin lista de nombres):** en una tabla, cada celda bajo un encabezado «Nombres y apellidos» o «Apellidos y nombres» pasa a `[NOMBRE]`, en `table_rows` y en el texto. No se tocan: totales, «razón social», formularios etiqueta-valor. `report_chunks` falla si queda un nombre. Tests con datos inventados.
+- **Detecta 3 chunks (2 tablas):** Cartilla p. 27 (`cartilla-2025-0059`, `0060`) y **`caso-rmt-0006`** (#8 p. 4, otra planilla de movilidad, 12 nombres).
+- **Corrección de la auditoría del 16/12 (9):** la búsqueda por casos conocidos no vio `caso-rmt-0006`; la regla por estructura sí. Solo había entrado en un contexto en `exp-rrf-top8` (Q7); ninguna respuesta ni archivo versionado tiene esos nombres.
+- **Chunks:** 297, con los mismos ids. Cambian solo esos 3 (`text`, `table_rows`, `n_tokens`); 0 rutas. Quedan 0 de 24 nombres en los chunks y en el índice. `report_chunks` en verde.
+- **La Q15 no necesita distinguir trabajadores** (fuera de corpus): se usa `[NOMBRE]`.
+- **Corrida** (`--label mask-p27 --compare` title-fix): 117,8 s. 0 de 18 respuestas cambian. La Q15 recibe `0059` enmascarado (6 483 → 6 473 tokens) y responde igual. ✅ 11 · ⚠️ 2 · ❌ 5.
+
+## Jueves 17/12/2026 (6) · mask-p27 pasa a ser la referencia (fix/mask-names-p27)
+
+- **Decisión (Carlos):** mask-p27 es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5): regla de títulos, nombres de tablas enmascarados y Ollama 0.40.23.
+- `docs/exp-pii-masking.md` describe ahora la regla por estructura.

@@ -1,5 +1,6 @@
 """Masking of personal data (src/pii.py). Invented names and numbers only, never the real ones."""
-from src.pii import NAMES, leftovers, mask, name_key
+from src.pii import NAMES, leftovers, mask, mask_table, name_column, name_key, table_names
+from src.tables import to_markdown
 
 FAKE = {("doc", 3): [(3, name_key(["Ana", "Pérez", "Quispe"]))]}
 
@@ -54,3 +55,51 @@ def test_the_chunk_report_lists_chunks_with_personal_data_left():
               dict(base, chunk_id="c", text="x", context="DNI 12345678"),
               dict(base, chunk_id="d", text="x", table_rows=[["RUC", "10987654321"]])]
     assert personal_data_left(chunks) == ["b", "c", "d"]
+
+
+SCHEDULE = [["Fecha", "Nombres y apellidos del trabajador", "Importe S/"],
+            ["02.01.2025", "Rosa Lima", "40.00"], ["03.01.2025", "Tito Arce Vega Pino", "25.00"],
+            ["04.01.2025", "Rosa Lima", "40.00"], ["", "TOTALES", "105.00"]]
+
+
+def _chunk_text(rows, head="Ejemplo: la empresa Rosa Lima Servicios SAC registró gastos."):
+    return "\n".join([head, ""] + to_markdown(rows))
+
+
+def test_every_cell_below_a_names_header_is_masked_in_rows_and_text_but_not_the_totals():
+    text, rows = mask_table(_chunk_text(SCHEDULE), SCHEDULE)
+    assert [r[1] for r in rows] == ["Nombres y apellidos del trabajador", "[NOMBRE]", "[NOMBRE]", "[NOMBRE]", "TOTALES"]
+    assert "| [NOMBRE] |" in text and "| TOTALES |" in text
+    assert "Tito Arce" not in text and "| Rosa Lima |" not in text
+    # the same words outside the table cells are not touched
+    assert text.startswith("Ejemplo: la empresa Rosa Lima Servicios SAC")
+    assert table_names(rows) == [] and table_names(SCHEDULE) == ["Rosa Lima", "Tito Arce Vega Pino", "Rosa Lima"]
+
+
+def test_apellidos_y_nombres_in_singular_or_capitals_is_also_a_names_column():
+    for head in ("Apellidos y nombres", "APELLIDO Y NOMBRE"):
+        rows = [["N°", head, "Monto"], ["1", "Luis Soto", "10"], ["2", "Eva Ruiz", "20"]]
+        assert name_column(rows) == 1 and [r[1] for r in mask_table(_chunk_text(rows), rows)[1][1:]] == ["[NOMBRE]"] * 2
+
+
+def test_a_table_split_in_parts_masks_the_names_each_part_shows():
+    md = to_markdown(SCHEDULE)
+    part2 = "\n".join(["(parte 2)", ""] + md[:2] + md[4:])      # header repeated, only the last rows
+    text, rows = mask_table(part2, SCHEDULE)
+    assert "Rosa Lima" not in text and "| [NOMBRE] |" in text and "| TOTALES |" in text
+    assert [r[1] for r in rows[1:4]] == ["[NOMBRE]"] * 3
+
+
+def test_razon_social_and_a_label_value_form_are_not_touched():
+    companies = [["RUC", "Denominación o razón social", "Importe"], ["20123456789", "Comercial Andina SAC", "10"]]
+    form = [["Apellidos y nombres", "Rosa Lima"], ["DNI", "[DNI]"], ["Dirección", "Av. Sol 123"]]
+    form_lower = [["Concepto", "Dato"], ["Apellidos y nombres", "Rosa Lima"], ["Cargo", "Gerente"]]
+    for rows in (companies, form, form_lower):
+        text = _chunk_text(rows)
+        assert name_column(rows) is None and mask_table(text, rows) == (text, rows)
+
+
+def test_a_table_without_a_names_column_is_unchanged():
+    rows = [["Fecha", "Concepto", "Importe S/"], ["02.01.2025", "Pasajes", "40.00"]]
+    text = _chunk_text(rows)
+    assert mask_table(text, rows) == (text, rows)

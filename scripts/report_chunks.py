@@ -21,7 +21,7 @@ from src import config
 from src.chunker import chunk_document
 from src.corpus import DOCS, by_num
 from src.doc_rules import RULES
-from src.pii import leftovers
+from src.pii import leftovers, table_names
 
 RERANKER_MAX_TOKENS = 512          # limit of the usual cross-encoders (previous project's checklist)
 MIN_ROW_CHARS = 8                  # shorter rows ("0 | 1") are too generic to search for in the text
@@ -142,7 +142,8 @@ def personal_data_left(chunks: list[dict]) -> list[str]:
     def fields(c):
         return [c["text"], c["route"], c.get("context") or "", *(x for row in c.get("table_rows", []) for x in row)]
     return [c["chunk_id"] for c in chunks
-            if any(leftovers(f, c["doc_id"], range(c["page_start"], c["page_end"] + 1)) for f in fields(c))]
+            if any(leftovers(f, c["doc_id"], range(c["page_start"], c["page_end"] + 1)) for f in fields(c))
+            or table_names(c.get("table_rows") or [])]          # a name column with a cell not yet [NOMBRE]
 
 
 def main() -> int:
@@ -174,7 +175,7 @@ def main() -> int:
     failed |= bool(left)
 
     pii = personal_data_left(chunks)
-    print(f"{'OK ' if not pii else 'ERR'} chunks with personal data left (DNI, RUC 10, listed names): {len(pii)}",
+    print(f"{'OK ' if not pii else 'ERR'} chunks with personal data left (DNI, RUC 10, listed names, name columns): {len(pii)}",
           *pii, sep="\n  ")
     failed |= bool(pii)
 
