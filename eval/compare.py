@@ -36,11 +36,12 @@ def variants(text: str) -> list[str]:
 
 
 def term_found(term: str, text: str) -> bool:
-    """The term must start at a word start; it may end inside a word ("cerrad" finds "cerrada").
-    Alternatives separated by " / " ("2 años / dos años"): any of them counts."""
+    """The term must start at a word start; it may end inside a word ("cerrad" finds "cerrada"). Spaces are ignored,
+    in the term and in the text ("1 %" finds "1%", "1,0%" finds "1,0 %"). Alternatives separated by " / "
+    ("2 años / dos años"): any of them counts."""
     vs = variants(text)
     for alt in (a.strip() for a in term.split(" / ")):
-        rx = re.compile(r"(?<![a-z0-9])" + re.escape(normalize(alt)))
+        rx = re.compile(r"(?<![a-z0-9])" + r"\s*".join(re.escape(ch) for ch in normalize(alt).replace(" ", "")))
         if alt and any(rx.search(v) for v in vs):
             return True
     return False

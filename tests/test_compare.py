@@ -141,3 +141,15 @@ def test_out_of_scope_needs_no_coverage_and_no_citation():
 def test_partial_row_expects_partial_coverage():
     c = check(row(type="partial"), "x", "x", [], [], "full", CORPUS)
     assert c.coverage_expected == "partial" and "coverage" in c.failed()
+
+
+@pytest.mark.parametrize("term, text, found", [
+    ("1 %", "pagan el 1% de sus ingresos", True),           # spaces are ignored (eval/README.md)
+    ("1,0%", "pagan el 1,0 % de sus ingresos", True),
+    ("10 %", "una tasa del 10%", True),
+    ("5 350", "la UIT es S/ 5350", True),
+    ("1 %", "una tasa del 21%", False),                      # still from a word start
+    ("1 %", "una tasa del 1,5%", False),
+])
+def test_spaces_are_ignored(term, text, found):
+    assert term_found(term, text) is found
