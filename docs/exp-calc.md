@@ -148,3 +148,113 @@ corrida y no modifica la respuesta.
 2. El catálogo cerrado: escala del RMT y UIT a soles, sin límites de gastos.
 3. Fase 1 sola (solo la Q4) y la fase 2 después, como experimento aparte.
 4. El espacio `{calculo}` y la regla nueva en el prompt, que solo aplica cuando hay bloque.
+
+## Fase 2: preguntas sin monto (fase 2a aprobada)
+
+Escrito el 2026-12-17, con la fase 1 adoptada (calc-phase1: ✅ 12 · ⚠️ 1 · ❌ 5). Aprobada la fase 2a con las 4
+decisiones, con las fuentes fijadas por referencia y no por `chunk_id`.
+
+### Por qué no llega hoy la escala a la Q2 ni a la Q16
+
+Puesto de cada chunk en cada etapa (búsqueda densa exacta sobre 297 chunks → 50 candidatos → reranker → top-10 con
+tope de 4 por documento y hasta 2 extras). «Rerank /297» es el puesto que tendría si el reranker viera todos los
+chunks, no solo los 50 candidatos.
+
+| Pregunta | Chunk | Qué trae | Denso /297 | Rerank /50 | Rerank /297 | En el contexto |
+|---|---|---|---|---|---|---|
+| Q2 | `dl1269-0007` | escala anual (art. 5) | 21 | 34 | 72 | no |
+| Q2 | `carpeta-rmt-0006` | tabla de la escala anual | 32 | 38 | 86 | no |
+| Q2 | `carpeta-rmt-0005` | tabla de los pagos mensuales (1 %) | 38 | 24 | 47 | no |
+| Q2 | `dl1269-0008` | pagos a cuenta (art. 6) | 8 | 13 | 17 | no |
+| Q2 | `cartilla-2025-0001` | UIT 2025 | 96 | — | 132 | no |
+| Q16 | `dl1269-0007` | escala anual (art. 5) | 42 | 37 | 87 | no |
+| Q16 | `carpeta-rmt-0006` | tabla de la escala anual | 21 | 38 | 88 | no |
+| Q16 | `carpeta-rmt-0005` | tabla de los pagos mensuales | 40 | 41 | 100 | no |
+| Q16 | `cartilla-2025-0001` | UIT 2025 | 153 | — | 198 | no |
+
+- **Las fuentes de la escala sí entran a los 50 candidatos** (puesto denso 21 a 42); **es el reranker el que las deja
+  fuera** (puestos 24 a 41 de 50, y el top-10 se corta en 10).
+- **Ampliar los candidatos no lo arregla:** con los 297 chunks, el reranker las pone aún más abajo (47 a 100).
+- **Con otros ajustes de la búsqueda tampoco.** El reescritor de consultas ya se probó y se descartó (bitácora 16/12
+  (2) y (5)): tradujo el vocabulario, pero hizo perder la fuente de la Q12.
+- **La UIT nunca es candidata** en estas dos preguntas: no hablan de la UIT.
+- **El contexto final** se llena con chunks sobre suspensión de pagos, regímenes, plazos y libros: temas vecinos que
+  el reranker prefiere a una tabla corta de tasas.
+
+### Qué es y qué no es
+
+**Esto es fijar las fuentes del dato central, no una mejora de la recuperación.** Para un tipo de pregunta reconocido
+por reglas, el sistema pone en el contexto las fuentes de las tasas, pase lo que pase en la búsqueda. La búsqueda y el
+reranker no cambian, y las preguntas que el detector no reconoce siguen igual. **La solución general sigue siendo el
+enriquecimiento de chunks** (pendiente #5 de la bitácora 16/12 (17)): que una tabla corta de tasas lleve el
+vocabulario con el que se pregunta por ella.
+
+### Propuesta: el mismo mecanismo que la fase 1, sin cálculo
+
+Un detector por reglas reconoce las preguntas por **cuánto se paga o qué tasa/porcentaje se paga** en el RMT, **sin
+monto**, y agrega al contexto, si no están, los chunks fuente de las tasas. No hay cuenta que hacer.
+
+Las fuentes se fijan **por referencia**, como las fuentes esperadas del dev-set, y no por `chunk_id`. Cada una lleva
+el patrón del dato que debe traer, para elegir entre los chunks de esa referencia el que lo trae:
+
+| Qué se agrega | Referencia | Dato que debe traer | Hoy resuelve a | Para qué |
+|---|---|---|---|---|
+| Tabla de la escala anual (10 % hasta 15 UIT, 29,5 % el exceso) | `Carpeta RMT p. 3` | «Hasta 15 UIT \| 10%» | `carpeta-rmt-0006` (111 tokens) | lo que falta en Q2 y Q16 |
+| Artículo de la escala | `DL 1269 art. 5` | «Hasta 15 UIT \| 10%» | `dl1269-0007` | fuente normativa |
+| Tabla de los pagos mensuales (1 % hasta 300 UIT; coeficiente o 1,5 %) | `Carpeta RMT p. 3` | «Hasta 300 UIT \| 1%» | `carpeta-rmt-0005` (117 tokens) | lo mensual de la Q2 |
+
+- **Resolución:** la misma de las fuentes esperadas (`find`, que pasa de `eval/compare.py` a `src/refs.py` para que
+  `src/` no dependa de `eval/`), sobre los chunks del índice. De los chunks de la referencia se toma el que trae el
+  dato.
+- **`report_chunks` falla** si una referencia resuelve a ningún chunk con su dato, o a más de uno. Si el chunking
+  cambia y el dato pasa a otro chunk, la fuente lo sigue; si el dato desaparece o queda ambiguo, falla.
+- **Los parámetros de la fase 1 siguen fijados por `chunk_id`.** Pasarlos a referencias sería otro cambio, aparte.
+
+- **Solo chunks, sin bloque (fase 2a).** El diagnóstico es de recuperación: falta el dato, no la cuenta. Se prueba
+  primero solo eso, una variable a la vez. Si con los chunks en el contexto la respuesta sigue omitiendo el 29,5 %,
+  la fase 2b agrega un bloque con las tasas, como en la fase 1.
+- **La UIT no se agrega:** sin monto, la respuesta esperada da las tasas en UIT y no necesita convertirlas a soles.
+- **Prioridad:** si se activa la fase 1 (hay monto de renta neta), la fase 2 no se activa. Así la Q4 no cambia.
+- **Los chunks se agregan al final del contexto**, igual que en la fase 1, con su CITA normal.
+
+### Detector de la fase 2 (reglas, sin LLM)
+
+- **Se activa si** la pregunta pregunta cuánto se paga o qué porcentaje o tasa se paga («cuánto pago», «cuánto se
+  paga», «qué %», «qué porcentaje», «qué tasa»), en relación con la SUNAT, el impuesto o la renta, y **no trae monto**.
+- **No se activa** con un monto, con otro régimen nombrado, ni con preguntas de plazos, libros, suspensión o cambio de
+  régimen.
+- **Activación esperada en el dev-set: solo Q2 y Q16.** Se verifica antes de correr el LLM, como en la fase 1. En
+  particular, **no la Q3** («¿cambia lo que pago cada mes?»), que ya es ✅ y no pregunta por una tasa.
+- **En el set ciego:** se informa en cuáles se activaría, sin correrlo.
+
+### Ampliación del catálogo que pido aprobar
+
+La fase 1 aprobó un catálogo de escala anual y UIT. La tabla de los **pagos mensuales** (`carpeta-rmt-0005`) es
+nueva: la necesita la Q2, que pide lo mensual y lo anual. Sin ella, la Q2 recibiría solo la mitad de lo que pide.
+
+### Comprobaciones y corrida
+
+- **Tests del detector** con paráfrasis inventadas: dentro (tasas sin monto) y fuera (con monto, plazos, libros,
+  suspensión, «¿cambia lo que pago…?»).
+- **Las referencias se verifican en `report_chunks`:** cada una debe resolver a exactamente un chunk con su dato.
+- **Antes de correr el LLM:** en qué preguntas del dev-set se activa el detector (deben ser solo Q2 y Q16; ni la Q3
+  ni la Q4) y en cuáles del set ciego se activaría, sin correrlo.
+- **Corrida `--label calc-phase2a --compare` calc-phase1:** solo pueden cambiar la Q2 y la Q16, y las otras 16 deben
+  dar el mismo sha256 de prompt.
+- **Límite conocido:** la Q16 también espera el IGV (18 %), que esta fase no agrega. En el mejor caso, la Q16 queda
+  con la escala y sin el IGV.
+
+### Riesgos
+
+- **Es una ruta fija, no una mejora de la búsqueda:** solo ayuda a preguntas que el detector reconoce. El set ciego
+  medirá si generaliza.
+- **El detector puede ajustarse demasiado a la redacción de Q2 y Q16:** se mitiga con paráfrasis en los tests y con
+  la activación sobre el set ciego.
+- **Más contexto en esas dos preguntas** (unos 230 a 500 tokens): lejos del límite de `num_ctx`.
+
+### Decisiones que pido (fase 2)
+
+1. Fase 2a: solo agregar los chunks, sin bloque; el bloque queda para una 2b si hace falta.
+2. Ampliar el catálogo con la tabla de los pagos mensuales (`carpeta-rmt-0005`).
+3. No agregar la UIT en las preguntas sin monto.
+4. Que la Q16 quede sin el IGV en esta fase.
