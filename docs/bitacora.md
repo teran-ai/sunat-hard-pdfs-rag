@@ -455,3 +455,13 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Lectura:** la Q16 ya tenía las tasas en el contexto; que responda no es mérito del arreglo, sino la misma inestabilidad de (12).
 - **Calificación (Carlos):** Q16 ❌ → ⚠️ (las mismas tasas que en calc-phase2a, sin el IGV). Total ✅ 12 · ⚠️ 3 · ❌ 3.
 - **Decisión:** definition-terms pasa a ser la referencia. Siguiente: la regla 3 del prompt (`exp/rule3`).
+
+## Jueves 17/12/2026 (14) · Regla 3 del prompt: descartada (exp/rule3)
+
+- **Diseño y criterio:** `docs/exp-rule3.md`, fijados en commits antes de correr. Un solo cambio: la regla 3, en `prompts/answer_es_rule3.txt`.
+- **Control:** con la regla actual, la Q16 da las tasas en las 2 perturbaciones; deja de ser objetivo.
+- **Corrida** (`--label rule3 --compare` definition-terms, Ollama 0.40.23): mismo contexto en 18 de 18; cambian 11 respuestas. Calificación pendiente (Carlos).
+- **Objetivo:** la Q7 se sigue negando, con la misma respuesta. La Q14, la Q15 y la Q18 también se niegan, como deben.
+- **Decisión según el criterio:** descartada. El default sigue siendo `answer_es.txt` y la referencia, definition-terms.
+- **Sensibilidad al prompt:** cambiar una regla movió 11 de 18 respuestas (12 de 18 con answer-prompt, el 16/12) sin mover la que se buscaba.
+- **Pista para la Q7:** solo respondió en answer-prompt, que también cambiaba la regla 7 (premisas falsas). Con la regla 3 sola no basta.

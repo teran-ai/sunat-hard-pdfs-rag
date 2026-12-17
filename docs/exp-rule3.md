@@ -94,3 +94,15 @@ una segunda redacción en este experimento.
    `eval/results/2026-12-17_1210_definition-terms.xlsx`, con Ollama 0.40.23. Mismo contexto en las 18.
 3. Si la Q7 responde, sus P1 y P2 con la variante. Las de la Q16, solo si sigue siendo objetivo.
 4. Carlos califica las filas que cambian; la decisión sale del criterio. El default no cambia sin su aprobación.
+
+## Resultado
+
+| Punto del criterio | Resultado |
+|---|---|
+| 1. Control: Q16 con la regla actual | da las tasas en P1 y en P2: deja de ser objetivo |
+| 2. Objetivo: la Q7 deja de negarse | **no:** misma negativa, palabra por palabra |
+| 3. Estabilidad de la Q7 | no se corre: la Q7 no respondió |
+| 4. Veto (a): Q14, Q15 y Q18 | no se activa: las tres se niegan igual |
+| 5. Veto (b): alguna ✅ empeora | pendiente de la calificación de Carlos |
+
+**La variante no cumple el objetivo principal, así que se descarta** sea cual sea la calificación. Sigue la regla actual.
