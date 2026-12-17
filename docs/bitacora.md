@@ -392,3 +392,28 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 
 - **Decisión (Carlos):** mask-p27 es la nueva referencia (✅ 11 · ⚠️ 2 · ❌ 5): regla de títulos, nombres de tablas enmascarados y Ollama 0.40.23.
 - `docs/exp-pii-masking.md` describe ahora la regla por estructura.
+
+## Jueves 17/12/2026 (7) · Cálculo por código, fase 1 (exp/calc-by-code)
+
+- **Diseño aprobado** (`docs/exp-calc.md`): antes del LLM, catálogo cerrado (escala del RMT y UIT a soles), solo fase 1, espacio `{calculo}` vacío sin cálculo. Rama con rebase sobre `main` tras la fusión del PR #16.
+- **Hallazgo previo:** la Q2 y la Q4 omiten el mismo tramo por causas distintas. Q4: generación (tiene la escala y la UIT en el contexto). Q2 y Q16: recuperación (no les llega ni el 29,5 % ni la UIT); quedan para la fase 2.
+- **Implementado:** detector por reglas, cálculo con `Decimal`, 4 parámetros con su chunk de origen (`report_chunks` falla si faltan) y el sha256 del prompt en el jsonl (commit aparte). Tests con montos inventados.
+- **Detector:** se activa solo en la Q4 del dev-set; en el set ciego, en ninguna (no se corrió).
+- **Corrida** (`--label calc-phase1 --compare` mask-p27): 128,9 s. Cambia solo la Q4; las otras 17 reciben el prompt idéntico byte a byte (sha256). La Q4 da S/ 13 851,25 con sus pasos y citas, y pasa todos sus chequeos (recall de citas 1,0). Calificación pendiente (Carlos).
+
+## Jueves 17/12/2026 (8) · calc-phase1: calificación y nueva referencia (exp/calc-by-code)
+
+- **Calificación (Carlos):** Q4 ⚠️ → ✅: la cuenta, las fuentes y el aviso final, correctos. Total ✅ 12 · ⚠️ 1 · ❌ 5.
+- **Decisión:** calc-phase1 pasa a ser el default y la nueva referencia. Se aprueba que el detector no se active con ingresos o ventas.
+- **Alcance:** el detector no se activa en ninguna pregunta del set ciego; mejora 1 de 33 preguntas (dev-set y set ciego).
+- **La Q2 y la Q16 siguen siendo un fallo de recuperación:** la escala y la UIT no llegan a su contexto. Siguiente: el diseño de la fase 2.
+
+## Jueves 17/12/2026 (9) · Fase 2a: fuentes fijadas de las tasas; calc-phase2a, nueva referencia (exp/calc-by-code)
+
+- **Qué es:** fijar las fuentes del dato central (tasas del RMT) en preguntas sin monto, no una mejora de la recuperación. El reranker las dejaba en los puestos 24 a 41 de 50. La solución general sigue siendo el enriquecimiento de chunks.
+- **Implementado:** fuentes por referencia (`Carpeta RMT p. 3`, `DL 1269 art. 5`) más el dato que deben traer, resueltas como las fuentes esperadas (`find`, ahora en `src/refs.py`); `report_chunks` falla si una resuelve a ninguno o a más de uno.
+- **Detector:** solo Q2 y Q16 del dev-set (no la Q3 ni la Q4); en el set ciego, en ninguna (no se corrió).
+- **Corrida** (`--label calc-phase2a --compare` calc-phase1, Ollama 0.40.23): cambian solo la Q2 y la Q16; las otras 16, mismo sha256 de prompt.
+- **Calificación (Carlos):** Q2 ❌ → ⚠️ (no dice que el 1 % va sobre los ingresos netos del mes) y Q16 ❌ → ⚠️ (falta el IGV 18 % y que grava ventas). 2 ❌ suben a ⚠️, 0 regresiones. Total ✅ 12 · ⚠️ 3 · ❌ 3.
+- **Decisión:** calc-phase2a pasa a ser el default y la nueva referencia.
+- **Comparador:** «1 %» no encontraba «1%» (falso negativo en la Q2). Ahora ignora los espacios, como dice `eval/README.md`; dev-set intacto.

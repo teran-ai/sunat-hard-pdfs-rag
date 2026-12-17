@@ -272,3 +272,18 @@ def test_search_passes_the_dense_search_to_every_query(monkeypatch):
     search("q", k=1, variants=["v"], extra_cap=None, dense="exact")
     search("q", k=1, ranking="rrf", extra_cap=None, dense="exact")
     assert seen == ["exact"] * 5
+
+
+def test_by_ids_returns_the_stored_chunks_in_the_given_order_with_score_zero(monkeypatch):
+    from src import search as search_mod
+
+    class Col:
+        def get(self, ids, include):
+            assert include == ["documents", "metadatas"]
+            data = {"b": ("texto b", {"doc": "B"}), "a": ("texto a", {"doc": "A"})}
+            got = [i for i in ("a", "b") if i in ids]           # Chroma does not keep the requested order
+            return {"ids": got, "documents": [data[i][0] for i in got], "metadatas": [data[i][1] for i in got]}
+    monkeypatch.setattr(search_mod, "_collection", lambda: Col())
+    assert search_mod.by_ids(["b", "zz", "a"]) == [
+        {"chunk_id": "b", "text": "texto b", "score": 0.0, "doc": "B"},
+        {"chunk_id": "a", "text": "texto a", "score": 0.0, "doc": "A"}]

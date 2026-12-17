@@ -18,6 +18,7 @@ import unicodedata
 import pdfplumber
 
 from src import config
+from src.calc import param_problems, source_problems
 from src.chunker import chunk_document
 from src.corpus import DOCS, by_num
 from src.doc_rules import RULES
@@ -178,6 +179,16 @@ def main() -> int:
     print(f"{'OK ' if not pii else 'ERR'} chunks with personal data left (DNI, RUC 10, listed names, name columns): {len(pii)}",
           *pii, sep="\n  ")
     failed |= bool(pii)
+
+    params = param_problems({c["chunk_id"]: c["text"] for c in chunks})
+    print(f"{'OK ' if not params else 'ERR'} calc parameters missing from their source chunk (src/calc.py): "
+          f"{len(params)}", *params, sep="\n  ")
+    failed |= bool(params)
+
+    sources = source_problems(chunks)
+    print(f"{'OK ' if not sources else 'ERR'} calc sources not resolved to exactly one chunk with their figure: "
+          f"{len(sources)}", *sources, sep="\n  ")
+    failed |= bool(sources)
 
     print("Scans vs digital original:")
     units = scan_units(chunks)
