@@ -10,7 +10,7 @@ verla no se cambia nada para mejorarla.
 | Pieza | Valor |
 |---|---|
 | Código | el commit de `main` con este plan y el cambio de `eval.run` ya fusionados, sin cambios locales |
-| Set ciego | `eval/blind-set.xlsx`, 15 filas marcadas `CONGELADO`; sha256 por anotar cuando estén marcadas |
+| Set ciego | `eval/blind-set.xlsx`, 15 filas marcadas `CONGELADO`; sha256 `8b7b3acf5532` |
 | Chunks e índice | sha256 de los chunks `335ad722ab04`, los de definition-terms |
 | Embeddings y reranker | bge-m3 `5617a9f61b` y bge-reranker-v2-m3 `953dc6f6f8`, max_length 512 |
 | Recuperación | coseno exacto, 50 candidatos, top-10, máximo 4 por documento y hasta 2 extra |
