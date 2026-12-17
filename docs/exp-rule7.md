@@ -1,7 +1,7 @@
-# Diseño: regla 7 del prompt, preguntas con una premisa falsa (propuesta, sin correr)
+# Diseño: regla 7 del prompt, preguntas con una premisa falsa
 
 Escrito el 2026-12-17, antes de correr el LLM. Referencia: definition-terms (✅ 12 · ⚠️ 3 · ❌ 3), prompt
-`prompts/answer_es.txt` sha256 `60d402780f4f`. Pendiente de la aprobación de Carlos.
+`prompts/answer_es.txt` sha256 `60d402780f4f`. Aprobado por Carlos el mismo día, con el control.
 
 ## Por qué
 
@@ -23,7 +23,7 @@ parte, así que esta regla no se aplica y queda la regla 3, la negativa.
 
 ## La variante (una sola)
 
-Cambia solo la regla 7; la regla 3 sigue siendo la actual. Iría en `prompts/answer_es_rule7.txt` (sha256 `678e48505911`).
+Cambia solo la regla 7; la regla 3 sigue siendo la actual. Está en `prompts/answer_es_rule7.txt` (sha256 `678e48505911`).
 
 ```
 7. Si los fragmentos tratan el tema de la pregunta, pero esta da por hecho un
@@ -62,15 +62,17 @@ fuente esperada; el resto del prompt queda idéntico byte a byte.
 Se acepta solo si cumple 1 y 2 y no hay ningún veto. Si falla el éxito, se descarta sin calificar. No se prueba una segunda
 redacción en este experimento.
 
-### Control propuesto (por decidir)
+### Control (aprobado, se corre primero)
 
-Correr también P1 y P2 con la regla actual. Si la Q7 cumpliera el éxito en alguna, la mejora no se podría atribuir a la
+P1 y P2 con la regla actual. Si la Q7 cumpliera el éxito en alguna, la mejora no se podría atribuir a la
 variante y no se aceptaría. Son 2 llamadas más al LLM.
 
-## Pasos, después de la aprobación
+La Q15 se revisa con especial atención: es la más expuesta a tomarse como premisa falsa.
+
+## Pasos
 
 1. Crear `prompts/answer_es_rule7.txt` y comprobar que solo cambia la regla 7.
-2. Si se aprueba, el control.
+2. El control: P1 y P2 de la Q7 con la regla actual.
 3. `eval.run --label rule7 --prompt prompts/answer_es_rule7.txt --compare` contra
    `eval/results/2026-12-17_1210_definition-terms.xlsx`, con Ollama 0.40.23. Mismo contexto en las 18.
 4. Si la Q7 cumple el éxito, sus P1 y P2 con la variante.
