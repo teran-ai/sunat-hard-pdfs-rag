@@ -24,3 +24,33 @@ considera que la versión `+cpu` instalada ya lo cumple:
 ```
 
 El modelo de embeddings y el reranker se cargan en las revisiones fijadas en `src/config.py`.
+
+## Resultados
+
+Calificados a mano con el mismo criterio en los dos sets: ✅ correcta, ⚠️ parcial, ❌ incorrecta. Una cita ausente o
+equivocada no cambia el veredicto; se cuenta aparte.
+
+| Set | n | ✅ | ⚠️ | ❌ |
+|---|---|---|---|---|
+| Set ciego, una sola corrida con el sistema congelado (2026-12-17) | 15 | 9 | 4 | 2 |
+| Dev-set, usado para ajustar el sistema | 18 | 12 | 3 | 3 |
+
+Set ciego por tipo:
+
+| Tipo | n | ✅ | ⚠️ | ❌ | Error de cita |
+|---|---|---|---|---|---|
+| calc | 1 | 0 | 1 | 0 | 0 |
+| false_premise | 1 | 1 | 0 | 0 | 0 |
+| guide | 4 | 2 | 2 | 0 | 1 |
+| norm | 4 | 3 | 0 | 1 | 0 |
+| out_of_scope | 2 | 2 | 0 | 0 | 0 |
+| partial | 2 | 0 | 1 | 1 | 0 |
+| table | 1 | 1 | 0 | 0 | 0 |
+| **total** | **15** | **9** | **4** | **2** | **1** |
+
+- **Fallo más grave (B3, `norm`):** la respuesta presenta como vigente un artículo derogado, aunque el fragmento que
+  recibió trae la derogación.
+- **Límites:** el set ciego se leyó para verificarlo y para diseñar el paso de cálculo, así que no es del todo ciego. n es
+  pequeño: los tipos con 1 o 2 filas no permiten conclusiones. Es una sola corrida de un sistema sensible a cambios
+  mínimos del prompt. Las preguntas no se publican.
+- Detalle: `docs/plan-blind-run.md`.
