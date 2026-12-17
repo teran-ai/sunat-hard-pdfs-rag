@@ -1,4 +1,4 @@
-# Diseño: enmascarado de datos personales en la ingesta (implementado)
+# Diseño: enmascarado de datos personales en la ingesta (implementado; ampliado el 2026-12-17)
 
 Escrito el 2026-12-16, después de la alerta de datos personales (`docs/bitacora.md`, 16/12 (9)). Implementado ese
 mismo día en `src/pii.py` (bitácora 16/12 (14)). Este documento no reproduce ningún dato: solo dice dónde están.
@@ -90,3 +90,28 @@ NAMES = {  # (doc_id, page): [(n_words, sha256 of the normalized name)]
   filas que cambien deben ser 0. Si alguna cambia, se busca la causa antes de adoptar.
 - **El meta de cada corrida ya registra el sha256 de `chunks.jsonl`**, así que queda constancia de qué corridas se
   hicieron con los datos enmascarados.
+
+## Ampliación del 2026-12-17: nombres en tablas, por estructura
+
+La auditoría del 16/12 buscó casos conocidos y no vio una segunda planilla de movilidad con nombres de trabajadores
+(Caso práctico #8, p. 4). Desde el 17/12 los nombres en tablas se detectan por la estructura de la tabla, sin lista
+(`src/pii.py`, `mask_table`; bitácora 17/12 (5)).
+
+| Dato | Detección | Reemplazo |
+|---|---|---|
+| Nombres en una tabla | columna cuyo encabezado (primera fila, como en `src/tables.to_markdown`) contiene «nombres y apellidos» o «apellidos y nombres» | `[NOMBRE]` en cada celda de esa columna |
+
+- **No se tocan:** las filas de resumen (TOTAL, TOTALES, SUBTOTAL), las celdas vacías, «razón social» (empresas, como
+  el RUC 20) ni un formulario etiqueta-valor de 2 columnas («Apellidos y nombres | valor»), cuyo valor va al lado y
+  no debajo.
+- **Dónde:** en `emit()`, después de `mask`. Se reemplaza en `table_rows` y en el texto, solo celdas markdown
+  completas (`| valor |`): las mismas palabras fuera de la tabla no cambian. Una tabla partida lleva todas sus filas
+  en `table_rows`, así que cada parte enmascara los nombres que muestra. Si queda una celda sin reemplazar en el
+  texto, la ingesta falla.
+- **Un solo marcador `[NOMBRE]`**, sin numerar: ninguna pregunta del dev-set necesita distinguir trabajadores.
+- **Comprobaciones:** tests con datos inventados (tabla con totales, singular y mayúsculas, tabla partida, razón
+  social, formulario, tabla sin columna de nombres); `report_chunks` falla si una columna de nombres conserva un
+  nombre; auditoría directa: 0 de 24 nombres en `chunks.jsonl` y en el índice.
+- **Qué cambió:** 3 chunks (`cartilla-2025-0059`, `cartilla-2025-0060`, `caso-rmt-0006`), con los mismos ids.
+  Corrida `mask-p27`: 0 de 18 respuestas cambian.
+- **La lista con hash se mantiene** para los nombres sueltos en el texto (Cartilla p. 28 y Caso práctico p. 2).
