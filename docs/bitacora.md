@@ -482,3 +482,11 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Decisión (Carlos):** se cierran los ajustes del prompt para este proyecto. Queda `answer_es.txt`.
 - **Por qué:** tres cambios de reglas (3 y 7 juntas, solo la 3, solo la 7) movieron 12, 11 y 10 respuestas de 18, y ninguno se adoptó. Seguir sería sobreajustar al dev-set.
 - **Siguiente:** el corte de `cartilla-2025-0016` (`fix/cartilla-0016`). Después, el set ciego, con el sistema cerrado y un plan de corrida aprobado antes.
+
+## Jueves 17/12/2026 (17) · `cartilla-2025-0016`, limitación conocida; plan del set ciego (fix/cartilla-0016)
+
+- **El corte:** el chunk termina en la frase que introduce una lista de requisitos, y el siguiente (`0017`) empieza en «a)» sin ella. Es el único de los 11 casos en que la frase no se repite.
+- **Causa:** la frase sola mide 20 tokens y cabría en el solapamiento (80), pero está unida a los dos párrafos anteriores (111 en total). El espacio entre ellos es 0,72 de la altura de línea y el umbral es 0,75.
+- **Decisión (Carlos):** limitación conocida. No se toca el umbral de 0,75.
+- **Candidato para después del set ciego:** si un chunk empieza con un ítem de lista y la frase de entrada no entró en el solapamiento, anteponérsela.
+- **Set ciego:** plan aprobado (`docs/plan-blind-run.md`). Sus resultados van a una carpeta ignorada por git; se publican solo los totales y la tabla por tipo. Las citas no cambian el veredicto, igual que en el dev-set: van en una columna aparte.
