@@ -27,6 +27,7 @@ import json
 from pathlib import Path
 import subprocess
 import time
+import urllib.request
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -74,6 +75,22 @@ def chunking_meta() -> str:
             f"{cfg.TABLE_CONTEXT_MAX_TOKENS} tokens (tokenizer {cfg.EMBEDDING_MODEL} @ {cfg.TOKENIZER_REVISION[:10]})")
 
 
+def _get_json(path: str) -> dict:
+    with urllib.request.urlopen(cfg.OLLAMA_URL + path, timeout=5) as resp:
+        return json.loads(resp.read())
+
+
+def ollama_meta(get=_get_json, model: str = cfg.LLM_MODEL) -> str:
+    """Ollama's version and the model's digest: the same weights can answer otherwise under another Ollama
+    (0.40.22 → 0.40.23 on 2026-12-17, docs/bitacora.md)."""
+    try:
+        version = get("/api/version")["version"]
+        digest = next((m["digest"] for m in get("/api/tags")["models"] if m.get("name") == model), None)
+    except (OSError, KeyError, ValueError) as e:
+        return f"unavailable ({type(e).__name__})"
+    return f"Ollama {version}, {model} digest {digest[:12] if digest else 'not found'}"
+
+
 def run_stem(label: str, now: datetime) -> str:
     """File name of a run without extension: <date>_<HHMM>_<label>, so two runs of one day never overwrite."""
     return f"{now:%Y-%m-%d_%H%M}_{label}"
@@ -99,6 +116,7 @@ def config_meta(label: str, k: int = cfg.TOP_K, num_ctx: int = cfg.LLM_NUM_CTX, 
                         f"original question weight {original_weight:g}") if rewrite else "off",
         "llm": f"{cfg.LLM_MODEL} (Ollama), temperature {cfg.LLM_TEMPERATURE}, seed {cfg.LLM_SEED}, "
                f"num_ctx {num_ctx}, think {cfg.LLM_THINK}",
+        "ollama": ollama_meta(),
         "prompt": f"{prompt_path.resolve().relative_to(cfg.ROOT).as_posix()} sha256 "
                   f"{hashlib.sha256(prompt).hexdigest()[:12]}",
         "chunking": chunking_meta(),

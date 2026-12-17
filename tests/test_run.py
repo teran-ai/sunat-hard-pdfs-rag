@@ -131,6 +131,18 @@ def test_rewrite_and_its_weight_are_options_of_one_run():
     assert not default.rewrite and default.original_weight == run_mod.cfg.REWRITE_ORIGINAL_WEIGHT
 
 
+def test_the_configuration_records_the_ollama_version_and_the_model_digest():
+    answers = {"/api/version": {"version": "9.9.9"},
+               "/api/tags": {"models": [{"name": "otro:1b", "digest": "f" * 64},
+                                        {"name": "modelo:7b", "digest": "abc123def456" + "0" * 52}]}}
+    assert run_mod.ollama_meta(answers.__getitem__, "modelo:7b") == "Ollama 9.9.9, modelo:7b digest abc123def456"
+    assert run_mod.ollama_meta(answers.__getitem__, "falta:1b") == "Ollama 9.9.9, falta:1b digest not found"
+
+    def down(path):
+        raise ConnectionRefusedError
+    assert run_mod.ollama_meta(down) == "unavailable (ConnectionRefusedError)"
+
+
 def test_the_configuration_records_multi_query_and_its_weight(monkeypatch):
     monkeypatch.setattr(run_mod, "git_commit", lambda: "abc")
     monkeypatch.setattr(run_mod.importlib.metadata, "version", lambda p: "1")

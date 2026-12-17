@@ -26,7 +26,7 @@ HF_HUB_OFFLINE=1 .venv/Scripts/python -m eval.run --label baseline
 
 Escribe `eval/runs/<fecha>_<HHMM>_<etiqueta>.jsonl` (no versionado) y `eval/results/<fecha>_<HHMM>_<etiqueta>.xlsx`
 (versionado; las corridas anteriores al 2026-12-16 no llevan `HHMM`). El veredicto (✅/⚠️/❌) y la nota se escriben a
-mano en la hoja `results`. La hoja `summary` guarda la configuración (modelos, recuperación, LLM, chunking, commit) y
+mano en la hoja `results`. La hoja `summary` guarda la configuración (modelos, recuperación, LLM, versión de Ollama y digest del modelo, chunking, commit) y
 los chequeos por tipo; la consola imprime los mismos chequeos al final de la corrida.
 
 `--base <calificada.xlsx>` (alias `--compare`) marca las respuestas que cambiaron frente a una corrida calificada y copia
