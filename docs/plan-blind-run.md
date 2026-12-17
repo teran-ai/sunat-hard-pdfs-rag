@@ -1,4 +1,4 @@
-# Plan de la corrida del set ciego (aprobado, sin correr)
+# Plan de la corrida del set ciego (aprobado, corrido)
 
 Escrito el 2026-12-17. Aprobado por Carlos el mismo día. La corrida es una sola, con el sistema cerrado. Este documento no reproduce preguntas, respuestas ni fuentes del set: solo número, tipo y conteos.
 
@@ -10,7 +10,7 @@ verla no se cambia nada para mejorarla.
 | Pieza | Valor |
 |---|---|
 | Código | el commit de `main` con este plan y el cambio de `eval.run` ya fusionados, sin cambios locales |
-| Set ciego | `eval/blind-set.xlsx`, 15 filas marcadas `CONGELADO`; sha256 por anotar cuando estén marcadas |
+| Set ciego | `eval/blind-set.xlsx`, 15 filas marcadas `CONGELADO`; sha256 `8b7b3acf5532` |
 | Chunks e índice | sha256 de los chunks `335ad722ab04`, los de definition-terms |
 | Embeddings y reranker | bge-m3 `5617a9f61b` y bge-reranker-v2-m3 `953dc6f6f8`, max_length 512 |
 | Recuperación | coseno exacto, 50 candidatos, top-10, máximo 4 por documento y hasta 2 extra |
@@ -87,3 +87,30 @@ Solo los totales y la tabla por tipo, con n visible, en la bitácora y en el REA
 - **Es una sola corrida** de un sistema sensible a cambios mínimos del prompt (la Q16, por ejemplo): una o dos filas podrían
   cambiar sin que el sistema sea mejor ni peor.
 - **Después deja de ser ciego.** Una mejora posterior necesita un set nuevo.
+
+## Resultado
+
+Corrida única el 2026-12-17 a las 13:43 (`--label blind`, commit `5d1f8c9`), con las 9 comprobaciones previas en verde:
+15 de 15 respuestas en 106,8 s, sin repeticiones. El prompt más largo usó 7 270 tokens. Calificación de Carlos.
+
+| Tipo | n | ✅ | ⚠️ | ❌ | Error de cita |
+|---|---|---|---|---|---|
+| calc | 1 | 0 | 1 | 0 | 0 |
+| false_premise | 1 | 1 | 0 | 0 | 0 |
+| guide | 4 | 2 | 2 | 0 | 1 |
+| norm | 4 | 3 | 0 | 1 | 0 |
+| out_of_scope | 2 | 2 | 0 | 0 | 0 |
+| partial | 2 | 0 | 1 | 1 | 0 |
+| table | 1 | 1 | 0 | 0 | 0 |
+| **total** | **15** | **9** | **4** | **2** | **1** |
+
+| Set | n | ✅ | ⚠️ | ❌ |
+|---|---|---|---|---|
+| Set ciego | 15 | 9 | 4 | 2 |
+| Dev-set (definition-terms), usado para ajustar y con otra mezcla de tipos | 18 | 12 | 3 | 3 |
+
+**El fallo más grave, B3 (`norm`):** presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la
+derogación. Es un fallo de generación: el dato correcto estaba en el contexto y la respuesta afirma lo contrario.
+
+Los límites de arriba se mantienen: el set no es del todo ciego, n es pequeño (los tipos con 1 o 2 filas no permiten
+conclusiones) y es una sola corrida. Desde ahora el set deja de ser ciego.

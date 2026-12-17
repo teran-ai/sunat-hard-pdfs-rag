@@ -23,3 +23,33 @@ installed `+cpu` build as satisfying it:
 ```
 
 The embedding model and the reranker are read at the revisions pinned in `src/config.py`.
+
+## Results
+
+Hand-graded with the same criterion on both sets: ✅ correct, ⚠️ partial, ❌ wrong. A missing or wrong citation does not
+change the verdict; it is counted apart.
+
+| Set | n | ✅ | ⚠️ | ❌ |
+|---|---|---|---|---|
+| Blind set, run once with the system frozen (2026-12-17) | 15 | 9 | 4 | 2 |
+| Dev set, used to tune the system | 18 | 12 | 3 | 3 |
+
+Blind set by type:
+
+| Type | n | ✅ | ⚠️ | ❌ | Citation error |
+|---|---|---|---|---|---|
+| calc | 1 | 0 | 1 | 0 | 0 |
+| false_premise | 1 | 1 | 0 | 0 | 0 |
+| guide | 4 | 2 | 2 | 0 | 1 |
+| norm | 4 | 3 | 0 | 1 | 0 |
+| out_of_scope | 2 | 2 | 0 | 0 | 0 |
+| partial | 2 | 0 | 1 | 1 | 0 |
+| table | 1 | 1 | 0 | 0 | 0 |
+| **total** | **15** | **9** | **4** | **2** | **1** |
+
+- **Most serious failure (B3, `norm`):** the answer presents a repealed article as in force, although the passage it
+  received states the repeal.
+- **Limits:** the blind set was read to verify it and to design the calculation step, so it is not fully blind. n is
+  small: types with 1 or 2 rows support no conclusion. It is a single run of a system that is sensitive to small prompt
+  changes. The questions are not published.
+- Details: `docs/plan-blind-run.md` (in Spanish).

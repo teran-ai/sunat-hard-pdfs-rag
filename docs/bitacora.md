@@ -490,3 +490,11 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Decisión (Carlos):** limitación conocida. No se toca el umbral de 0,75.
 - **Candidato para después del set ciego:** si un chunk empieza con un ítem de lista y la frase de entrada no entró en el solapamiento, anteponérsela.
 - **Set ciego:** plan aprobado (`docs/plan-blind-run.md`). Sus resultados van a una carpeta ignorada por git; se publican solo los totales y la tabla por tipo. Las citas no cambian el veredicto, igual que en el dev-set: van en una columna aparte.
+
+## Jueves 17/12/2026 (18) · Set ciego: corrida única y calificación (eval/blind-run)
+
+- **Corrida** (`--label blind --questions eval/blind-set.xlsx`, commit `5d1f8c9`): las 9 comprobaciones previas en verde; 15 de 15 respuestas en 106,8 s, sin repeticiones. Resultados en `eval/blind-results/`, sin versionar.
+- **Calificación (Carlos), mismo criterio que el dev-set:** ✅ 9 · ⚠️ 4 · ❌ 2 de 15; 1 error de cita, anotado aparte. Dev-set: ✅ 12 · ⚠️ 3 · ❌ 3 de 18.
+- **Por tipo:** `norm` 3 · 0 · 1; `guide` 2 · 2 · 0; `partial` 0 · 1 · 1; `out_of_scope` 2 · 0 · 0; `calc`, `false_premise` y `table`, una fila cada uno. Tabla completa en `docs/plan-blind-run.md`.
+- **Fallo más grave, B3 (`norm`):** presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la derogación. Es de generación, no de recuperación.
+- **Límites:** el set no es del todo ciego (se leyó para verificarlo y para el diseño del cálculo); n pequeño, sin conclusiones de los tipos con 1 o 2 filas; una sola corrida. Desde ahora deja de ser ciego.
