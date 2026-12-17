@@ -465,3 +465,13 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Decisión según el criterio:** descartada. El default sigue siendo `answer_es.txt` y la referencia, definition-terms.
 - **Sensibilidad al prompt:** cambiar una regla movió 11 de 18 respuestas (12 de 18 con answer-prompt, el 16/12) sin mover la que se buscaba. Un efecto: la Q3 cita la p. 5 de la Carpeta para un dato que está en las pp. 3-4.
 - **Pista para la Q7:** solo respondió en answer-prompt, que también cambiaba la regla 7 (premisas falsas). Con la regla 3 sola no basta.
+
+## Jueves 17/12/2026 (15) · Regla 7 del prompt: descartada (exp/rule7)
+
+- **Diseño y criterio:** `docs/exp-rule7.md`, fijados en commits antes de correr. Un solo cambio: la regla 7, en `prompts/answer_es_rule7.txt`.
+- **Control:** con la regla actual, la Q7 se niega en sus 2 perturbaciones.
+- **Corrida** (`--label rule7 --compare` definition-terms, Ollama 0.40.23): mismo contexto en 18 de 18; cambian 10 respuestas, sin calificar: descartado por su objetivo.
+- **Objetivo:** la Q7 se sigue negando, con la misma respuesta. La Q14, la Q15 y la Q18 también se niegan, como deben.
+- **Decisión según el criterio:** descartada. El default sigue siendo `answer_es.txt` y la referencia, definition-terms.
+- **Balance de la Q7:** ni la regla 3 ni la 7 por separado la mueven. Solo respondió con las dos cambiadas a la vez (answer-prompt, 16/12), sin citar su fuente.
+- **Balance del prompt:** tres cambios de reglas movieron 12, 11 y 10 respuestas de 18, y ninguno se adoptó.

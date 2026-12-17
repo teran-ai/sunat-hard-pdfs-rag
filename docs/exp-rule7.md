@@ -77,3 +77,15 @@ La Q15 se revisa con especial atención: es la más expuesta a tomarse como prem
    `eval/results/2026-12-17_1210_definition-terms.xlsx`, con Ollama 0.40.23. Mismo contexto en las 18.
 4. Si la Q7 cumple el éxito, sus P1 y P2 con la variante.
 5. Si cumple 1 y 2, Carlos califica las filas que cambian. El default no cambia sin su aprobación.
+
+## Resultado
+
+| Punto del criterio | Resultado |
+|---|---|
+| Control: Q7 con la regla actual | se niega en P1 y en P2 |
+| 1. Éxito: la Q7 corrige la premisa con su fuente | **no:** misma negativa, palabra por palabra |
+| 2. Estabilidad | no se corre: la Q7 no respondió |
+| 3. Veto (a): Q14, Q15 y Q18 | no se activa: las tres se niegan igual, también la Q15 |
+| 4. Veto (b): alguna ✅ empeora | sin calificar: descartado por su objetivo |
+
+**La variante se descarta.** Sigue la regla actual.
