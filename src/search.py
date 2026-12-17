@@ -11,10 +11,13 @@ from functools import lru_cache
 
 import numpy as np
 
-from src.config import (COLLECTION, DENSE_SEARCH, DENSE_SEARCHES, EMBEDDING_MODEL, EMBEDDING_REVISION, EXTRA_CAP,
+from src.config import (COLLECTION, COLLECTION_ENRICHED, DENSE_SEARCH, DENSE_SEARCHES, EMBEDDING_MODEL,
+                        EMBEDDING_REVISION, ENRICHED_INDEX, EXTRA_CAP,
                         MAX_EXTRA_CHUNKS, MAX_PER_DOC, RANKING, RANKINGS, RERANK_CANDIDATES, RERANKER_MAX_LENGTH, RERANKER_MODEL, RERANKER_REVISION,
                         REWRITE_ORIGINAL_WEIGHT, RRF_K, TOP_K, embedding_device)
-from src.index import open_collection
+from src.index import INDEXED_TEXT, open_collection
+
+_active = COLLECTION_ENRICHED if ENRICHED_INDEX else COLLECTION
 
 
 def _model_kwargs() -> dict:
@@ -45,7 +48,20 @@ def _reranker():
 
 @lru_cache(maxsize=1)
 def _collection():
-    return open_collection(COLLECTION)
+    return open_collection(_active)
+
+
+def use_index(enriched: bool) -> None:
+    """Switch this process to the enriched collection or back to the default one (to measure both)."""
+    global _active
+    _active = COLLECTION_ENRICHED if enriched else COLLECTION
+    _collection.cache_clear()
+    _stored.cache_clear()
+
+
+def _hit(cid: str, text: str, score: float, meta: dict) -> dict:
+    """A search hit: the original text and the metadata, without the enriched text (the LLM must never see it)."""
+    return {"chunk_id": cid, "text": text, "score": score, **{k: v for k, v in meta.items() if k != INDEXED_TEXT}}
 
 
 @lru_cache(maxsize=1)
@@ -60,14 +76,14 @@ def _stored() -> tuple[list[str], list[str], list[dict], np.ndarray]:
 def stored_chunks() -> list[dict]:
     """Every chunk of the index, shaped like search hits with score 0.0 (to resolve references, src/refs.py)."""
     ids, docs, metas, _ = _stored()
-    return [{"chunk_id": cid, "text": doc, "score": 0.0, **meta} for cid, doc, meta in zip(ids, docs, metas)]
+    return [_hit(cid, doc, 0.0, meta) for cid, doc, meta in zip(ids, docs, metas)]
 
 
 def by_ids(chunk_ids: list[str]) -> list[dict]:
     """Stored chunks by id, in the given order, shaped like search hits (score 0.0: not retrieved, added on purpose)."""
     got = _collection().get(ids=list(chunk_ids), include=["documents", "metadatas"])
     found = {cid: (doc, meta) for cid, doc, meta in zip(got["ids"], got["documents"], got["metadatas"])}
-    return [{"chunk_id": cid, "text": found[cid][0], "score": 0.0, **found[cid][1]} for cid in chunk_ids if cid in found]
+    return [_hit(cid, found[cid][0], 0.0, found[cid][1]) for cid in chunk_ids if cid in found]
 
 
 def _exact(query: list[float], n: int) -> dict:
@@ -150,12 +166,11 @@ def _ranked(question: str, n: int, rerank: bool, dense: str = DENSE_SEARCH) -> l
         raise ValueError(f"dense={dense!r}, expected one of {DENSE_SEARCHES}")
     vector = _embedder().encode([question], normalize_embeddings=True).tolist()
     res = _exact(vector[0], n) if dense == "exact" else _collection().query(query_embeddings=vector, n_results=n)
-    hits = [
-        {"chunk_id": cid, "text": doc, "score": 1 - dist, **meta}
-        for cid, doc, dist, meta in zip(res["ids"][0], res["documents"][0], res["distances"][0], res["metadatas"][0])
-    ]
+    docs, metas = res["documents"][0], res["metadatas"][0]
+    hits = [_hit(cid, doc, 1 - dist, meta) for cid, doc, dist, meta in zip(res["ids"][0], docs, res["distances"][0], metas)]
     if rerank:
-        scores = _reranker().predict([(question, h["text"]) for h in hits])
+        # the enriched text when the index has it, else the chunk text
+        scores = _reranker().predict([(question, meta.get(INDEXED_TEXT, doc)) for doc, meta in zip(docs, metas)])
         for h, s in zip(hits, scores):
             h["score"] = float(s)
         hits.sort(key=lambda h: h["score"], reverse=True)
