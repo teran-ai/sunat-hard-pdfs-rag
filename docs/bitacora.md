@@ -407,3 +407,13 @@ Qué se hizo, qué se decidió y qué quedó pendiente cada día de trabajo.
 - **Decisión:** calc-phase1 pasa a ser el default y la nueva referencia. Se aprueba que el detector no se active con ingresos o ventas.
 - **Alcance:** el detector no se activa en ninguna pregunta del set ciego; mejora 1 de 33 preguntas (dev-set y set ciego).
 - **La Q2 y la Q16 siguen siendo un fallo de recuperación:** la escala y la UIT no llegan a su contexto. Siguiente: el diseño de la fase 2.
+
+## Jueves 17/12/2026 (9) · Fase 2a: fuentes fijadas de las tasas; calc-phase2a, nueva referencia (exp/calc-by-code)
+
+- **Qué es:** fijar las fuentes del dato central (tasas del RMT) en preguntas sin monto, no una mejora de la recuperación. El reranker las dejaba en los puestos 24 a 41 de 50. La solución general sigue siendo el enriquecimiento de chunks.
+- **Implementado:** fuentes por referencia (`Carpeta RMT p. 3`, `DL 1269 art. 5`) más el dato que deben traer, resueltas como las fuentes esperadas (`find`, ahora en `src/refs.py`); `report_chunks` falla si una resuelve a ninguno o a más de uno.
+- **Detector:** solo Q2 y Q16 del dev-set (no la Q3 ni la Q4); en el set ciego, en ninguna (no se corrió).
+- **Corrida** (`--label calc-phase2a --compare` calc-phase1, Ollama 0.40.23): cambian solo la Q2 y la Q16; las otras 16, mismo sha256 de prompt.
+- **Calificación (Carlos):** Q2 ❌ → ⚠️ (no dice que el 1 % va sobre los ingresos netos del mes) y Q16 ❌ → ⚠️ (falta el IGV 18 % y que grava ventas). 2 ❌ suben a ⚠️, 0 regresiones. Total ✅ 12 · ⚠️ 3 · ❌ 3.
+- **Decisión:** calc-phase2a pasa a ser el default y la nueva referencia.
+- **Comparador:** «1 %» no encontraba «1%» (falso negativo en la Q2). Ahora ignora los espacios, como dice `eval/README.md`; dev-set intacto.
