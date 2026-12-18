@@ -59,6 +59,7 @@ export function ProblemCard({ problem: p, docs, num }: { problem: Problem; docs:
           {docs.map((d) => (
             <li key={d.num}>
               #{d.num}: <ExternalLink href={d.url}>{d.title}</ExternalLink>
+              {d.scanned && " · escaneado de prueba, hecho desde este original"}
             </li>
           ))}
         </ul>

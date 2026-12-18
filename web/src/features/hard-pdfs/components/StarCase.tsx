@@ -124,7 +124,11 @@ export function StarCase({ star, rows, doc }: { star: StarCaseData; rows: StarRo
       </ul>
       <p className="measure text-muted mt-5 text-sm leading-relaxed">
         La primera respuesta reconoce que no tiene la fecha. La segunda es peor: da un día equivocado, con su cita, y
-        parece correcta. Documento: <ExternalLink href={doc.url}>{doc.title}</ExternalLink>.
+        parece correcta.
+      </p>
+      <p className="measure mt-3 text-sm leading-relaxed text-muted">
+        El escaneado es de prueba: se hizo desde el PDF oficial, con ruido, desenfoque y rotación, para poder medir
+        cuánto pierde el OCR. El original: <ExternalLink href={doc.url}>{doc.title}</ExternalLink>.
       </p>
     </Section>
   );
