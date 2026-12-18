@@ -1,0 +1,70 @@
+# Sitio público
+
+[English version](README.md) · [README del proyecto](../README.es.md)
+
+Sitio estático del RAG sobre PDF difíciles de la SUNAT: las preguntas de evaluación con sus respuestas, citas, fragmentos
+recuperados y veredicto, y en qué capa se perdió cada fallo.
+
+Las respuestas se generaron antes, con el RAG corriendo en local. Aquí no se consulta ningún modelo y no hay backend, base
+de datos ni variables de entorno.
+
+## Páginas
+
+| Ruta | Contenido |
+|---|---|
+| `/` | Qué es, las cifras de los tres sets por separado y en qué capa se pierde cada respuesta |
+| `/pdf-dificiles/` | El cronograma escaneado (Q11 de los dos sets) y cada problema de lectura, antes y después |
+| `/preguntas/` | Las 40 preguntas, con búsqueda y filtros por set, veredicto, tipo y capa del fallo |
+| `/preguntas/[key]/` | Una pregunta (`dev-11`, `demo-11`): respuesta, citas, fragmentos, veredicto y nota |
+| `/evaluacion/` | Los tres sets, cada uno con su advertencia, por tipo y por capa |
+| `/experimentos/` | Los cambios probados, adoptados y descartados, con su causa |
+| `/pipeline/` | Del PDF a la respuesta, con modelos, parámetros y documentos |
+
+## Inicio rápido
+
+Node.js 24 y pnpm 11. No hacen falta Python, Ollama ni una GPU. El build descarga las tipografías de Google Fonts, así que
+necesita conexión.
+
+```bash
+cd web
+pnpm install
+pnpm dev          # http://localhost:3000
+```
+
+| Comando | Qué hace |
+|---|---|
+| `pnpm build` | Valida `data/` y escribe el sitio en `out/` |
+| `pnpm preview` | Sirve `out/` en local (primero `pnpm build`) |
+| `pnpm typecheck` · `pnpm lint` · `pnpm test` | Tipos, ESLint y Vitest |
+
+## Datos
+
+`data/*.json` lo escribe `scripts/export_web.py` desde los Excel calificados, sin LLM. **Nunca se edita a mano.** Desde la
+raíz del repo:
+
+```bash
+.venv/Scripts/python -m scripts.export_web          # escribe web/data/
+.venv/Scripts/python -m scripts.export_web --check  # solo comprueba
+```
+
+- **Contrato:** `src/shared/data/schema.ts` refleja lo que escribe el exportador; los dos se cambian juntos. Si un archivo no
+  lo cumple, o los datos no cuadran entre sí, falla el build.
+- **Set ciego:** solo sus cifras y la frase sobre B3 del README. Los tres sets nunca se suman.
+- **Guías:** extractos de hasta 300 caracteres con enlace al PDF oficial. Las normas van completas.
+- **Escaneados:** son de prueba, hechos desde el PDF oficial. El sitio lo dice donde aparecen.
+
+## Imagen al compartir e iconos
+
+`node scripts/brand-images.mjs` los vuelve a crear desde los datos. Necesita Google Chrome y conexión.
+
+## Arquitectura
+
+`src/app/` tiene las rutas, `src/features/` una carpeta por página y `src/shared/` los datos, el diseño y las funciones
+puras. Dependencias: `app → features → shared`. Las reglas completas están en [`CLAUDE.md`](CLAUDE.md).
+
+## Despliegue
+
+Vercel, con **Root Directory = `web`** y sin variables de entorno. La dirección pública y `repoPublic`, que muestra el
+enlace a GitHub en el pie, están en `src/shared/config/site.ts`. Hoy `repoPublic` es `false`: el repo es privado.
+
+Los textos de `data/` pertenecen a sus emisores. Este no es un sitio oficial de la SUNAT.
