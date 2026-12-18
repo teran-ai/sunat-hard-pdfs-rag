@@ -70,7 +70,12 @@ como opción apagada y anotado en la bitácora.
 - **Piso de ruido:** la misma corrida repetida cambió 0 de 18 respuestas. Sin esa medida no se puede saber si un
   cambio viene del experimento o del azar.
 - **Calificar solo lo que cambia:** `--compare` copia el veredicto de las filas iguales.
-- **Evolución:** base 8 · 4 · 6 → A 10 · 2 · 6 → above_far **11 · 2 · 5** (✅ · ⚠️ · ❌).
+- **Evolución (✅ · ⚠️ · ❌):** base 8 · 4 · 6 → A 10 · 2 · 6 → above_far 11 · 2 · 5 → calc-phase1 12 · 1 · 5 → calc-phase2a
+  12 · 3 · 3 → table-notes 12 · 2 · 4 → definition-terms **12 · 3 · 3**, la referencia final.
+- **Cálculo por código** (`docs/exp-calc.md`): si la pregunta trae una renta neta, el código calcula el impuesto antes del
+  LLM (fase 1: Q4 ⚠️ → ✅); si pide las tasas sin monto, fija sus fuentes en el contexto (fase 2a: Q2 y Q16 ❌ → ⚠️). Se
+  adoptó porque solo cambiaron esas tres, sin regresiones y con el mismo prompt en las demás. Es una ruta fija, no una
+  mejora de la búsqueda: no se activa en ninguna pregunta del set ciego.
 
 ## 6. Diagnóstico por capas y experimentos de recuperación
 
@@ -78,6 +83,10 @@ como opción apagada y anotado en la bitácora.
   - 4 se pierden en el reranker (Q2, Q4, Q8, Q16);
   - 2 fallan en la generación con la fuente en el contexto (Q7, Q13);
   - 1 falla en la extracción (Q11).
+- **La Q13, dos capas en orden:** en la base, el reranker dejaba fuera su fuente; el top-10 la metió en el contexto, en el
+  puesto 10. Desde entonces falla la generación: se negó en las 17 corridas que la tenían, también en la única que la subió
+  al puesto 3 (`query-rewrite-w2`). La bitácora lo llamó «problema de contexto» por el puesto bajo, pero subirla no bastó.
+  El enriquecimiento la llevó del 11 al 1 sin correr el LLM, así que no dice si habría respondido.
 - **El patrón de las 4 de recuperación:** el dueño de pyme pregunta «cuánto pago» o «% de mis ganancias», y la norma
   dice «tasa» o «renta neta». La búsqueda densa sí las encuentra entre los 50 candidatos; es el reranker el que las
   baja.
