@@ -507,3 +507,13 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Q4 y Q12, `OK; OTRA_PAGINA`:** la primera cita está en su página; la segunda es de un documento que no figura en `expected_sources` (Q4: Caso práctico p. 12; Q12: Cartilla p. 4).
 - **Duda abierta:** ¿la fuente perdida en el diagnóstico de la Q4 y la Q12 era una fuente que faltaba en `expected_sources`? Lo anotado como perdido fue la Cartilla p. 3 (Q4) y la Carpeta p. 15-16 (Q12).
 - **Sin conclusión todavía:** se revisa al cerrar.
+
+## Viernes 18/12/2026 (2) · Set de demo: corrida única y calificación (eval/demo-set)
+
+- **Corrida** (`--label demo --questions eval/demo-set.xlsx`, commit `4434e51`): comprobaciones previas en verde; 22 de 22 respuestas en 113,5 s, sin errores ni repeticiones. Resultados en `eval/demo-results/`.
+- **Calificación (Carlos):** ✅ 17 · ⚠️ 1 · ❌ 4 de 22. No es ciego: no se suma al dev-set ni al set ciego.
+- **Por tipo (✅ · ⚠️ · ❌):** `guide` 5 · 0 · 0; `norm` 4 · 0 · 0; `table` 2 · 0 · 1; `calc` 1 · 0 · 1; `cross_doc` 1 · 0 · 1; `partial` 2 · 0 · 0; `false_premise` 0 · 1 · 1; `out_of_scope` 2 · 0 · 0.
+- **Por capa:** generación 3 (Q14, Q19, Q20); extracción 1 (Q11: el OCR perdió la cabecera de dígitos del #5, como en la Q11 del dev-set); recuperación 1 (Q15: no llegó el art. 9 del D. Leg. 1269; además, no usó el art. 8 del reglamento, que sí llegó).
+- **La generación es la capa débil:** en 4 de 5 fallos la fuente estaba en el contexto (todos menos la Q15, que tenía una de dos). En la Q11 estaba, pero ilegible por el OCR.
+- **Patrón, premisas falsas:** la Q19 y la Q7 del dev-set se niegan; la Q20 acepta la premisa. Las tres tenían la fuente en el contexto.
+- **Q2:** la `expected_answer` pedía de más (las formas de pago). Anotado, sin cambiarla. **Q8:** correcta pero larga; el estilo queda fuera del criterio.
