@@ -10,6 +10,7 @@ modifica mientras corren los experimentos.
 | `expected_sources` | `;` entre fuentes, ` / ` entre alternativas que cuentan como una sola: `DL 1269 art. 5`, `Carpeta RMT p. 3`, `Carpeta RMT p. 15-16`, `RS 281-2022 Anexo I` (el documento entero). `eval.compare.find` las resuelve a chunks |
 | `evidence` | Cita de máximo 2 líneas, con documento y página, que respalda la respuesta esperada (el único lugar con extractos) |
 | `must_say`, `must_not_say` | Términos separados por ` \| `; las alternativas dentro de un término, por ` / ` |
+| `evidence_check` | Solo en `demo-set.xlsx`: la llena `scripts.check_evidence` (`OK`, `OTRA_PAGINA:<n>`, `NO_ENCONTRADA`). Dice si la cita está en la página citada; no es un veredicto |
 
 ## Reglas del comparador (`eval/compare.py`)
 
