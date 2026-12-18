@@ -91,7 +91,7 @@ El mismo logo y menú del primer proyecto; colores, tipografía y motivo propios
 
 ## Imagen al compartir e iconos
 
-`node scripts/brand-images.mjs` los vuelve a crear desde los datos. Necesita Google Chrome y conexión.
+`node scripts/brand-images.mjs` los vuelve a crear desde los datos, con los colores de `globals.css`. Necesita Google Chrome y conexión.
 
 ## Arquitectura
 
