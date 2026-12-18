@@ -532,5 +532,5 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 
 - **Por qué:** el sitio heredó tal cual el estilo del proyecto 1 y se sentía repetido y sin imágenes. Decisión (Carlos): misma marca, motivo propio.
 - **Cambios:** cuadrícula de cronograma en lugar de la celosía andina; caso estrella animado en la portada y en `/pdf-dificiles/` (el OCR pierde la cabecera, luego se marcan la fecha respondida y la correcta); un pictograma SVG por problema; tarjetas y barras que se asientan al hacer scroll en el resto.
-- **Imágenes:** dibujadas en SVG, sin recortes de los escaneos ni cifras escritas a mano. Carlos autorizó capturas del escaneo sintético para la portada; quedan para después de revisar esta versión.
+- **Imágenes:** dibujadas en SVG, sin recortes de los escaneos ni cifras escritas a mano. Excepción aprobada por Carlos: el recorte del escaneo sintético del #5 en la portada (`scripts/export_web_scan.py`), rotulado como de prueba.
 - **Revisado** a 390 y 1280 px, claro y oscuro, y con movimiento reducido (cuadro final). Sin dependencias nuevas.

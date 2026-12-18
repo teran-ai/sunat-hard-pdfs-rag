@@ -61,6 +61,8 @@ La misma marca del primer proyecto (colores, fuentes, logo, menú); un motivo pr
   proyecto.
 - **Del escaneo al texto:** el caso estrella en la portada y en `/pdf-dificiles/` muestra al OCR perdiendo la cabecera,
   y luego la fecha respondida y la correcta (`.scan-*`). `PlayOnView` lo detiene hasta que está en pantalla.
+- **El escaneo real:** la portada muestra el escaneado sintético del #5 detrás de la tarjeta, rotulado como escaneado de
+  prueba. Es la única imagen derivada de `data/`; `.venv/Scripts/python -m scripts.export_web_scan` la vuelve a crear.
 - **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
   documentos.
 - Solo CSS y SVG en línea, sin dependencias nuevas. Con movimiento reducido, cada animación muestra su último cuadro.

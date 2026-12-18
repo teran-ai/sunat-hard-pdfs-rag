@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -5,54 +6,31 @@ import type { StarRow } from "@/features/hard-pdfs";
 import { cx } from "@/shared/ui";
 import { PlayOnView } from "@/shared/ui/PlayOnView";
 
-/** A tilted scanned sheet behind the card: a page of the schedule, our own drawing, never the document itself. */
-function ScanSheet() {
-  const rows = [0, 1, 2, 3, 4];
-  const cols = [0, 1, 2, 3, 4, 5];
+import scan from "../assets/scan-cronograma.webp";
+
+/**
+ * The synthetic scan of the schedule (#5), tilted behind the card, with the header row that the OCR loses marked. The one
+ * image of a scan on the site: `scripts/export_web_scan.py` writes it from data/scanned/.
+ */
+function ScanPhoto() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 300 380"
-      className="scan-sheet text-line-strong pointer-events-none absolute -top-24 -right-12 -z-10 hidden w-[62%] sm:block"
-    >
-      <defs>
-        <filter id="scan-noise">
-          <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" />
-          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0" />
-          <feComposite in2="SourceGraphic" operator="in" />
-        </filter>
-      </defs>
-      <rect width="300" height="380" rx="6" fill="var(--c-raised)" stroke="currentColor" />
-      <g stroke="currentColor" strokeWidth="5" strokeLinecap="round" opacity="0.55">
-        <path d="M28 40h150" />
-        <path d="M28 62h96" opacity="0.6" />
-      </g>
-      <g fill="none" stroke="currentColor" strokeWidth="1">
-        <rect x="28" y="92" width="244" height="168" />
-        {rows.map((r) => (
-          <path key={r} d={`M28 ${120 + r * 28}h244`} opacity={r === 0 ? 1 : 0.5} />
-        ))}
-        {cols.slice(1).map((c) => (
-          <path key={c} d={`M${28 + c * 40.7} 92v168`} opacity="0.5" />
-        ))}
-      </g>
-      <g stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity="0.4">
-        {rows
-          .slice(1)
-          .map((r) =>
-            cols.map((c) => (
-              <path
-                key={`${r}-${c}`}
-                d={`M${38 + c * 40.7} ${134 + (r - 1) * 28}h${14 + ((r + c) % 3) * 6}`}
-              />
-            )),
-          )}
-      </g>
-      <g stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity="0.3">
-        <path d="M28 292h232M28 312h200M28 332h220" />
-      </g>
-      <rect width="300" height="380" rx="6" fill="var(--c-fg)" filter="url(#scan-noise)" />
-    </svg>
+    <div className="scan-photo relative">
+      <Image
+        src={scan}
+        alt=""
+        sizes="(min-width: 1024px) 560px, 100vw"
+        loading="eager"
+        className="border-line-strong shadow-lift block h-auto w-full rounded-md border"
+      />
+      {/* The digit header of the table: left/top/size in % of the crop. */}
+      <span
+        aria-hidden="true"
+        className="scan-mark border-accent bg-accent/10 absolute top-[14.6%] left-[9.6%] h-[9.4%] w-[77%] rounded-sm border-2"
+      />
+      <span className="bg-bg/90 text-muted absolute top-2 right-2 rounded-full px-2.5 py-1 font-mono text-[0.65rem] tracking-wide uppercase">
+        Escaneado de prueba
+      </span>
+    </div>
   );
 }
 
@@ -109,8 +87,8 @@ export function LostHeader({ row }: { row: StarRow }) {
   );
   return (
     <PlayOnView className="relative">
-      <ScanSheet />
-      <figure className="rounded-card border-line bg-surface shadow-lift relative border p-5 sm:p-6">
+      <ScanPhoto />
+      <figure className="rounded-card border-line bg-surface shadow-lift relative -mt-[18%] ml-3 border p-5 sm:ml-10 sm:p-6">
         <p className="text-sm leading-snug font-medium">{row.question.question}</p>
         <div aria-hidden="true" className="mt-5 grid gap-4">
           {line("PDF oficial: dígito del RUC y día hábil", false)}

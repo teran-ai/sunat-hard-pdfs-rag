@@ -202,15 +202,24 @@ body::after {
    the beam passes its column (--j); then the cell the system answered lights up, then the one it should have answered.
    Every animation fills both ways, so before it starts it shows its first frame and with reduced motion its last one.
    ─────────────────────────────────────────────────────────────────────────── */
-.scan-sheet {
-  transform: rotate(7deg);
-  animation: sheet-settle 1100ms var(--ease-out-soft) 250ms both;
+.scan-photo {
+  transform: rotate(-2.5deg);
+  transform-origin: 30% 50%;
+  animation: photo-settle 1000ms var(--ease-out-soft) 150ms both;
 }
-@keyframes sheet-settle {
+@keyframes photo-settle {
   from {
     opacity: 0;
-    transform: translate(28px, -18px) rotate(14deg);
+    transform: translateY(-16px) rotate(-6deg);
   }
+}
+/* White paper glares on the dark theme: dim it there only. */
+:root:not([data-theme="light"]) .scan-photo img {
+  filter: brightness(0.82) contrast(1.05);
+}
+/* The header the OCR loses: marked on the scan just before the beam crosses the OCR row. */
+.scan-mark {
+  animation: scan-appear 500ms ease-out 800ms both;
 }
 
 .scan-zone {

@@ -60,6 +60,8 @@ Same brand as the first project (colors, fonts, logo, menu); its own motif, draw
 - **Ledger grid** behind the hero (`.ledger-grid-ink`), in place of the Andean lattice of the first project.
 - **Scan to text:** the star case on the home page and on `/pdf-dificiles/` shows the OCR losing the header, then the
   answered date and the right one (`.scan-*`). `PlayOnView` holds it until it is on screen.
+- **The real scan:** the home page shows the synthetic scan of #5 behind the card, labelled as a test scan. The only
+  image derived from `data/`; `.venv/Scripts/python -m scripts.export_web_scan` writes it again.
 - **One pictogram per hard-PDF problem** (`ProblemIllustration`), our own drawings: no figure, no text of the documents.
 - Pure CSS and inline SVG, no new dependency. With reduced motion every animation shows its last frame.
 

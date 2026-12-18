@@ -7,7 +7,8 @@
   Evaluation questions and RAG answers: Spanish.
 - 100% local. No external APIs.
 - Never version `data/` (official PDFs, synthetic scans, anything derived from them). Sources: `docs/corpus.md`;
-  links and sha256: `src/corpus.py`.
+  links and sha256: `src/corpus.py`. Only exception (approved 18/12/2026): the crop of the synthetic scan of #5 that
+  `scripts/export_web_scan.py` writes for the home page of the site.
 - Reports and logs carry metrics and decisions, never excerpts of the documents.
   Only exception, `eval/`: quotes of at most 2 lines per question, with doc and page, as evidence of the
   expected answer; and `eval/results/` (dev set) and `eval/demo-results/` (demo set) may hold the LLM's full answers
