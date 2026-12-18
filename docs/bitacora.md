@@ -554,3 +554,13 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Por qué:** Carlos veía el sitio plano fuera de la portada: barras pastel, sin íconos, y los nodos del pipeline en claro eran círculos sólidos pesados.
 - **Cambios:** colores de estado más saturados (todos AA); `lucide-react` (ISC) para íconos en cabeceras, sets, capas, pasos del pipeline y criterios; nodos del pipeline como anillos con el ícono del paso; barras que crecen al entrar en pantalla; sellos en los veredictos; halo al pasar el mouse.
 - **Control:** 41 tests, build y capturas en claro y oscuro; con movimiento reducido nada se mueve.
+
+## Viernes 18/12/2026 (8) · Publicación, portafolio y documentación (docs/readme-playbook)
+
+- **Sitio publicado:** https://rag-sunat-pdf.vercel.app, desde la terminal (`pnpm dlx vercel --prod`). El plan Hobby no despliega repos privados de una organización: un merge no actualiza el sitio.
+- **Antes de publicar:** un solo estilo de ícono, el anillo con halo de los nodos del pipeline, también en las secciones; el pie dice «Proyecto personal». PR #27 y #28.
+- **Portafolio:** ficha del proyecto con una cifra por set. El recorte del escaneo sintético se extiende a las capturas de la portada en ese repo (aprobado por Carlos).
+- **README:** era mucho más corto que el del proyecto anterior y sin imágenes. Ahora explica los problemas de los PDF, el pipeline, las capas y los experimentos.
+- **Gráficos:** `scripts/readme_images.py` los dibuja desde `web/data/`; un test falla si quedan desactualizados.
+- **Playbook:** no se tocaba desde el 16/12. Se agregan las fases, la lectura de PDF, el cálculo por código, la corrida ciega, el set de demo y la publicación.
+- **Pendiente:** la imagen para compartir del sitio conserva la paleta anterior (bermellón y azul marino).
