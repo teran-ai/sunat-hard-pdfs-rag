@@ -38,7 +38,7 @@ export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commi
               <span className="sr-only"> (se abre en una pestaña nueva)</span>
             </a>
             <p className="mt-5 max-w-sm leading-relaxed text-muted">
-              Proyecto personal: un RAG 100&nbsp;% local sobre PDF difíciles, evaluado a mano y publicado como
+              Proyecto personal: Un RAG 100&nbsp;% local sobre PDF difíciles, evaluado a mano y publicado como
               sitio estático.
             </p>
             <a
