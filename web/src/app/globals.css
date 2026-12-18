@@ -38,6 +38,10 @@
   --c-shadow: 0 0 0;
   --c-grain: 0.05;
   --c-brand: #187f82; /* TERÁN mineral teal: only inside the logo */
+  --c-scan: #f2b544; /* the scanner's light: beam, handle, its button; never small text */
+  --c-scan-fg: #1d1404; /* on scan, 9.9:1 */
+  --c-ocr: #4fb9bb; /* what the OCR detected: boxes and their text, 7.8:1 (7.5:1 on sunken) */
+  --c-ocr-soft: rgb(79 185 187 / 0.1);
 }
 
 /* Light, only when the visitor picks it with the toggle (saved in localStorage). */
@@ -69,6 +73,10 @@
   --c-shadow: 12 24 38;
   --c-grain: 0.035;
   --c-brand: #13747c; /* TERÁN teal as in the light-background logo files */
+  --c-scan: #c98500;
+  --c-scan-fg: #1d1404; /* on scan, 5.9:1 */
+  --c-ocr: #0f6a70; /* 5.7:1 (5.1:1 on sunken) */
+  --c-ocr-soft: rgb(15 106 112 / 0.08);
 }
 
 @theme inline {
@@ -94,6 +102,10 @@
   --color-partial-fill: var(--c-partial-fill);
   --color-fail-fill: var(--c-fail-fill);
   --color-brand: var(--c-brand);
+  --color-scan: var(--c-scan);
+  --color-scan-fg: var(--c-scan-fg);
+  --color-ocr: var(--c-ocr);
+  --color-ocr-soft: var(--c-ocr-soft);
 
   /* Three voices: Syne speaks (titles), Sora informs (text, UI, big figures), Plex Mono quotes data. */
   --font-display: var(--font-display-face), ui-serif, Georgia, serif;
@@ -197,99 +209,172 @@ body::after {
   mask-composite: intersect;
 }
 
-/* ── Scan to text ─────────────────────────────────────────────────────────────
-   The star case told in three beats (LostHeader, StarCase): a beam crosses the OCR row and each header digit fades as
-   the beam passes its column (--j); then the cell the system answered lights up, then the one it should have answered.
-   Every animation fills both ways, so before it starts it shows its first frame and with reduced motion its last one.
+/* ── The scanner (home: ScannerStage) ─────────────────────────────────────────
+   The scan lies on a desk in perspective (from lg up; flat and slightly turned below). A beam crosses it every
+   --scan-loop; each box the OCR found lights when the beam reaches its top (--d, set inline from its position), the
+   digit header lights as lost, and the cells of the case stay marked. PlayOnView pauses it out of view.
    ─────────────────────────────────────────────────────────────────────────── */
-.scan-photo {
-  transform: rotate(-2.5deg);
-  transform-origin: 30% 50%;
-  animation: photo-settle 1000ms var(--ease-out-soft) 150ms both;
+.scanner {
+  --scan-loop: 5200ms;
+  --scan-cross: 0.55; /* share of the loop the beam takes to cross */
 }
-@keyframes photo-settle {
+.scanner-sheet {
+  transform: rotate(-2deg);
+  animation: sheet-land 1400ms var(--ease-out-soft) 150ms both;
+}
+@keyframes sheet-land {
   from {
     opacity: 0;
-    transform: translateY(-16px) rotate(-6deg);
+    transform: translateY(-20px) rotate(-5deg);
   }
 }
-/* White paper glares on the dark theme: dim it there only. */
-:root:not([data-theme="light"]) .scan-photo img {
-  filter: brightness(0.82) contrast(1.05);
+@media (min-width: 64rem) {
+  .scanner {
+    perspective: 1600px;
+  }
+  .scanner-sheet {
+    transform: rotateX(46deg) rotateZ(-14deg);
+    transform-origin: 50% 50%;
+  }
+  @keyframes sheet-land {
+    from {
+      opacity: 0;
+      transform: rotateX(60deg) rotateZ(-4deg) translateY(-60px);
+    }
+  }
 }
-/* The header the OCR loses: marked on the scan just before the beam crosses the OCR row. */
-.scan-mark {
-  animation: scan-appear 500ms ease-out 800ms both;
-}
-
-.scan-zone {
-  --scan-start: 1100ms;
-  --scan-length: 1300ms;
+:root:not([data-theme="light"]) .scanner-sheet img,
+:root:not([data-theme="light"]) .xray img {
+  filter: brightness(0.86) contrast(1.05);
 }
 .scan-beam {
   position: absolute;
-  top: -0.5rem;
-  bottom: -0.5rem;
-  left: 0;
-  width: 2px;
-  border-radius: 1px;
-  background: linear-gradient(transparent, var(--c-accent) 20%, var(--c-accent) 80%, transparent);
-  box-shadow: 0 0 14px 2px var(--c-accent);
-  pointer-events: none;
-  animation: scan-sweep var(--scan-length) cubic-bezier(0.45, 0, 0.55, 1) var(--scan-start) both;
+  inset-inline: -3%;
+  top: 0;
+  height: 3px;
+  background: var(--c-scan);
+  box-shadow:
+    0 0 30px 10px color-mix(in oklab, var(--c-scan) 45%, transparent),
+    0 0 4px 1px rgb(255 255 255 / 0.5);
+  animation: scan-beam var(--scan-loop) cubic-bezier(0.45, 0, 0.55, 1) 1200ms infinite both;
 }
-@keyframes scan-sweep {
+.scan-beam::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  height: 90px;
+  background: linear-gradient(to top, color-mix(in oklab, var(--c-scan) 22%, transparent), transparent);
+}
+@keyframes scan-beam {
   0% {
-    left: 0;
+    top: 0;
     opacity: 0;
   }
-  8%,
-  88% {
+  5% {
     opacity: 1;
   }
+  55% {
+    top: 100%;
+    opacity: 1;
+  }
+  60%,
   100% {
-    left: 100%;
+    top: 100%;
     opacity: 0;
   }
 }
-
-/* Delay of column j: the beam reaches the middle of it. */
-.scan-lost {
-  --scan-at: calc(var(--scan-start) + var(--scan-length) * (var(--j) + 0.5) / 6);
-  animation: scan-border 300ms ease-out var(--scan-at) both;
+/* A box the OCR found: lights as the beam passes, holds, fades before the next pass. */
+.scan-box {
+  position: absolute;
+  border: 1.5px solid var(--c-ocr);
+  background: var(--c-ocr-soft);
+  border-radius: 2px;
+  opacity: 0;
+  animation: scan-box var(--scan-loop) linear calc(1200ms + var(--d)) infinite;
 }
-@keyframes scan-border {
-  from {
-    border-color: var(--c-line-strong);
+.scan-box[data-state="lost"] {
+  border: 1.5px dashed var(--c-fail);
+  background: color-mix(in oklab, var(--c-fail) 16%, transparent);
+}
+.scan-box[data-state="fail"] {
+  border-color: var(--c-fail);
+  background: color-mix(in oklab, var(--c-fail) 34%, transparent);
+}
+.scan-box[data-state="ok"] {
+  border-color: var(--c-ok);
+  background: color-mix(in oklab, var(--c-ok) 30%, transparent);
+}
+@keyframes scan-box {
+  0% {
+    opacity: 0;
   }
-}
-.scan-ghost {
-  animation: scan-lose 450ms ease-in var(--scan-at) both;
-}
-@keyframes scan-lose {
-  from {
+  2%,
+  72% {
     opacity: 1;
   }
-  to {
+  82%,
+  100% {
     opacity: 0;
-    filter: blur(4px);
-    transform: translateY(-5px);
   }
 }
-.scan-qmark {
-  animation: scan-appear 300ms ease-out calc(var(--scan-at) + 250ms) both;
+/* The "?" that jumps off each lost header cell. */
+.scan-lost {
+  position: absolute;
+  font: 600 13px var(--font-mono);
+  color: var(--c-fail);
+  opacity: 0;
+  translate: -50% 0;
+  animation: scan-lost var(--scan-loop) linear calc(1200ms + var(--d)) infinite;
 }
-@keyframes scan-appear {
+@keyframes scan-lost {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(-120%);
+  }
+  72% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translateY(-200%);
+  }
+}
+.scan-card {
+  animation: card-in 1000ms var(--ease-out-soft) var(--card-at, 1600ms) both;
+}
+@keyframes card-in {
   from {
     opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}
+.scan-wire {
+  stroke-dasharray: 4 6;
+  animation: wire 1200ms linear infinite;
+}
+@keyframes wire {
+  to {
+    stroke-dashoffset: -20;
   }
 }
 
+/* ── The star case (StarCase): the OCR column read row by row, then the answered date and the right one. ── */
 .scan-flag {
   animation: scan-flag 700ms var(--ease-out-soft) calc(var(--scan-start, 1100ms) + 1500ms) both;
 }
 .scan-flag-late {
   animation-delay: calc(var(--scan-start, 1100ms) + 2100ms);
+}
+@keyframes scan-appear {
+  from {
+    opacity: 0;
+  }
 }
 /* The marks beside a lit cell ("✕ La que respondió") arrive with it. */
 .scan-appear {
@@ -298,7 +383,7 @@ body::after {
 .scan-appear.scan-flag-late {
   animation-delay: calc(var(--scan-start, 1100ms) + 2100ms);
 }
-/* StarCase: the OCR column read row by row (--j). No fill: before and after, the cell is itself. */
+/* No fill: before and after, the cell is itself. */
 .scan-pass {
   animation: scan-pass 420ms ease-out calc(300ms + var(--j) * 150ms);
 }
@@ -325,6 +410,22 @@ body::after {
   100% {
     box-shadow: 0 0 0 0 transparent;
   }
+}
+
+/* ── X-ray (ScanXRay): the scan, and over it from --x to the right, what the OCR read. ── */
+.xray-view {
+  container-type: inline-size;
+}
+.xray-machine {
+  clip-path: inset(0 0 0 var(--x));
+  background-color: var(--c-sunken);
+  background-image:
+    linear-gradient(var(--c-ocr-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-ocr-soft) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.xray-cell {
+  font: 500 clamp(7px, 0.92cqw, 11.5px) / 1.2 var(--font-mono);
 }
 
 /* Problem illustrations (ProblemIllustration): strokes trace themselves, dashed ones fade in, the fix comes last. */
@@ -469,6 +570,18 @@ body::after {
   .flow-rail,
   .flow-node {
     animation: none !important;
+  }
+  /* The scanner holds its last pass: every box found, the header lost, no beam. */
+  .scan-box,
+  .scan-lost {
+    animation: none !important;
+    opacity: 1;
+  }
+  .scan-lost {
+    transform: translateY(-120%);
+  }
+  .scan-beam {
+    display: none;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),

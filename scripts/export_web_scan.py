@@ -11,10 +11,10 @@ from pathlib import Path
 
 from src.corpus import by_num
 
-OUT = Path("web/src/features/overview/assets/scan-cronograma.webp")
+OUT = Path("web/src/shared/scan/scan-cronograma.webp")
 SCALE = 2  # render at 144 dpi, then crop
 CROP = (88, 158, 1542, 938)  # the table, in pixels at SCALE: left, top, right, bottom
-WIDTH = 1100  # served width; the hero shows it at most ~560 px wide, so it stays sharp on 2x screens
+WIDTH = 1600  # served width; the X-ray viewer shows it up to ~1160 px wide, so it stays sharp on most screens
 QUALITY = 72
 
 

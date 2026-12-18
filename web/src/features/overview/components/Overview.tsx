@@ -10,7 +10,7 @@ import { CountUp } from "@/shared/ui/CountUp";
 import { PageTransition } from "@/shared/ui/PageTransition";
 
 import { lossesByLayer } from "../model";
-import { LostHeader } from "./LostHeader";
+import { ScannerStage } from "./ScannerStage";
 
 const LAYER_DETAIL = {
   extraction: "El dato se pierde al leer el PDF.",
@@ -101,7 +101,7 @@ export function Overview({ data }: { data: SiteData }) {
     <PageTransition>
       <div className="border-line relative isolate overflow-hidden border-b">
         <div aria-hidden="true" className="ledger-grid-ink absolute inset-0 -z-10" />
-        <Container className="grid items-center gap-x-12 gap-y-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:pb-24">
+        <Container className="grid items-center gap-x-12 gap-y-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[0.95fr_1.05fr] lg:pb-24">
           <div>
             <p className="eyebrow rise">RAG · 100 % local · evaluado a mano</p>
             <h1
@@ -131,7 +131,7 @@ export function Overview({ data }: { data: SiteData }) {
           </div>
           {star && (
             <div className="rise min-w-0" style={{ "--i": 2 } as CSSProperties}>
-              <LostHeader row={star} />
+              <ScannerStage row={star} />
             </div>
           )}
         </Container>

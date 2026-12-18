@@ -1,2 +1,2 @@
 export { HardPdfs } from "./components/HardPdfs";
-export { starRows, type StarRow } from "./model";
+export { ocrSchedule, starRows, type OcrSchedule, type StarRow } from "./model";

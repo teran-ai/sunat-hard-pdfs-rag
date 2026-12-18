@@ -5,9 +5,17 @@ import { useEffect, useRef, type ReactNode } from "react";
 /**
  * Holds the CSS animations inside until the block scrolls into view, so a story told on load is not over before a
  * phone reaches it. Without JavaScript nothing is held: the animations play on load and end in their final frame.
- * Styles: `[data-held]` in globals.css.
+ * With `watch`, it keeps watching: a loop pauses whenever the block leaves the screen. Styles: `[data-held]` in globals.css.
  */
-export function PlayOnView({ children, className }: { children: ReactNode; className?: string }) {
+export function PlayOnView({
+  children,
+  className,
+  watch = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  watch?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -16,7 +24,7 @@ export function PlayOnView({ children, className }: { children: ReactNode; class
       ([entry]) => {
         if (entry.isIntersecting) {
           delete el.dataset.held;
-          io.disconnect();
+          if (!watch) io.disconnect();
         } else {
           el.dataset.held = "";
         }
@@ -25,7 +33,7 @@ export function PlayOnView({ children, className }: { children: ReactNode; class
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [watch]);
   return (
     <div ref={ref} className={className}>
       {children}
