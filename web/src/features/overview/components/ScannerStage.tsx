@@ -161,7 +161,7 @@ export function ScannerStage({ row }: { row: StarRow }) {
 
       <figure
         className={cx(card, "scan-card lg:absolute lg:right-0 lg:bottom-10 lg:w-[23rem]")}
-        style={{ "--card-at": "2000ms" } as CSSProperties}
+        style={{ "--card-at": "750ms" } as CSSProperties}
       >
         <div className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem]">
           <span className="text-muted tracking-[0.12em] uppercase">

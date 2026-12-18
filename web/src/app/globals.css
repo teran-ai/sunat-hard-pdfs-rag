@@ -377,7 +377,7 @@ body::after {
   }
 }
 .scan-card {
-  animation: card-in 1000ms var(--ease-out-soft) var(--card-at, 1600ms) both;
+  animation: card-in 700ms var(--ease-out-soft) var(--card-at, 400ms) both;
 }
 @keyframes card-in {
   from {
