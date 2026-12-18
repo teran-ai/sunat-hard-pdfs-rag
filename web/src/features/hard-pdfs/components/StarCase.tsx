@@ -93,7 +93,7 @@ function StarQuestion({ row }: { row: StarRow }) {
               {SET_LABELS[q.set]} · Q{q.id}
             </Tag>
             <VerdictBadge verdict={q.verdict} />
-            {q.layer && <Tag tone="accent">Capa: {LAYER_LABELS[q.layer]}</Tag>}
+            {q.layer && <Tag>Capa: {LAYER_LABELS[q.layer]}</Tag>}
           </div>
           <h3 className="mt-4 text-lg leading-snug font-semibold text-balance">{q.question}</h3>
         </div>

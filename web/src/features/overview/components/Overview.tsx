@@ -21,7 +21,13 @@ const LAYER_DETAIL = {
 
 const TALLY = [
   { key: "ok", one: "acierto", many: "aciertos", fill: "bg-ok-fill", text: "text-ok" },
-  { key: "partial", one: "parcial", many: "parciales", fill: "bg-partial-fill", text: "text-partial" },
+  {
+    key: "partial",
+    one: "parcial",
+    many: "parciales",
+    fill: "bg-partial-fill",
+    text: "text-partial",
+  },
   { key: "fail", one: "fallo", many: "fallos", fill: "bg-fail-fill", text: "text-fail" },
 ] as const;
 
@@ -34,10 +40,14 @@ function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyo
         <span className="text-muted ml-2 text-[0.45em] tracking-normal">de {result.questions}</span>
       </p>
       <p className="text-muted mt-1 text-sm">aciertos</p>
-      <div aria-hidden="true" className="bg-sunken mt-5 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
+      <div aria-hidden="true" className="mt-5 flex h-2.5 gap-1 overflow-hidden rounded-full">
         {TALLY.map((t) =>
           result[t.key] ? (
-            <span key={t.key} className={cx("bar-grow", t.fill)} style={{ width: `${(result[t.key] / result.questions) * 100}%` }} />
+            <span
+              key={t.key}
+              className={cx("bar-grow rounded-full", t.fill)}
+              style={{ width: `${(result[t.key] / result.questions) * 100}%` }}
+            />
           ) : null,
         )}
       </div>
@@ -45,7 +55,8 @@ function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyo
         {TALLY.slice(1).map((t, i) => (
           <span key={t.key}>
             {i > 0 && " · "}
-            <span className={cx("font-medium", t.text)}>{result[t.key]}</span> {result[t.key] === 1 ? t.one : t.many}
+            <span className={cx("font-medium", t.text)}>{result[t.key]}</span>{" "}
+            {result[t.key] === 1 ? t.one : t.many}
           </span>
         ))}
       </p>
@@ -68,7 +79,9 @@ function LayerLoss({ questions }: { questions: SiteData["questions"] }) {
                 <div key={set} className="border-line border-t pt-3">
                   <dt className="text-muted flex items-baseline justify-between gap-2 text-xs">
                     {SET_LABELS[set]}
-                    <span className={cx("figure text-2xl", sets[set].length ? "text-fg" : "text-muted")}>
+                    <span
+                      className={cx("figure text-2xl", sets[set].length ? "text-fg" : "text-muted")}
+                    >
                       {sets[set].length}
                     </span>
                   </dt>
@@ -110,9 +123,13 @@ export function Overview({ data }: { data: SiteData }) {
             >
               Cuando el PDF es difícil, ¿dónde <em>se pierde la respuesta?</em>
             </h1>
-            <p className="measure rise text-muted mt-6 text-lg leading-relaxed" style={{ "--i": 2 } as CSSProperties}>
-              Un sistema que responde preguntas con documentos de la SUNAT sobre el Régimen MYPE Tributario: escaneados,
-              páginas a columnas y tablas. Cita la página de cada dato y muestra también sus fallos.
+            <p
+              className="measure rise text-muted mt-6 text-lg leading-relaxed"
+              style={{ "--i": 2 } as CSSProperties}
+            >
+              Un sistema que responde preguntas con documentos de la SUNAT sobre el Régimen MYPE
+              Tributario: escaneados, páginas a columnas y tablas. Cita la página de cada dato y
+              muestra también sus fallos.
             </p>
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ "--i": 3 } as CSSProperties}>
               <Link
@@ -148,8 +165,8 @@ export function Overview({ data }: { data: SiteData }) {
           }
           lead={
             <>
-              Cada respuesta se calificó a mano contra el PDF oficial. Cada set mide algo distinto, así que no hay un
-              total.{" "}
+              Cada respuesta se calificó a mano contra el PDF oficial. Cada set mide algo distinto,
+              así que no hay un total.{" "}
               <Link href="/evaluacion/" className="text-accent underline underline-offset-4">
                 Ver la evaluación
               </Link>
@@ -175,8 +192,9 @@ export function Overview({ data }: { data: SiteData }) {
           }
           lead={
             <>
-              Una respuesta pasa por cuatro capas. Aquí está cada <VerdictBadge verdict="partial" /> y cada{" "}
-              <VerdictBadge verdict="fail" /> en la capa donde se perdió. Del set ciego solo se publican sus cifras.
+              Una respuesta pasa por cuatro capas. Aquí está cada <VerdictBadge verdict="partial" />{" "}
+              y cada <VerdictBadge verdict="fail" /> en la capa donde se perdió. Del set ciego solo
+              se publican sus cifras.
             </>
           }
         >

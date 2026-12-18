@@ -182,7 +182,7 @@ export function QuestionExplorer({ items }: { items: QuestionSummary[] }) {
                 <span className="text-fg mt-3 leading-relaxed">{q.question}</span>
                 <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-5">
                   <Tag>{TYPE_LABELS[q.type]}</Tag>
-                  {q.layer && <Tag tone="accent">Capa: {LAYER_LABELS[q.layer]}</Tag>}
+                  {q.layer && <Tag>Capa: {LAYER_LABELS[q.layer]}</Tag>}
                   <span
                     aria-hidden="true"
                     className="text-accent ml-auto opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:opacity-100"

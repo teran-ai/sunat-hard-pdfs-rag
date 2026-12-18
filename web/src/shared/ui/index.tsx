@@ -11,20 +11,34 @@ export function Container({ children, className }: { children: ReactNode; classN
   return <div className={cx("mx-auto w-full max-w-6xl px-5 sm:px-8", className)}>{children}</div>;
 }
 
-export function PageHeader({ title, lead, eyebrow }: { title: ReactNode; lead?: ReactNode; eyebrow?: string }) {
+export function PageHeader({
+  title,
+  lead,
+  eyebrow,
+}: {
+  title: ReactNode;
+  lead?: ReactNode;
+  eyebrow?: string;
+}) {
   return (
-    <header className="mb-10 border-b border-line pb-10">
+    <header className="border-line mb-10 border-b pb-10">
       {eyebrow && (
         <p className="eyebrow rise mb-4 flex items-center gap-2">
-          <span aria-hidden="true" className="h-px w-6 bg-accent" />
+          <span aria-hidden="true" className="bg-accent h-px w-6" />
           {eyebrow}
         </p>
       )}
-      <h1 className="display rise text-4xl text-balance sm:text-5xl lg:text-6xl" style={{ "--i": 1 } as CSSProperties}>
+      <h1
+        className="display rise text-4xl text-balance sm:text-5xl lg:text-6xl"
+        style={{ "--i": 1 } as CSSProperties}
+      >
         {title}
       </h1>
       {lead && (
-        <p className="measure rise mt-5 text-lg leading-relaxed text-muted" style={{ "--i": 2 } as CSSProperties}>
+        <p
+          className="measure rise text-muted mt-5 text-lg leading-relaxed"
+          style={{ "--i": 2 } as CSSProperties}
+        >
           {lead}
         </p>
       )}
@@ -34,7 +48,13 @@ export function PageHeader({ title, lead, eyebrow }: { title: ReactNode; lead?: 
 
 const TALLY_PARTS = [
   { key: "ok", label: "aciertos", one: "acierto", cls: "bg-ok-fill", text: "text-ok" },
-  { key: "partial", label: "parciales", one: "parcial", cls: "bg-partial-fill", text: "text-partial" },
+  {
+    key: "partial",
+    label: "parciales",
+    one: "parcial",
+    cls: "bg-partial-fill",
+    text: "text-partial",
+  },
   { key: "fail", label: "fallos", one: "fallo", cls: "bg-fail-fill", text: "text-fail" },
 ] as const;
 
@@ -54,18 +74,21 @@ export function VerdictBar({
   return (
     <div className="grid gap-2 sm:grid-cols-[13rem_minmax(6rem,1fr)_auto] sm:items-center sm:gap-5">
       <p className={cx("text-sm", emphasis ? "font-semibold" : "text-muted")}>{label}</p>
-      <div aria-hidden="true" className={cx("flex gap-0.5 overflow-hidden rounded-full bg-sunken", emphasis ? "h-4" : "h-3")}>
+      <div
+        aria-hidden="true"
+        className={cx("flex gap-1 overflow-hidden rounded-full", emphasis ? "h-4" : "h-3")}
+      >
         {TALLY_PARTS.map((p) =>
           tally[p.key] ? (
             <span
               key={p.key}
-              className={cx(p.cls, "bar-grow h-full first:rounded-l-full last:rounded-r-full")}
+              className={cx(p.cls, "bar-grow h-full rounded-full")}
               style={{ width: `${(tally[p.key] / tally.questions) * 100}%` }}
             />
           ) : null,
         )}
       </div>
-      <p className="font-mono text-xs text-muted sm:text-right sm:whitespace-nowrap">
+      <p className="text-muted font-mono text-xs sm:text-right sm:whitespace-nowrap">
         {TALLY_PARTS.map((p, i) => (
           <span key={p.key}>
             {i > 0 && " · "}
@@ -101,7 +124,7 @@ export function Section({
         <h2 id={headingId} className="display text-3xl text-balance sm:text-4xl">
           {title}
         </h2>
-        {lead && <p className="measure mt-4 text-muted">{lead}</p>}
+        {lead && <p className="measure text-muted mt-4">{lead}</p>}
       </div>
       {children}
     </section>
@@ -110,7 +133,9 @@ export function Section({
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("rounded-card border border-line bg-surface p-5 shadow-card sm:p-6", className)}>
+    <div
+      className={cx("rounded-card border-line bg-surface shadow-card border p-5 sm:p-6", className)}
+    >
       {children}
     </div>
   );
@@ -119,35 +144,51 @@ export function Card({ children, className }: { children: ReactNode; className?:
 /** The fixed notice under the header of every page. Short, so it fits a phone without eating the screen. */
 export function PregeneratedNotice() {
   return (
-    <aside aria-label="Aviso" className="border-t border-accent/25 bg-accent-soft text-xs leading-snug">
+    <aside
+      aria-label="Aviso"
+      className="border-accent/25 bg-accent-soft border-t text-xs leading-snug"
+    >
       <Container className="flex items-baseline gap-2 py-1.5">
-        <span aria-hidden="true" className="size-1.5 shrink-0 -translate-y-px rounded-full bg-accent" />
+        <span
+          aria-hidden="true"
+          className="bg-accent size-1.5 shrink-0 -translate-y-px rounded-full"
+        />
         <p>
-          <strong className="font-semibold">Respuestas pregeneradas</strong> con el sistema corriendo en local. Aquí no
-          se pueden hacer preguntas propias.
+          <strong className="font-semibold">Respuestas pregeneradas</strong> con el sistema
+          corriendo en local. Aquí no se pueden hacer preguntas propias.
         </p>
       </Container>
     </aside>
   );
 }
 
-const VERDICT_STYLE: Record<Verdict, { cls: string; icon: string }> = {
-  ok: { cls: "bg-ok-soft text-ok border-ok/40", icon: "✓" },
-  partial: { cls: "bg-partial-soft text-partial border-partial/40", icon: "◐" },
-  fail: { cls: "bg-fail-soft text-fail border-fail/40", icon: "✕" },
+const VERDICT_STYLE: Record<Verdict, { cls: string; dot: string; icon: string }> = {
+  ok: { cls: "bg-ok-soft text-ok border-ok/55", dot: "bg-ok-fill", icon: "✓" },
+  partial: {
+    cls: "bg-partial-soft text-partial border-partial/55",
+    dot: "bg-partial-fill",
+    icon: "◐",
+  },
+  fail: { cls: "bg-fail-soft text-fail border-fail/55", dot: "bg-fail-fill", icon: "✕" },
 };
 
-/** Manual grade: icon + word, never color alone. */
+/** Manual grade: a solid disc with its icon, then the word; never color alone. */
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
-  const { cls, icon } = VERDICT_STYLE[verdict];
+  const { cls, dot, icon } = VERDICT_STYLE[verdict];
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-1 text-xs font-semibold",
         cls,
       )}
     >
-      <span aria-hidden="true" className="grid size-3.5 place-items-center rounded-full bg-current/15 text-[0.6rem] leading-none">
+      <span
+        aria-hidden="true"
+        className={cx(
+          "text-surface grid size-4 place-items-center rounded-full text-[0.62rem] leading-none font-bold",
+          dot,
+        )}
+      >
         {icon}
       </span>
       {VERDICT_LABELS[verdict]}
@@ -155,7 +196,13 @@ export function VerdictBadge({ verdict }: { verdict: Verdict }) {
   );
 }
 
-export function Tag({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "accent" }) {
+export function Tag({
+  children,
+  tone = "neutral",
+}: {
+  children: ReactNode;
+  tone?: "neutral" | "accent";
+}) {
   return (
     <span
       className={cx(
@@ -172,10 +219,10 @@ export function Tag({ children, tone = "neutral" }: { children: ReactNode; tone?
 
 export function Stat({ value, label, hint }: { value: ReactNode; label: string; hint?: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
-      <dt className="text-sm text-muted">{label}</dt>
+    <div className="rounded-card border-line bg-surface shadow-card border p-5">
+      <dt className="text-muted text-sm">{label}</dt>
       <dd className="figure mt-2 text-4xl">{value}</dd>
-      {hint && <dd className="mt-2 text-xs text-muted">{hint}</dd>}
+      {hint && <dd className="text-muted mt-2 text-xs">{hint}</dd>}
     </div>
   );
 }
@@ -186,7 +233,7 @@ export function Chevron({ className }: { className?: string }) {
     <svg
       aria-hidden="true"
       viewBox="0 0 12 8"
-      className={cx("w-3 shrink-0 text-muted", className)}
+      className={cx("text-muted w-3 shrink-0", className)}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -204,7 +251,7 @@ export function ExternalLink({ href, children }: { href: string; children: React
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
+      className="text-accent decoration-accent/40 hover:decoration-accent underline underline-offset-4 transition-colors"
     >
       {children}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>

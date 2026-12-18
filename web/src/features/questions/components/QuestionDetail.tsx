@@ -137,7 +137,7 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
         <div className="rise mt-6 flex flex-wrap items-center gap-2" style={{ "--i": 2 } as CSSProperties}>
           <VerdictBadge verdict={q.verdict} />
           <Tag>{TYPE_LABELS[q.type]}</Tag>
-          {q.layer && <Tag tone="accent">Capa: {LAYER_LABELS[q.layer]}</Tag>}
+          {q.layer && <Tag>Capa: {LAYER_LABELS[q.layer]}</Tag>}
         </div>
       </header>
 
