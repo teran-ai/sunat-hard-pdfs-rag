@@ -147,7 +147,7 @@ export function ScannerStage({ row }: { row: StarRow }) {
           <span>Fragmento que llegó al modelo</span>
           <span className="text-ocr">OCR</span>
         </p>
-        <p className="mt-3 font-mono text-xs leading-relaxed sm:text-[0.8rem]">
+        <p className="mt-3 font-mono text-xs leading-relaxed sm:text-[0.74rem]">
           <span className="text-muted decoration-fail line-through">Último dígito del RUC</span>{" "}
           <span className="bg-fail-soft text-fail rounded px-1">
             {digits.map(() => "?").join(" ")}

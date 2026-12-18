@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Sora, Syne } from "next/font/google";
+import { Bricolage_Grotesque, Martian_Mono, Onest } from "next/font/google";
 import Link from "next/link";
 
 import { site } from "@/shared/config/site";
@@ -14,11 +14,21 @@ import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import "./globals.css";
 
-// Display: Syne, the TERÁN brand's title face. Reading, UI and figures: Sora (geometric, tech tone).
-// Data and citations: IBM Plex Mono.
-const display = Syne({ variable: "--font-display-face", subsets: ["latin"], weight: ["600", "700"], display: "swap" });
-const sans = Sora({ variable: "--font-sans-face", subsets: ["latin"], display: "swap" });
-const mono = IBM_Plex_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400", "500"] });
+// Display and big figures: Bricolage Grotesque, with its optical sizes. Reading and UI: Onest.
+// What the OCR read, data and citations: Martian Mono, narrowed a little (globals.css).
+const display = Bricolage_Grotesque({
+  variable: "--font-display-face",
+  subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+});
+const sans = Onest({ variable: "--font-sans-face", subsets: ["latin"], display: "swap" });
+const mono = Martian_Mono({
+  variable: "--font-mono-face",
+  subsets: ["latin"],
+  axes: ["wdth"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -46,25 +56,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <ThemeScript />
       </head>
-      <body className="flex min-h-dvh flex-col bg-bg font-sans text-fg">
+      <body className="bg-bg text-fg flex min-h-dvh flex-col font-sans">
         <a
           href="#contenido"
-          className="sr-only z-50 rounded bg-accent px-3 py-2 text-accent-fg focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          className="bg-accent text-accent-fg sr-only z-50 rounded px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
         >
           Saltar al contenido
         </a>
-        <header id="top" className="sticky top-0 z-40 border-b border-line/70 bg-bg/90 backdrop-blur-md">
+        <header
+          id="top"
+          className="border-line/70 bg-bg/90 sticky top-0 z-40 border-b backdrop-blur-md"
+        >
           <Container className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
             <Link href="/" className="group flex items-center gap-2.5">
-              <BrandMark className="size-7 text-fg transition-transform duration-500 group-hover:rotate-90" />
+              <BrandMark className="text-fg size-7 transition-transform duration-500 group-hover:rotate-90" />
               <span className="leading-tight">
                 <span className="block text-sm font-semibold tracking-tight">{site.shortName}</span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-[0.625rem] text-muted">
-                  por <Logo variant="wordmark" title="TERÁN" className="h-2.5 w-auto text-fg" />
+                <span className="text-muted mt-0.5 flex items-center gap-1.5 text-[0.625rem]">
+                  por <Logo variant="wordmark" title="TERÁN" className="text-fg h-2.5 w-auto" />
                 </span>
               </span>
             </Link>
-            <div className="order-3 -mx-2 w-full overflow-x-auto [scrollbar-width:none] sm:order-2 sm:mx-0 sm:w-auto">
+            <div className="order-3 -mx-2 w-full [scrollbar-width:none] overflow-x-auto sm:order-2 sm:mx-0 sm:w-auto">
               <SiteNav />
             </div>
             <div className="order-2 sm:order-3">

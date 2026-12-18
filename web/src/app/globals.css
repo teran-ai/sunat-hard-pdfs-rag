@@ -107,7 +107,7 @@
   --color-ocr: var(--c-ocr);
   --color-ocr-soft: var(--c-ocr-soft);
 
-  /* Three voices: Syne speaks (titles), Sora informs (text, UI, big figures), Plex Mono quotes data. */
+  /* Three voices: Bricolage speaks (titles, big figures), Onest informs (text, UI), Martian Mono quotes what was read. */
   --font-display: var(--font-display-face), ui-serif, Georgia, serif;
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
@@ -119,24 +119,29 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Martian Mono is wide: narrow it to 87.5 %. The other faces load no width axis, so only it changes. */
+html {
+  font-stretch: 87.5%;
+}
+
 /* ── Type roles ─────────────────────────────────────────────────────────────── */
 @utility display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
 }
-/* Accent words of a title: <em> inside any .display, in vermilion (Syne has no italic). */
+/* Accent words of a title: <em> inside any .display, in the accent (no italics in the display face). */
 .display em {
   font-style: normal;
   color: var(--c-accent);
 }
 
-/* Big figures (metrics, scores): Sora, tight, tabular. */
+/* Big figures (metrics, scores): Bricolage, tight, tabular. */
 @utility figure {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
