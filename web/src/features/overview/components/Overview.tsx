@@ -152,7 +152,7 @@ export function Overview({ data }: { data: SiteData }) {
   return (
     <PageTransition>
       <div className="border-line relative isolate overflow-hidden border-b">
-        <div aria-hidden="true" className="andean-lattice-ink absolute inset-0 -z-10" />
+        <div aria-hidden="true" className="ledger-grid-ink absolute inset-0 -z-10" />
         <Container className="grid items-center gap-x-12 gap-y-12 pt-14 pb-16 sm:pt-20 lg:grid-cols-[1.25fr_1fr] lg:pb-24">
           <div>
             <p className="eyebrow rise">RAG · 100 % local · evaluado a mano</p>
