@@ -25,8 +25,8 @@ const CRITERIA = [
   },
 ];
 
-const th = "border-b border-line-strong px-2 py-2 text-right font-medium first:pl-0 first:text-left last:pr-0";
-const td = "border-b border-line px-2 py-2 text-right font-mono first:pl-0 first:text-left first:font-sans last:pr-0";
+const th = "border-b border-line-strong px-1 py-2 sm:px-2 text-right font-medium first:pl-0 first:text-left last:pr-0";
+const td = "border-b border-line px-1 py-2 sm:px-2 text-right font-mono first:pl-0 first:text-left first:font-sans last:pr-0";
 
 function TypeTable({ result, label }: { result: EvaluationData["dev" | "blind"]; label: string }) {
   return (
