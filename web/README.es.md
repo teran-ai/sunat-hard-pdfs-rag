@@ -55,7 +55,13 @@ raíz del repo:
 
 ## Identidad visual
 
-La misma marca del primer proyecto (colores, fuentes, logo, menú); un motivo propio, sacado del tema de este RAG:
+El mismo logo y menú del primer proyecto; colores, tipografía y motivo propios, sacados del tema de este RAG:
+
+- **Paleta Gaceta:** tinta y papel (casi negro con un toque turquesa en oscuro; papel y tarjetas blancas en claro) y el
+  turquesa TERÁN como único acento. El rojo significa respuesta fallida y nada más; las etiquetas de capa son neutras.
+  Cada par de texto y fondo cumple WCAG AA (contrastes en `globals.css`).
+- **Tipografía:** Bricolage Grotesque en títulos y cifras grandes, Onest para leer, Martian Mono (angostada a 87,5 %)
+  para lo que leyó el OCR, los datos y las citas. Todas con `next/font`, servidas por el propio sitio.
 
 - **Cuadrícula de cronograma** detrás de la portada (`.ledger-grid-ink`), en lugar de la celosía andina del primer
   proyecto.
@@ -67,8 +73,9 @@ La misma marca del primer proyecto (colores, fuentes, logo, menú); un motivo pr
 - **El escaneo** es la única imagen derivada de `data/`, rotulada como escaneado de prueba donde aparece;
   `.venv/Scripts/python -m scripts.export_web_scan` la vuelve a crear. Su cuadrícula está en
   `src/shared/scan/geometry.ts`, medida sobre sus píxeles.
-- **Colores del escáner:** `scan` (ámbar, la luz y la manija) y `ocr` (turquesa, lo que encontró el OCR). El acento del
-  sitio todavía no cambia.
+- **Colores del escáner:** `scan` (ámbar, la luz y la manija) y `ocr` (lo que encontró el OCR, el turquesa del acento).
+- **Veredictos:** un disco sólido con su ícono más la palabra; las barras de puntaje van en segmentos, con las cifras al
+  lado.
 - **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
   documentos.
 - Solo CSS y SVG en línea, sin dependencias nuevas. Con movimiento reducido, cada animación muestra su último cuadro.

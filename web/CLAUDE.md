@@ -3,7 +3,7 @@
 # web/ — public static site of the RAG
 
 Next.js (App Router) + React + TypeScript (strict) + Tailwind, with `output: 'export'`: `pnpm build` writes `out/`, deployed
-on Vercel with Root Directory = `web`. No server at runtime. Same stack and brand as peru-university-regulations-rag. Plan
+on Vercel with Root Directory = `web`. No server at runtime. Same stack, logo and menu as peru-university-regulations-rag; its own palette and type (`README.md`). Plan
 and decisions: `../docs/plan-web-site.md`.
 
 ## Commands (from web/)

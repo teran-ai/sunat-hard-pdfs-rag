@@ -55,7 +55,13 @@ From the repo root:
 
 ## Visual identity
 
-Same brand as the first project (colors, fonts, logo, menu); its own motif, drawn from what this RAG is about:
+Same logo and menu as the first project; its own colors, type and motif, drawn from what this RAG is about:
+
+- **Gaceta palette:** ink and paper (near-black with a turquoise cast in dark, paper and white cards in light) and the
+  TERÁN turquoise as the only accent. Red means a failed answer and nothing else; layer tags are neutral. Every
+  text/background pair passes WCAG AA (ratios in `globals.css`).
+- **Type:** Bricolage Grotesque for titles and big figures, Onest for reading, Martian Mono (narrowed to 87.5 %) for
+  what the OCR read, data and citations. All through `next/font`, served by the site itself.
 
 - **Ledger grid** behind the hero (`.ledger-grid-ink`), in place of the Andean lattice of the first project.
 - **The scanner** (home, `ScannerStage`): the synthetic scan of #5 lies on a desk in perspective and a beam crosses it;
@@ -66,8 +72,8 @@ Same brand as the first project (colors, fonts, logo, menu); its own motif, draw
 - **The scan** is the only image derived from `data/`, labelled as a test scan wherever it shows;
   `.venv/Scripts/python -m scripts.export_web_scan` writes it again. Its grid is in `src/shared/scan/geometry.ts`,
   measured on its pixels.
-- **Scanner colors:** `scan` (amber, the beam and the handle) and `ocr` (teal, what the OCR found). The site accent does
-  not change yet.
+- **Scanner colors:** `scan` (amber, the beam and the handle) and `ocr` (what the OCR found, the accent turquoise).
+- **Verdicts:** a solid disc with its icon plus the word; score bars split into segments, with the numbers next to them.
 - **One pictogram per hard-PDF problem** (`ProblemIllustration`), our own drawings: no figure, no text of the documents.
 - Pure CSS and inline SVG, no new dependency. With reduced motion every animation shows its last frame.
 

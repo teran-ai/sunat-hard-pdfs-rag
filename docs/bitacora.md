@@ -541,3 +541,10 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Decisión (Carlos):** dos prototipos, los dos al sitio. Portada: el escaneo en perspectiva cruzado por un escáner, con las cajas del OCR y la respuesta equivocada. Caso estrella: visor antes/después entre el escaneo y lo que leyó el OCR.
 - **Datos:** el visor muestra las 84 fechas tal como se indexaron (`chunks.json`), con sus errores; de la cabecera solo quedó «RUC OBLIGACIÓN 4y5», sin columna. La cuadrícula del escaneo se midió sobre sus píxeles.
 - **Estilos:** el ámbar entra solo como color del escáner; el acento del sitio se decide al final.
+
+## Viernes 18/12/2026 (6) · Paleta Gaceta y tipografía propia (web/visual)
+
+- **Por qué:** el sitio seguía con la marca del proyecto de SUNEDU (bermellón, azul marino, Syne y Sora), y el acento era el mismo rojo que «Fallo» (tono 5° contra 5°, contraste 1,1–1,3 entre ellos): botones, enlaces y etiquetas de capa se leían como errores.
+- **Decisión (Carlos):** entre tres hojas de propuesta, tipografía de «Laboratorio» (Bricolage Grotesque, Onest, Martian Mono) con la paleta «Gaceta A · Profunda»: tinta, papel y turquesa TERÁN como único acento.
+- **Cambios:** el rojo queda solo para fallos; etiquetas de capa neutras; veredictos con disco sólido; barras en segmentos; manija del visor a 4,3:1 en claro (antes 2,8:1).
+- **Control:** todo par de texto y fondo cumple AA (mínimo 5,1:1 en claro, 7,1:1 en oscuro); 7 páginas revisadas en 390 y 1280 px, oscuro y claro.

@@ -22,7 +22,7 @@ Rama `web/site` desde `main` (PR #26 ya fusionado). Sitio estático: los datos s
 - **Se adapta:** SiteFooter y `site.ts` (textos y enlaces), layout, esquema y carga de datos, etiquetas, explorador, detalle, evaluación, pipeline, imagen para compartir y README (inglés y español).
 - **Nuevo:** `features/hard-pdfs`, `features/experiments`, diagrama de capas, y el componente de texto con notas y tablas.
 - **Fuera:** PeruMap, `peru-dots`, pares de vocabulario y todo lo de universidades.
-- **Motivo propio (rama `web/visual`):** la celosía andina queda como firma del proyecto 1; aquí, cuadrícula de cronograma, el escáner en la portada, el visor de rayos X en el caso estrella y un pictograma por problema; el ámbar del escáner es propio de este sitio. Detalle en `web/README.es.md`.
+- **Motivo propio (rama `web/visual`):** la celosía andina queda como firma del proyecto 1; aquí, cuadrícula de cronograma, el escáner en la portada, el visor de rayos X en el caso estrella y un pictograma por problema; paleta Gaceta (tinta, papel y turquesa TERÁN; el rojo solo para fallos), tipografía Bricolage Grotesque, Onest y Martian Mono. Detalle en `web/README.es.md`.
 
 ## Commits
 1. Este plan. 2. `.gitignore`: `lib/` → `/lib/` (hoy ignora `web/src/shared/lib/`). 3. Base y marca. 4. Datos: esquema, carga y tests. 5. Texto con notas y tablas. 6–11. Una página por commit. 12. Imagen para compartir. 13. README y `CLAUDE.md`.
