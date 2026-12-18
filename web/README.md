@@ -59,7 +59,8 @@ Same logo and menu as the first project; its own colors, type and motif, drawn f
 
 - **Gaceta palette:** ink and paper (near-black with a turquoise cast in dark, paper and white cards in light) and the
   TERÁN turquoise as the only accent. Red means a failed answer and nothing else; layer tags are neutral. Every
-  text/background pair passes WCAG AA (ratios in `globals.css`).
+  text/background pair passes WCAG AA (ratios in `globals.css`). Status colors are saturated; in dark, cards carry a
+  lit top edge and a deep shadow, and a turquoise glow sits behind the top of every page.
 - **Type:** Bricolage Grotesque for titles and big figures, Onest for reading, Martian Mono (narrowed to 87.5 %) for
   what the OCR read, data and citations. All through `next/font`, served by the site itself.
 

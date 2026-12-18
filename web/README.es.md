@@ -59,7 +59,9 @@ El mismo logo y menú del primer proyecto; colores, tipografía y motivo propios
 
 - **Paleta Gaceta:** tinta y papel (casi negro con un toque turquesa en oscuro; papel y tarjetas blancas en claro) y el
   turquesa TERÁN como único acento. El rojo significa respuesta fallida y nada más; las etiquetas de capa son neutras.
-  Cada par de texto y fondo cumple WCAG AA (contrastes en `globals.css`).
+  Cada par de texto y fondo cumple WCAG AA (contrastes en `globals.css`). Los colores de estado son saturados; en
+  oscuro, las tarjetas tienen un filo de luz arriba y una sombra honda, y un resplandor turquesa queda detrás del inicio
+  de cada página.
 - **Tipografía:** Bricolage Grotesque en títulos y cifras grandes, Onest para leer, Martian Mono (angostada a 87,5 %)
   para lo que leyó el OCR, los datos y las citas. Todas con `next/font`, servidas por el propio sitio.
 
