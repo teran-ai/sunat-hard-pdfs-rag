@@ -27,8 +27,6 @@ describe("Evaluation", () => {
 
   it("links nothing from the blind set", () => {
     render(<Evaluation data={data} />);
-    expect(
-      within(screen.getByRole("region", { name: "Set ciego" })).queryByRole("link"),
-    ).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Set ciego" })).queryByRole("link")).toBeNull();
   });
 });

@@ -14,14 +14,14 @@ function ColumnTitle({ children }: { children: ReactNode }) {
 export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commit: string }) {
   const year = generatedOn.slice(0, 4);
   return (
-    <footer className="border-line bg-sunken/70 relative isolate mt-10 overflow-hidden border-t">
+    <footer className="relative isolate mt-10 overflow-hidden border-t border-line bg-sunken/70">
       <div
         aria-hidden="true"
-        className="via-accent/70 absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="bg-brand/10 pointer-events-none absolute -bottom-72 left-1/4 -z-10 size-[34rem] rounded-full blur-3xl"
+        className="pointer-events-none absolute -bottom-72 left-1/4 -z-10 size-[34rem] rounded-full bg-brand/10 blur-3xl"
       />
 
       <Container className="pt-16 pb-8">
@@ -32,24 +32,20 @@ export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commi
               href={site.portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-fg inline-block transition-opacity hover:opacity-80"
+              className="inline-block text-fg transition-opacity hover:opacity-80"
             >
-              <Logo
-                variant="lockup"
-                title={`TERÁN, portafolio de ${site.author}`}
-                className="h-9 w-auto"
-              />
+              <Logo variant="lockup" title={`TERÁN, portafolio de ${site.author}`} className="h-9 w-auto" />
               <span className="sr-only"> (se abre en una pestaña nueva)</span>
             </a>
-            <p className="text-muted mt-5 max-w-sm leading-relaxed">
-              Proyecto de {site.author}: un RAG 100&nbsp;% local sobre PDF difíciles, evaluado a
-              mano y publicado como sitio estático.
+            <p className="mt-5 max-w-sm leading-relaxed text-muted">
+              Proyecto de {site.author}: un RAG 100&nbsp;% local sobre PDF difíciles, evaluado a mano y publicado como
+              sitio estático.
             </p>
             <a
               href={site.portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group border-line-strong hover:border-fg mt-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition hover:border-fg"
             >
               Ver más proyectos
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
@@ -67,16 +63,13 @@ export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commi
             <ul className="mt-4 grid gap-2.5 text-sm">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-muted hover:text-fg transition-colors">
+                  <Link href={item.href} className="text-muted transition-colors hover:text-fg">
                     {item.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link
-                  href="/pipeline/#corpus"
-                  className="text-muted hover:text-fg transition-colors"
-                >
+                <Link href="/pipeline/#corpus" className="text-muted transition-colors hover:text-fg">
                   Documentos y fuentes oficiales
                 </Link>
               </li>
@@ -99,35 +92,34 @@ export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commi
               <div>
                 <dt className="text-muted">Datos exportados el</dt>
                 <dd>
-                  {formatDate(generatedOn)} ·{" "}
-                  <span className="font-mono text-xs">commit {commit.slice(0, 7)}</span>
+                  {formatDate(generatedOn)} · <span className="font-mono text-xs">commit {commit.slice(0, 7)}</span>
                 </dd>
               </div>
               <div>
                 <dt className="text-muted">Uso</dt>
                 <dd>
-                  No es un sitio oficial de la SUNAT. Información referencial basada en documentos
-                  públicos; verifica siempre el texto oficial vigente.
+                  No es un sitio oficial de la SUNAT. Información referencial basada en documentos públicos; verifica
+                  siempre el texto oficial vigente.
                 </dd>
               </div>
             </dl>
           </div>
         </div>
 
-        <div className="border-line text-muted mt-14 flex flex-col-reverse gap-4 border-t pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col-reverse gap-4 border-t border-line pt-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {site.author}. Diseñado y desarrollado con Next.js.
           </p>
           <a
             href="#top"
-            className="group hover:text-fg inline-flex items-center gap-2 self-start transition-colors sm:self-auto"
+            className="group inline-flex items-center gap-2 self-start transition-colors hover:text-fg sm:self-auto"
           >
             Volver arriba
             <span
               aria-hidden="true"
-              className="border-line group-hover:border-line-strong grid size-8 place-content-center rounded-full border transition-[transform,border-color] group-hover:-translate-y-0.5"
+              className="grid size-8 place-content-center rounded-full border border-line transition-[transform,border-color] group-hover:-translate-y-0.5 group-hover:border-line-strong"
             >
-              <Logo variant="symbol" className="text-fg h-3 w-auto" />
+              <Logo variant="symbol" className="h-3 w-auto text-fg" />
             </span>
           </a>
         </div>

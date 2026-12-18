@@ -22,12 +22,7 @@ function ExperimentCard({ experiment: e }: { experiment: Experiment }) {
     <Card className="reveal flex h-full flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="leading-snug font-semibold">{e.name}</h3>
-        <span
-          className={cx(
-            "inline-flex shrink-0 gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
-            cls,
-          )}
-        >
+        <span className={cx("inline-flex shrink-0 gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", cls)}>
           <span aria-hidden="true">{icon}</span>
           {DECISION_LABELS[e.decision]}
         </span>

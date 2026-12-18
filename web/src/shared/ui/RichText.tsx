@@ -16,11 +16,7 @@ export function Inline({ text }: { text: string }) {
         </sup>
       );
     }
-    return part.kind === "strong" ? (
-      <strong key={i}>{part.text}</strong>
-    ) : (
-      <span key={i}>{part.text}</span>
-    );
+    return part.kind === "strong" ? <strong key={i}>{part.text}</strong> : <span key={i}>{part.text}</span>;
   });
 }
 
@@ -44,13 +40,7 @@ export function PassageText({ text }: { text: string }) {
           );
         }
         return (
-          <div
-            key={i}
-            role="region"
-            aria-label="Tabla del fragmento"
-            tabIndex={0}
-            className="overflow-x-auto"
-          >
+          <div key={i} role="region" aria-label="Tabla del fragmento" tabIndex={0} className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr>
@@ -118,8 +108,7 @@ export function AnswerText({
             key={i}
             // the closing notice is added by the code, after the model's text
             className={cx(
-              b.text.startsWith("Información referencial") &&
-                "border-line text-muted border-t pt-3 text-sm",
+              b.text.startsWith("Información referencial") && "border-line text-muted border-t pt-3 text-sm",
             )}
           >
             {line(b.text)}
@@ -129,9 +118,7 @@ export function AnswerText({
             {b.items.map((item, j) => (
               <li key={j} className={cx("relative", item.depth ? "ml-5 pl-5" : "pl-5")}>
                 {item.num ? (
-                  <span className="text-bronze absolute left-0 font-mono text-[0.85em]">
-                    {item.num}.
-                  </span>
+                  <span className="text-bronze absolute left-0 font-mono text-[0.85em]">{item.num}.</span>
                 ) : (
                   <span
                     aria-hidden="true"

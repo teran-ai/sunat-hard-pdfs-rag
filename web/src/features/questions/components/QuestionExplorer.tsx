@@ -130,17 +130,10 @@ export function QuestionExplorer({ items }: { items: QuestionSummary[] }) {
                 onClick={() => set({ verdict: c.value })}
                 className={cx(
                   "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm transition",
-                  on
-                    ? "border-fg bg-fg text-bg"
-                    : "border-line text-muted hover:border-line-strong hover:text-fg",
+                  on ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-strong hover:text-fg",
                 )}
               >
-                {c.value && (
-                  <span
-                    aria-hidden="true"
-                    className={cx("size-2 rounded-full", VERDICT_TONE[c.value])}
-                  />
-                )}
+                {c.value && <span aria-hidden="true" className={cx("size-2 rounded-full", VERDICT_TONE[c.value])} />}
                 {c.label}
                 {filters.set && <span className="font-mono text-xs">{c.count}</span>}
               </button>
@@ -178,10 +171,7 @@ export function QuestionExplorer({ items }: { items: QuestionSummary[] }) {
               >
                 <span
                   aria-hidden="true"
-                  className={cx(
-                    "absolute inset-y-0 left-0 w-1 opacity-70",
-                    VERDICT_TONE[q.verdict],
-                  )}
+                  className={cx("absolute inset-y-0 left-0 w-1 opacity-70", VERDICT_TONE[q.verdict])}
                 />
                 <span className="flex items-start justify-between gap-3">
                   <span className="text-bronze pt-0.5 font-mono text-xs">
