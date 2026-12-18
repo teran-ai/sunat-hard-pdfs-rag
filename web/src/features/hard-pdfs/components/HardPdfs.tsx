@@ -1,16 +1,27 @@
 import type { SiteData } from "@/shared/data/load";
 import { Section } from "@/shared/ui";
 
-import { mentionedDocs, starRows } from "../model";
+import { SCAN_COLUMNS, SCAN_MONTHS } from "@/shared/scan/geometry";
+
+import { mentionedDocs, ocrSchedule, starRows } from "../model";
 import { ProblemCard } from "./ProblemCard";
 import { StarCase } from "./StarCase";
 
-export function HardPdfs({ data }: { data: Pick<SiteData, "hardPdfs" | "questions" | "meta"> }) {
+export function HardPdfs({
+  data,
+}: {
+  data: Pick<SiteData, "hardPdfs" | "questions" | "meta" | "chunks">;
+}) {
   const { problems, star_case: star } = data.hardPdfs;
   const doc = data.meta.corpus.find((d) => d.doc_id === star.doc_id)!; // checked by integrityProblems
   return (
     <div>
-      <StarCase star={star} rows={starRows(star, data.questions)} doc={doc} />
+      <StarCase
+        star={star}
+        rows={starRows(star, data.questions)}
+        doc={doc}
+        ocr={ocrSchedule(data.chunks, star.doc_id, SCAN_MONTHS.length, SCAN_COLUMNS.length - 2)}
+      />
       <Section
         id="problemas"
         eyebrow="Antes y después"

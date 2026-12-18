@@ -7,7 +7,10 @@ import { Card, cx, ExternalLink, Section, Tag, VerdictBadge } from "@/shared/ui"
 import { PlayOnView } from "@/shared/ui/PlayOnView";
 import { AnswerText } from "@/shared/ui/RichText";
 
-import type { ScheduleCell, StarRow } from "../model";
+import { monthRow } from "@/shared/scan/geometry";
+
+import type { OcrSchedule, ScheduleCell, StarRow } from "../model";
+import { ScanXRay, type XRayMark } from "./ScanXRay";
 
 /**
  * The month's row turned on its side (one date per line), so it fits a phone: the PDF on the left, the OCR on the right.
@@ -122,15 +125,31 @@ function StarQuestion({ row }: { row: StarRow }) {
   );
 }
 
+/** The cells of the case on the scan: the date each question should get, and the one the system gave, if any. */
+function xrayMarks(rows: StarRow[]): XRayMark[] {
+  return rows.flatMap((row) =>
+    row.cells.flatMap((c, i): XRayMark[] => {
+      const at = { row: monthRow(row.month), col: i + 1 };
+      return [
+        ...(c.expected ? [{ ...at, kind: "ok" as const }] : []),
+        ...(c.answered ? [{ ...at, kind: "fail" as const }] : []),
+      ];
+    }),
+  );
+}
+
 export function StarCase({
   star,
   rows,
   doc,
+  ocr,
 }: {
   star: StarCaseData;
   rows: StarRow[];
   doc: CorpusDoc;
+  ocr: OcrSchedule;
 }) {
+  const lostCols = rows[0].cells.flatMap((c, i) => (/^\d/.test(c.digit) ? [i + 1] : []));
   return (
     <Section
       id="caso-estrella"
@@ -143,6 +162,9 @@ export function StarCase({
         </>
       }
     >
+      <div className="mb-8">
+        <ScanXRay rows={ocr.rows} lostCols={lostCols} header={ocr.header} marks={xrayMarks(rows)} />
+      </div>
       <ul className="grid gap-5 lg:grid-cols-2">
         {rows.map((row) => (
           <StarQuestion key={row.key} row={row} />
