@@ -95,7 +95,16 @@ Dependencies: `app → features → shared`. The full rules are in [`CLAUDE.md`]
 
 ## Deployment
 
-Vercel, with **Root Directory = `web`** and no environment variables. The public address and `repoPublic`, which shows the
+Vercel, from the command line and with no environment variables. From `web/`, with `main` up to date:
+
+```bash
+pnpm dlx vercel --prod
+```
+
+The repo is not connected to Vercel: the Hobby plan does not deploy private repos of an organization. A merge to `main`
+does not update the site until the command is run again.
+
+The public address and `repoPublic`, which shows the
 GitHub link in the footer, are in `src/shared/config/site.ts`. `repoPublic` is `false` today: the repo is private.
 
 The texts in `data/` belong to their issuers. This is not an official SUNAT site.

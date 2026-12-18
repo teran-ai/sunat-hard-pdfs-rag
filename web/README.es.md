@@ -100,7 +100,16 @@ puras. Dependencias: `app → features → shared`. Las reglas completas están 
 
 ## Despliegue
 
-Vercel, con **Root Directory = `web`** y sin variables de entorno. La dirección pública y `repoPublic`, que muestra el
+Vercel, desde la línea de comandos y sin variables de entorno. Desde `web/`, con `main` al día:
+
+```bash
+pnpm dlx vercel --prod
+```
+
+El repo no está conectado a Vercel: el plan Hobby no despliega repos privados de una organización. Un merge a `main` no
+actualiza el sitio hasta que se vuelva a correr el comando.
+
+La dirección pública y `repoPublic`, que muestra el
 enlace a GitHub en el pie, están en `src/shared/config/site.ts`. Hoy `repoPublic` es `false`: el repo es privado.
 
 Los textos de `data/` pertenecen a sus emisores. Este no es un sitio oficial de la SUNAT.
