@@ -498,3 +498,12 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Por tipo:** `norm` 3 · 0 · 1; `guide` 2 · 2 · 0; `partial` 0 · 1 · 1; `out_of_scope` 2 · 0 · 0; `calc`, `false_premise` y `table`, una fila cada uno. Tabla completa en `docs/plan-blind-run.md`.
 - **Fallo más grave, B3 (`norm`):** presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la derogación. Es de generación, no de recuperación.
 - **Límites:** el set no es del todo ciego (se leyó para verificarlo y para el diseño del cálculo); n pequeño, sin conclusiones de los tipos con 1 o 2 filas; una sola corrida. Desde ahora deja de ser ciego.
+
+## Viernes 18/12/2026 · `check_evidence` sobre el dev-set: 4 filas marcadas, duda abierta en Q4 y Q12 (eval/demo-set)
+
+- **Qué se hizo:** `scripts/check_evidence.py` sobre una copia del dev-set. Busca cada cita en las páginas de `expected_sources`, con el texto del original digital. Es una ayuda, no un veredicto. El dev-set no se tocó.
+- **Resultado:** de las 15 filas con evidencia, 11 `OK` y 4 marcadas.
+- **Q9 y Q11, `NO_ENCONTRADA`:** la cita no es literal. La Q9 resume el texto de la página; la Q11 copia la salida del OCR, con una nota.
+- **Q4 y Q12, `OK; OTRA_PAGINA`:** la primera cita está en su página; la segunda es de un documento que no figura en `expected_sources` (Q4: Caso práctico p. 12; Q12: Cartilla p. 4).
+- **Duda abierta:** ¿la fuente perdida en el diagnóstico de la Q4 y la Q12 era una fuente que faltaba en `expected_sources`? Lo anotado como perdido fue la Cartilla p. 3 (Q4) y la Carpeta p. 15-16 (Q12).
+- **Sin conclusión todavía:** se revisa al cerrar.
