@@ -1,0 +1,4 @@
+.next/
+out/
+data/
+pnpm-lock.yaml
