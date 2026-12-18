@@ -296,6 +296,23 @@ body::after {
   }
 }
 
+/* Problem illustrations (ProblemIllustration): strokes trace themselves, dashed ones fade in, the fix comes last. */
+.ill-draw {
+  stroke-dasharray: 1;
+  animation: ill-draw 900ms var(--ease-out-soft) 250ms both;
+}
+@keyframes ill-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.ill-fade {
+  animation: scan-appear 600ms ease-out 250ms both;
+}
+.ill-late {
+  animation-delay: 1000ms;
+}
+
 /* PlayOnView holds every animation inside until the block is in view. */
 [data-held] *,
 [data-held] *::before,
