@@ -32,10 +32,10 @@ Página de gob.pe que publica el #6: https://www.gob.pe/institucion/sunat/inform
 ## Decisiones
 
 1. **Los escaneados son sintéticos (#2 y #5).**
-   - *Cómo:* se rasterizan los originales oficiales a 150–200 dpi, con algo de ruido.
+   - *Cómo:* `scripts/make_scans.py` rasteriza los originales oficiales a 200 dpi, con ruido, desenfoque leve y una rotación de hasta ±0,8° por página. La semilla es fija, así que siempre salen iguales.
    - *Qué se indexa:* solo la versión escaneada. El original se guarda únicamente como ground truth.
    - *Por qué:* de más de 25 PDFs oficiales del RMT revisados, todos los vigentes tienen capa de texto. Los únicos escaneados reales que aparecieron son leyes antiguas, derogadas o de otro tema. Al rasterizar documentos vigentes conservamos el texto exacto, así que podemos medir el OCR (CER/WER) contra una referencia conocida.
-   - *Pendiente:* los escaneados todavía no se generan.
+   - *Estado:* generados en `data/scanned/`, sin versionar. El #1 también tiene una versión escaneada, solo para validar las correcciones del OCR; no se indexa.
 
 2. **El #3 queda como fixture del cargador, no del índice.**
    - Su contenido es el mismo que el del #1. Si se indexaran los dos, habría chunks duplicados que sesgarían la recuperación.

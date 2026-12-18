@@ -571,3 +571,8 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Arreglo:** toma los colores y la retícula de `globals.css`, y las cifras del caso de `web/data/`. Las fuentes y los textos siguen escritos en el script: si cambian en el sitio, hay que cambiarlos ahí.
 - **Imagen:** la misma fila del cronograma, antes y después del OCR, con el haz del escáner. Son celdas dibujadas, no el escaneo.
 - **Pendiente:** volver a desplegar el sitio.
+
+## Viernes 18/12/2026 (10) · Cierre de pendientes (docs/close-pending)
+
+- **Imagen para compartir:** sitio desplegado de nuevo. La imagen pública es idéntica a la del repo; se cierra el pendiente de (8) y (9).
+- **`docs/corpus.md`:** decía que los escaneados aún no se generaban. Ahora describe cómo se generan, con los valores de `src/config.py`.
