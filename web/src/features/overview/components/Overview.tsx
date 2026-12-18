@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { starRows, type StarRow } from "@/features/hard-pdfs";
+import { starRows } from "@/features/hard-pdfs";
 import type { SiteData } from "@/shared/data/load";
 import { SETS, type Evaluation } from "@/shared/data/schema";
 import { LAYER_LABELS, SET_LABELS } from "@/shared/lib/labels";
@@ -10,6 +10,7 @@ import { CountUp } from "@/shared/ui/CountUp";
 import { PageTransition } from "@/shared/ui/PageTransition";
 
 import { lossesByLayer } from "../model";
+import { LostHeader } from "./LostHeader";
 
 const LAYER_DETAIL = {
   extraction: "El dato se pierde al leer el PDF.",
@@ -23,59 +24,6 @@ const TALLY = [
   { key: "partial", one: "parcial", many: "parciales", fill: "bg-partial-fill", text: "text-partial" },
   { key: "fail", one: "fallo", many: "fallos", fill: "bg-fail-fill", text: "text-fail" },
 ] as const;
-
-/** The star case in small: the dates survive the OCR, the digits that give them a meaning do not. */
-function LostHeader({ row }: { row: StarRow }) {
-  const cells = row.cells.filter((c) => /^\d/.test(c.digit));
-  const expected = cells.find((c) => c.expected)!;
-  const answered = cells.find((c) => c.answered)!;
-  const line = (label: string, ocr: boolean) => (
-    <div>
-      <p className="text-muted text-xs">{label}</p>
-      <div className="mt-2 grid grid-cols-6 gap-1 text-center font-mono text-[0.7rem] sm:text-xs">
-        {cells.map((c) => (
-          <span
-            key={c.digit}
-            className={cx(
-              "rounded-t-md border px-0.5 py-1.5 whitespace-nowrap",
-              ocr ? "border-fail/60 text-fail border-dashed" : "border-line-strong bg-sunken",
-            )}
-          >
-            {ocr ? "?" : c.digit.replace(" y ", "·")}
-          </span>
-        ))}
-        {cells.map((c) => (
-          <span
-            key={c.digit}
-            className={cx(
-              "border-line rounded-b-md border px-0.5 py-2",
-              !ocr && c.expected && "border-ok/50 bg-ok-soft text-ok",
-              ocr && c.answered && "border-fail/50 bg-fail-soft text-fail",
-            )}
-          >
-            {ocr ? c.ocr.split(" ")[0] : c.original.split(" ")[0]}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-  return (
-    <figure className="rounded-card border-line bg-surface shadow-lift border p-5 sm:p-6">
-      <p className="text-sm leading-snug font-medium">{row.question.question}</p>
-      <div aria-hidden="true" className="mt-5 grid gap-4">
-        {line("PDF oficial: dígito del RUC y día hábil", false)}
-        {line("Lo que leyó el OCR", true)}
-      </div>
-      <figcaption className="border-line text-muted mt-5 border-t pt-4 text-sm leading-relaxed">
-        Al leer el escaneado de prueba se perdió la cabecera. El sistema respondió el día {parseInt(answered.ocr)}; era
-        el {parseInt(expected.original)}.{" "}
-        <Link href="/pdf-dificiles/" className="text-accent underline underline-offset-4">
-          Ver el caso
-        </Link>
-      </figcaption>
-    </figure>
-  );
-}
 
 function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyof Evaluation] }) {
   return (

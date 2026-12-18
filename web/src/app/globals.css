@@ -197,6 +197,112 @@ body::after {
   mask-composite: intersect;
 }
 
+/* ── Scan to text ─────────────────────────────────────────────────────────────
+   The star case told in three beats (LostHeader, StarCase): a beam crosses the OCR row and each header digit fades as
+   the beam passes its column (--j); then the cell the system answered lights up, then the one it should have answered.
+   Every animation fills both ways, so before it starts it shows its first frame and with reduced motion its last one.
+   ─────────────────────────────────────────────────────────────────────────── */
+.scan-sheet {
+  transform: rotate(7deg);
+  animation: sheet-settle 1100ms var(--ease-out-soft) 250ms both;
+}
+@keyframes sheet-settle {
+  from {
+    opacity: 0;
+    transform: translate(28px, -18px) rotate(14deg);
+  }
+}
+
+.scan-zone {
+  --scan-start: 1100ms;
+  --scan-length: 1300ms;
+}
+.scan-beam {
+  position: absolute;
+  top: -0.5rem;
+  bottom: -0.5rem;
+  left: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: linear-gradient(transparent, var(--c-accent) 20%, var(--c-accent) 80%, transparent);
+  box-shadow: 0 0 14px 2px var(--c-accent);
+  pointer-events: none;
+  animation: scan-sweep var(--scan-length) cubic-bezier(0.45, 0, 0.55, 1) var(--scan-start) both;
+}
+@keyframes scan-sweep {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+/* Delay of column j: the beam reaches the middle of it. */
+.scan-lost {
+  --scan-at: calc(var(--scan-start) + var(--scan-length) * (var(--j) + 0.5) / 6);
+  animation: scan-border 300ms ease-out var(--scan-at) both;
+}
+@keyframes scan-border {
+  from {
+    border-color: var(--c-line-strong);
+  }
+}
+.scan-ghost {
+  animation: scan-lose 450ms ease-in var(--scan-at) both;
+}
+@keyframes scan-lose {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(-5px);
+  }
+}
+.scan-qmark {
+  animation: scan-appear 300ms ease-out calc(var(--scan-at) + 250ms) both;
+}
+@keyframes scan-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.scan-flag {
+  animation: scan-flag 700ms var(--ease-out-soft) calc(var(--scan-start, 1100ms) + 1500ms) both;
+}
+.scan-flag-late {
+  animation-delay: 3200ms;
+}
+@keyframes scan-flag {
+  0% {
+    background-color: transparent;
+    border-color: var(--c-line);
+    color: var(--c-fg);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* PlayOnView holds every animation inside until the block is in view. */
+[data-held] *,
+[data-held] *::before,
+[data-held] *::after {
+  animation-play-state: paused !important;
+}
+
 /* ── Motion ───────────────────────────────────────────────────────────────── */
 @keyframes rise {
   from {
