@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 
-import type { CorpusDoc, Problem, Verdict } from "@/shared/data/schema";
+import type { CorpusDoc, Problem } from "@/shared/data/schema";
+import { VERDICT_BY_ICON } from "@/shared/lib/labels";
 import { Card, cx, ExternalLink, VerdictBadge } from "@/shared/ui";
 
-const VERDICT_ICONS: Record<string, Verdict> = { "✅": "ok", "⚠️": "partial", "❌": "fail" };
-
 function Figure({ label, value, after = false }: { label: string; value: string; after?: boolean }) {
-  const verdict = VERDICT_ICONS[value];
+  const verdict = VERDICT_BY_ICON[value];
   return (
     <div className="min-w-0">
       <dt className="text-muted text-xs">{label}</dt>

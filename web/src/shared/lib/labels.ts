@@ -37,3 +37,6 @@ export const CHECK_LABELS: Record<string, string> = {
   citation: "Una fuente esperada no se citó",
   coverage: "La cobertura declarada no es la esperada",
 };
+
+/** The log and the workbooks write a verdict as an icon. */
+export const VERDICT_BY_ICON: Record<string, Verdict | undefined> = { "✅": "ok", "⚠️": "partial", "❌": "fail" };

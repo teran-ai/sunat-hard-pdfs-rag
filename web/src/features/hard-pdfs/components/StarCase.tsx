@@ -75,7 +75,7 @@ function StarQuestion({ row }: { row: StarRow }) {
         <div className="mt-auto grid gap-4">
           <div>
             <h4 className="eyebrow">Respuesta del sistema</h4>
-            <blockquote className="mt-2 border-l-2 border-line-strong pl-4 text-sm">
+            <blockquote className="border-line-strong mt-2 border-l-2 pl-4 text-sm">
               <AnswerText text={q.answer} />
             </blockquote>
           </div>
