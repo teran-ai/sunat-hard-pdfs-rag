@@ -58,10 +58,16 @@ From the repo root:
 Same brand as the first project (colors, fonts, logo, menu); its own motif, drawn from what this RAG is about:
 
 - **Ledger grid** behind the hero (`.ledger-grid-ink`), in place of the Andean lattice of the first project.
-- **Scan to text:** the star case on the home page and on `/pdf-dificiles/` shows the OCR losing the header, then the
-  answered date and the right one (`.scan-*`). `PlayOnView` holds it until it is on screen.
-- **The real scan:** the home page shows the synthetic scan of #5 behind the card, labelled as a test scan. The only
-  image derived from `data/`; `.venv/Scripts/python -m scripts.export_web_scan` writes it again.
+- **The scanner** (home, `ScannerStage`): the synthetic scan of #5 lies on a desk in perspective and a beam crosses it;
+  the boxes the OCR found light up, the digit header is lost, and two cards follow the case to its wrong answer. The
+  loop pauses out of view (`PlayOnView watch`). Flat on a phone.
+- **X-ray** (`/pdf-dificiles/`, `ScanXRay`): drag the handle, or use the arrow keys on it, to see the scan as the OCR
+  read it: its 84 dates from `chunks.json`, errors included, and the header empty.
+- **The scan** is the only image derived from `data/`, labelled as a test scan wherever it shows;
+  `.venv/Scripts/python -m scripts.export_web_scan` writes it again. Its grid is in `src/shared/scan/geometry.ts`,
+  measured on its pixels.
+- **Scanner colors:** `scan` (amber, the beam and the handle) and `ocr` (teal, what the OCR found). The site accent does
+  not change yet.
 - **One pictogram per hard-PDF problem** (`ProblemIllustration`), our own drawings: no figure, no text of the documents.
 - Pure CSS and inline SVG, no new dependency. With reduced motion every animation shows its last frame.
 

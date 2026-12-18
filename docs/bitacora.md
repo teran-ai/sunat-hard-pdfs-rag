@@ -534,3 +534,10 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Cambios:** cuadrícula de cronograma en lugar de la celosía andina; caso estrella animado en la portada y en `/pdf-dificiles/` (el OCR pierde la cabecera, luego se marcan la fecha respondida y la correcta); un pictograma SVG por problema; tarjetas y barras que se asientan al hacer scroll en el resto.
 - **Imágenes:** dibujadas en SVG, sin recortes de los escaneos ni cifras escritas a mano. Excepción aprobada por Carlos: el recorte del escaneo sintético del #5 en la portada (`scripts/export_web_scan.py`), rotulado como de prueba.
 - **Revisado** a 390 y 1280 px, claro y oscuro, y con movimiento reducido (cuadro final). Sin dependencias nuevas.
+
+## Viernes 18/12/2026 (5) · Escáner y rayos X (web/visual)
+
+- **Por qué:** las maquetas planas se veían genéricas y por debajo del portafolio y del sitio de SUNEDU. Se tomó su lenguaje: una pieza firma con profundidad, el objeto real enmarcado e interacción con sentido.
+- **Decisión (Carlos):** dos prototipos, los dos al sitio. Portada: el escaneo en perspectiva cruzado por un escáner, con las cajas del OCR y la respuesta equivocada. Caso estrella: visor antes/después entre el escaneo y lo que leyó el OCR.
+- **Datos:** el visor muestra las 84 fechas tal como se indexaron (`chunks.json`), con sus errores; de la cabecera solo quedó «RUC OBLIGACIÓN 4y5», sin columna. La cuadrícula del escaneo se midió sobre sus píxeles.
+- **Estilos:** el ámbar entra solo como color del escáner; el acento del sitio se decide al final.

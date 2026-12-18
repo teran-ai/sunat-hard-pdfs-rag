@@ -59,10 +59,16 @@ La misma marca del primer proyecto (colores, fuentes, logo, menú); un motivo pr
 
 - **Cuadrícula de cronograma** detrás de la portada (`.ledger-grid-ink`), en lugar de la celosía andina del primer
   proyecto.
-- **Del escaneo al texto:** el caso estrella en la portada y en `/pdf-dificiles/` muestra al OCR perdiendo la cabecera,
-  y luego la fecha respondida y la correcta (`.scan-*`). `PlayOnView` lo detiene hasta que está en pantalla.
-- **El escaneo real:** la portada muestra el escaneado sintético del #5 detrás de la tarjeta, rotulado como escaneado de
-  prueba. Es la única imagen derivada de `data/`; `.venv/Scripts/python -m scripts.export_web_scan` la vuelve a crear.
+- **El escáner** (portada, `ScannerStage`): el escaneado sintético del #5 descansa en perspectiva sobre un escritorio y lo
+  cruza una luz; se encienden las cajas que encontró el OCR, se pierde la cabecera de dígitos y dos tarjetas siguen el
+  caso hasta su respuesta equivocada. El bucle se pausa fuera de pantalla (`PlayOnView watch`). En el móvil, plano.
+- **Rayos X** (`/pdf-dificiles/`, `ScanXRay`): al arrastrar la manija, o con las flechas sobre ella, se ve el escaneo
+  como lo leyó el OCR: sus 84 fechas de `chunks.json`, con sus errores, y la cabecera vacía.
+- **El escaneo** es la única imagen derivada de `data/`, rotulada como escaneado de prueba donde aparece;
+  `.venv/Scripts/python -m scripts.export_web_scan` la vuelve a crear. Su cuadrícula está en
+  `src/shared/scan/geometry.ts`, medida sobre sus píxeles.
+- **Colores del escáner:** `scan` (ámbar, la luz y la manija) y `ocr` (turquesa, lo que encontró el OCR). El acento del
+  sitio todavía no cambia.
 - **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
   documentos.
 - Solo CSS y SVG en línea, sin dependencias nuevas. Con movimiento reducido, cada animación muestra su último cuadro.
