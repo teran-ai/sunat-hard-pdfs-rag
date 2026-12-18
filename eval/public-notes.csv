@@ -1,0 +1,12 @@
+﻿set;id;note;layer
+dev;2;Las tasas son correctas, pero no precisa que el 1 % se aplica a los ingresos netos del mes. El artículo 6 del D. Leg. 1269, que lo dice, no llegó al contexto.;retrieval
+dev;7;Se abstiene en vez de corregir la premisa: el RMT depende de los ingresos, no del número de trabajadores. La fuente estaba en el segundo lugar del contexto.;generation
+dev;8;Dice que se pasa al Régimen General, pero no que ocurre al superar las 1 700 UIT. El artículo 9 del D. Leg. 1269, que lo regula, no llegó al contexto.;retrieval
+dev;11;No da la fecha y lo reconoce. El OCR perdió la cabecera con los dígitos del RUC, así que la tabla no dice qué fecha corresponde a cada uno.;extraction
+dev;13;Se abstiene del todo, aunque podía responder una parte: inscribirse en el RUC y acogerse al RMT. La fuente estaba en el contexto, en el décimo lugar.;generation
+dev;16;Da bien las tasas de la renta, pero no menciona el IGV (18 %). El fragmento que lo dice no llegó al contexto.;retrieval
+demo;11;"Da el día 11, que es el del RUC terminado en 0; para el 9 es el día 16. El OCR leyó las siete fechas de la fila, pero perdió la cabecera con los dígitos del RUC.";extraction
+demo;14;Dice que los documentos no traen el límite diario, aunque los S/ 640 por día estaban en el primer fragmento recuperado. No llega a calcular los S/ 800.;generation
+demo;15;No llegó el artículo 9 del D. Leg. 1269, que fija el régimen de todo el año. El artículo 8 del reglamento, sobre reiniciar los pagos, sí llegó, pero no lo usó.;retrieval
+demo;19;Se abstiene en vez de corregir la premisa: el 1 % mensual es un pago a cuenta del impuesto anual. La fuente estaba en el contexto.;generation
+demo;20;Acepta la premisa del notario. No menciona que también se puede destruir la mercadería ante el contribuyente o su representante legal, aunque la fuente estaba en el contexto.;generation

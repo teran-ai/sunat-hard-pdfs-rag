@@ -11,8 +11,11 @@
 - Reports and logs carry metrics and decisions, never excerpts of the documents.
   Only exception, `eval/`: quotes of at most 2 lines per question, with doc and page, as evidence of the
   expected answer; and `eval/results/` (dev set) and `eval/demo-results/` (demo set) may hold the LLM's full answers
-  as evidence of the figures. Nothing of the blind set is published: no questions, no answers. Every other report and
-  log stays without excerpts.
+  as evidence of the figures. Nothing of the blind set is published: no questions, no answers. The other
+  exception, `web/data/` (public site, written only by `scripts/export_web.py`): questions, evidence and full answers of
+  the dev and demo sets, and the retrieved passages, whole for the norms (#1, #2, #4, #5) and at most 300 characters
+  per excerpt, with the link to the official PDF, for the guides (#6, #7, #8); no personal data. Of the blind set, only
+  its figures and the sentence on B3 of the README. Every other report and log stays without excerpts.
 - Commits in English, one per change. Push is done by a person.
 - One experiment at a time; the default does not change without approval.
 - Before changing something, inspect and show the data.

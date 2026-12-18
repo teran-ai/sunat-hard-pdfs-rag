@@ -517,3 +517,13 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **La generación es la capa débil:** en 4 de 5 fallos la fuente estaba en el contexto (todos menos la Q15, que tenía una de dos). En la Q11 estaba, pero ilegible por el OCR.
 - **Patrón, premisas falsas:** la Q19 y la Q7 del dev-set se niegan; la Q20 acepta la premisa. Las tres tenían la fuente en el contexto.
 - **Q2:** la `expected_answer` pedía de más (las formas de pago). Anotado, sin cambiarla. **Q8:** correcta pero larga; el estilo queda fuera del criterio.
+
+## Viernes 18/12/2026 (3) · Export de datos para la web (web/export)
+
+- **Qué es:** `scripts/export_web.py` escribe `web/data/` (6 JSON) desde los Excel calificados del dev-set y del set de demo, sin LLM: el veredicto es de ese texto exacto. Plan en `docs/plan-web-export.md`.
+- **Decisión (Carlos), opción C:** las normas se publican completas; de las guías, extractos de hasta 300 caracteres con enlace al PDF oficial, centrados en la evidencia si el fragmento la contiene. Son 161 de 297 fragmentos, 118 con extracto.
+- **Datos personales:** `src/pii.py` no cubre los nombres en texto corrido, y un extracto de la Cartilla traía uno («la señora …»). Se enmascara solo en el export, para no cambiar los fragmentos del sistema congelado; el `--check` lo busca en todo lo publicado.
+- **Q16 del dev-set, corregida a recuperación:** ningún fragmento de su contexto menciona el IGV. El chequeo automático daba la fuente por presente porque acepta cualquier fragmento de la página citada (falso positivo).
+- **Capas de los 11 fallos (aprobadas por Carlos):** generación 5, recuperación 4, extracción 2.
+- **Set ciego:** solo sus cifras y la frase sobre B3 del README. Excepción del chequeo de fugas: las líneas de sus respuestas no se buscan en `chunks.json`, que solo tiene texto oficial, porque una respuesta que cita una norma coincide con ella.
+- **`--check` en verde**, sin Ollama: 40 preguntas, iguales a los Excel.

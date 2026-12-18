@@ -1,0 +1,128 @@
+{
+ "schema_version": 1,
+ "generated_on": "2026-12-18",
+ "commit": "6f85e5b",
+ "config": {
+  "embedding_model": "BAAI/bge-m3 @ 5617a9f61b",
+  "reranker": "BAAI/bge-reranker-v2-m3 @ 953dc6f6f8, max_length 512",
+  "retrieval": "50 candidates → rerank → top-10, max 4 per doc, + up to 2 extra with a cap of 6",
+  "dense_search": "exact cosine over the stored embeddings",
+  "llm": "gemma4:26b (Ollama), temperature 0, seed 42, num_ctx 12288, think False",
+  "ollama": "Ollama 0.40.23, gemma4:26b digest 001e5dafc3c7",
+  "prompt": "prompts/answer_es.txt sha256 60d402780f4f",
+  "chunks": "data/processed/chunks.jsonl sha256 335ad722ab04"
+ },
+ "runs": {
+  "dev": {
+   "workbook": "eval/results/2026-12-17_1210_definition-terms.xlsx",
+   "date": "2026-12-17",
+   "commit": "c63e72b"
+  },
+  "demo": {
+   "workbook": "eval/demo-results/2026-12-18_0926_demo.xlsx",
+   "date": "2026-12-18",
+   "commit": "4434e51"
+  }
+ },
+ "excerpt_chars": 300,
+ "chunks_total": 297,
+ "chunks_published": 161,
+ "corpus": [
+  {
+   "num": 1,
+   "doc_id": "dl1269",
+   "title": "D. Leg. 1269, crea el RMT (versión SUNAT)",
+   "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf",
+   "pages": 11,
+   "indexed": true,
+   "scanned": false,
+   "columns": false,
+   "chunks": 25,
+   "excerpt_only": false
+  },
+  {
+   "num": 2,
+   "doc_id": "ds403",
+   "title": "D.S. 403-2016-EF, Reglamento del RMT",
+   "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf",
+   "pages": 9,
+   "indexed": true,
+   "scanned": true,
+   "columns": false,
+   "chunks": 19,
+   "excerpt_only": false
+  },
+  {
+   "num": 3,
+   "doc_id": "dl1269-ep",
+   "title": "D. Leg. 1269, edición de El Peruano (copia del Congreso)",
+   "url": "https://www.leyes.congreso.gob.pe/Documentos/DecretosLegislativos/01269.pdf",
+   "pages": 4,
+   "indexed": false,
+   "scanned": false,
+   "columns": true,
+   "chunks": 0,
+   "excerpt_only": false
+  },
+  {
+   "num": 4,
+   "doc_id": "rs386",
+   "title": "R.S. 386-2025/SUNAT, cronograma Renta Anual 2025",
+   "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf",
+   "pages": 3,
+   "indexed": true,
+   "scanned": false,
+   "columns": true,
+   "chunks": 15,
+   "excerpt_only": false
+  },
+  {
+   "num": 5,
+   "doc_id": "rs281-a1",
+   "title": "R.S. 281-2022/SUNAT, Anexo I: cronograma mensual",
+   "url": "https://www.sunat.gob.pe/legislacion/superin/2022/anexo1-281-2022.pdf",
+   "pages": 1,
+   "indexed": true,
+   "scanned": true,
+   "columns": false,
+   "chunks": 3,
+   "excerpt_only": false
+  },
+  {
+   "num": 6,
+   "doc_id": "carpeta-rmt",
+   "title": "Carpeta tributaria para nuevos inscritos – RMT",
+   "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446",
+   "pages": 20,
+   "indexed": true,
+   "scanned": false,
+   "columns": false,
+   "chunks": 25,
+   "excerpt_only": true
+  },
+  {
+   "num": 7,
+   "doc_id": "cartilla-2025",
+   "title": "Cartilla de instrucciones Rentas de 3.ª categoría 2025",
+   "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf",
+   "pages": 72,
+   "indexed": true,
+   "scanned": false,
+   "columns": false,
+   "chunks": 170,
+   "excerpt_only": true
+  },
+  {
+   "num": 8,
+   "doc_id": "caso-rmt",
+   "title": "Caso práctico RMT (Renta Anual)",
+   "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/Caso%20practico%20RMT1.pdf",
+   "pages": 20,
+   "indexed": true,
+   "scanned": false,
+   "columns": false,
+   "chunks": 40,
+   "excerpt_only": true
+  }
+ ]
+}

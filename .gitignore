@@ -223,7 +223,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Downloaded and generated PDFs (see docs/corpus.md)
-data/
+/data/
 
 # Full run records (answers and scores); the graded workbooks in eval/results/ are versioned
 eval/runs/

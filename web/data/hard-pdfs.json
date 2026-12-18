@@ -1,0 +1,101 @@
+{
+ "problems": [
+  {
+   "id": "ocr-numbers",
+   "title": "El OCR cambia números de artículo",
+   "problem": "Lee el ° como 9: «artículo 85°» sale «artículo 859». El error por carácter es de solo 0,4 %.",
+   "fix": "Reponer el ° después de «artículo», solo en texto que pasó por OCR.",
+   "metric": "Números del original que se conservan (#2)",
+   "before": "74,0 %",
+   "after": "97,6 %",
+   "validation": "En un escaneado no visto (#1): 93,5 % → 97,1 %, con 1 reemplazo falso.",
+   "source": "docs/extraction-report.md"
+  },
+  {
+   "id": "columns",
+   "title": "Páginas a varias columnas",
+   "problem": "La lectura de lado a lado intercala dos normas distintas.",
+   "fix": "Recortar cada columna y leerla entera, por documento.",
+   "metric": "Continuidad del texto (#3, documento de prueba que no se indexa)",
+   "before": "46,5 %",
+   "after": "90,3 %",
+   "validation": null,
+   "source": "docs/exp-columns.md"
+  },
+  {
+   "id": "tables",
+   "title": "Tablas sin su contexto",
+   "problem": "Dos cronogramas son idénticos salvo las fechas; a quién aplica cada uno está en el párrafo de arriba.",
+   "fix": "Cada tabla se extrae aparte y lleva el párrafo que la introduce, aunque esté lejos.",
+   "metric": "Veredicto de la Q5 del dev-set",
+   "before": "❌",
+   "after": "✅",
+   "validation": "3 tablas ganan su contexto; las demás no cambian.",
+   "source": "docs/bitacora.md"
+  },
+  {
+   "id": "cell-notes",
+   "title": "Notas al pie dentro de las celdas",
+   "problem": "El número de la nota se pega a la palabra o a la cifra; en un caso alteraba un número de ley.",
+   "fix": "Separar el dígito pequeño y elevado también dentro de las tablas.",
+   "metric": "Llamadas a notas pegadas (en 6 tablas)",
+   "before": "7",
+   "after": "0",
+   "validation": "El puntaje bajó (12 · 3 · 3 → 12 · 2 · 4) y se adoptó igual, por ser correcto.",
+   "source": "docs/bitacora.md"
+  },
+  {
+   "id": "definitions",
+   "title": "Definiciones en dos columnas",
+   "problem": "La segunda línea del término se leía dentro de la definición de al lado.",
+   "fix": "Esa línea vuelve a su término.",
+   "metric": "Fragmentos con la definición mezclada",
+   "before": "2",
+   "after": "0",
+   "validation": "El puntaje subió por la Q16, pero no es mérito del arreglo.",
+   "source": "docs/bitacora.md"
+  }
+ ],
+ "star_case": {
+  "title": "La misma tabla escaneada, dos fallos distintos",
+  "doc_id": "rs281-a1",
+  "problem": "El OCR lee las siete fechas de cada fila, pero pierde la cabecera con los dígitos del RUC: nada dice qué fecha es de cada columna. Ninguna opción de OCR probada la recupera sin empeorar el otro escaneado.",
+  "number_recall": "92,3 %",
+  "rows": [
+   {
+    "key": "dev-11",
+    "month": "ENERO",
+    "column": "6 y 7",
+    "original": {
+     "0": "11° día hábil de febrero del mismo año",
+     "1": "12° día hábil de febrero del mismo año",
+     "2 y 3": "13° día hábil de febrero del mismo año",
+     "4 y 5": "14° día hábil de febrero del mismo año",
+     "6 y 7": "15° día hábil de febrero del mismo año",
+     "8 y 9": "16° día hábil de febrero del mismo año",
+     "Buenos Contribuyentes y UESP": "17° día hábil de febrero del mismo año"
+    },
+    "expected": "15° día hábil de febrero del mismo año",
+    "ocr_chunk_id": "rs281-a1-0002",
+    "ocr_text": "11* día hábil de febrero 12* día hábil de febrero 13* día hábil de febrero 14* día hábil de febrero 15* día hábil de febrero 16* día hábil de febrero 17* día hábil de febrero"
+   },
+   {
+    "key": "demo-11",
+    "month": "DICIEMBRE",
+    "column": "8 y 9",
+    "original": {
+     "0": "11° día hábil de enero del año siguiente",
+     "1": "12° día hábil de enero del año siguiente",
+     "2 y 3": "13° día hábil de enero del año siguiente",
+     "4 y 5": "14° día hábil de enero del año siguiente",
+     "6 y 7": "15° día hábil de enero del año siguiente",
+     "8 y 9": "16° día hábil de enero del año siguiente",
+     "Buenos Contribuyentes y UESP": "17° día hábil de enero del año siguiente"
+    },
+    "expected": "16° día hábil de enero del año siguiente",
+    "ocr_chunk_id": "rs281-a1-0003",
+    "ocr_text": "11* día hábil de enero 12* día hábil de enero 13* día hábil de enero 14* día hábil de enero 15* día hábil de enero 16* día hábil de enero 17* día hábil de enero"
+   }
+  ]
+ }
+}

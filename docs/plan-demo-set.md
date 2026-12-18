@@ -1,4 +1,4 @@
-# Plan del set de demo (aprobado, sin correr)
+# Plan del set de demo (corrido y calificado)
 
 Escrito y aprobado por Carlos el 2026-12-18. 22 preguntas para publicar en la web junto al dev-set. No ajusta nada: si una falla, se muestra con su diagnóstico.
 
