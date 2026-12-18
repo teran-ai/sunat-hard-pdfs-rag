@@ -7,7 +7,8 @@ Escrito y aprobado por Carlos el 2026-12-18. 22 preguntas para publicar en la we
 - **Chunks:** sha256 `335ad722ab04` (definition-terms). **Prompt:** `answer_es.txt`, sha256 `60d402780f4f`.
 - **Búsqueda:** bge-m3 `5617a9f61b`, coseno exacto, 50 candidatos; bge-reranker-v2-m3 `953dc6f6f8`, top-10, máx. 4 por documento, 2 extra.
 - **LLM:** gemma4:26b, digest `001e5dafc3c7`, temperatura 0, seed 42, `num_ctx` 12288; Ollama 0.40.23.
-- **Cálculo por código** activo (fases 1 y 2a); rewrite y enriquecimiento apagados. El sha256 del set se anota al congelarlo.
+- **Cálculo por código** activo (fases 1 y 2a); rewrite y enriquecimiento apagados.
+- **Set:** `eval/demo-set.xlsx`, 22 filas `CONGELADO` por Carlos, sha256 `a878399288ae`. Comprobaciones previas en verde el 2026-12-18.
 
 ## Reparto
 - **Por tipo (22):** guide 5, norm 4, table 3, calc 2, cross_doc 2, partial 2, false_premise 2, out_of_scope 2.
