@@ -1,7 +1,7 @@
 // Renders the share image and the icons from the site's own data and the TERÁN brand files (web/brand/):
 //   src/app/opengraph-image.png (1200×630) · src/app/apple-icon.png (180×180) · src/app/favicon.ico (16, 32 and 48)
 // Fixed files on purpose: a static export would serve a generated /opengraph-image without its extension.
-// Run from web/ after changing the title, the fonts or the star case:  node scripts/brand-images.mjs
+// Run from web/ after changing the title, the colors, the fonts or the star case:  node scripts/brand-images.mjs
 // Needs Google Chrome (CHROME=path to override) and a network connection for the web fonts.
 
 import { execFileSync } from "node:child_process";
@@ -55,46 +55,52 @@ const ocr = ocrDates(row)
   .map((d) => `<span class="${answerOf(row.key).includes(d) ? "bad" : ""}">${d.split(" ")[0]}</span>`);
 const logo = read("brand/teran-fondo-oscuro.svg").replace(/<rect[^>]*\/>/, "");
 
+// Colors and the ledger grid come from the site's own stylesheet, so the image cannot keep an old palette.
+const css = read(`${APP}/globals.css`);
+const tokens = css.match(/^:root \{[\s\S]*?^\}/m)[0];
+const ledger = css.match(/^\.ledger-grid-ink \{[\s\S]*?^\}/m)[0];
+
 const share = `<!doctype html><html lang="es"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700&family=Sora:wght@400&family=IBM+Plex+Mono:wght@500&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Onest:wght@400;600&family=Martian+Mono:wdth,wght@75..112.5,400..700&display=block">
 <style>
+  ${tokens}
+  ${ledger}
   * { margin: 0; box-sizing: border-box }
-  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #f3f0e8; background: #0c1927; font-family: Sora }
-  .glow { position: absolute; right: -60px; top: 40px; width: 620px; height: 560px; background: radial-gradient(closest-side, rgb(255 107 94 / .15), transparent) }
-  .lattice { position: absolute; inset: 0; opacity: .1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%2398a2b6'%3E%3Cpath d='M0 24h8v-8h8V8h8V0M48 24h-8v8h-8v8h-8v8'/%3E%3Cpath d='M24 0v8h8v8h8v8h8M24 48v-8h-8v-8H8v-8H0' opacity='.45'/%3E%3C/svg%3E"); mask: linear-gradient(to right, transparent 38%, #000 80%) }
-  .copy { position: absolute; left: 72px; top: 62px; width: 600px }
-  .eyebrow { display: flex; align-items: center; gap: 16px; font: 500 19px "IBM Plex Mono"; letter-spacing: .14em; text-transform: uppercase; color: #c9ad7d }
-  .eyebrow::before { content: ""; width: 36px; height: 2px; background: #ff6b5e }
-  h1 { margin-top: 24px; font: 700 58px/1.06 Syne; letter-spacing: -.03em }
-  h1 em { font-style: normal; color: #ff6b5e }
-  .lead { margin-top: 24px; font-size: 24px; line-height: 1.45; color: #a3adbd }
-  .logo { position: absolute; left: 72px; bottom: 54px }
-  .logo svg { display: block; height: 46px; width: auto }
-  .rule { position: absolute; inset: auto 0 0; height: 6px; background: linear-gradient(to right, #ff6b5e, #b3261e 45%, transparent) }
-  .case { position: absolute; right: 64px; top: 150px; width: 432px; padding: 26px; border: 1px solid #34486a; border-radius: 22px; background: #111f31 }
-  .case p { margin-bottom: 10px; font-size: 16px; color: #a3adbd }
-  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; font: 500 18px "IBM Plex Mono"; text-align: center }
-  .grid + p { margin-top: 24px }
-  .grid span { padding: 9px 0; border: 1px solid #22324a; border-radius: 6px }
-  .grid .head { border-color: #34486a; background: #0e1a2a }
-  .grid .lost { border: 1px dashed #ff8f85; color: #ff8f85 }
-  .grid .ok { border-color: #74d39c; background: #12301f; color: #74d39c }
-  .grid .bad { border-color: #ff8f85; background: #3b1a1b; color: #ff8f85 }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: var(--c-fg); background: radial-gradient(900px 520px at 12% -10%, rgb(63 224 207 / .16), transparent 70%), var(--c-bg); font-family: Onest; font-stretch: 87.5% }
+  .ledger-grid-ink { position: absolute; inset: 0 }
+  .copy { position: absolute; left: 64px; top: 56px; width: 600px }
+  .eyebrow { font: 500 18px "Martian Mono"; font-stretch: 87.5%; letter-spacing: .12em; text-transform: uppercase; color: var(--c-bronze) }
+  h1 { margin-top: 22px; font: 800 69px/1.02 "Bricolage Grotesque"; letter-spacing: -.035em }
+  h1 em { font-style: normal; color: transparent; background: linear-gradient(100deg, var(--c-accent), var(--c-accent-2)); background-clip: text }
+  .lead { margin-top: 24px; font-size: 26px; line-height: 1.4; color: var(--c-muted) }
+  .logo { position: absolute; left: 64px; bottom: 50px }
+  .logo svg { display: block; height: 42px; width: auto }
+  .case { position: absolute; right: 56px; top: 110px; width: 468px; padding: 30px 28px; border: 1px solid var(--c-line-strong); border-radius: 24px; background: linear-gradient(180deg, rgb(255 255 255 / .05), transparent 60%), var(--c-surface); box-shadow: 0 40px 80px -24px #000, 0 0 90px -20px rgb(63 224 207 / .25); transform: rotate(-2deg) }
+  .case p { margin-bottom: 12px; font-size: 20px; font-weight: 600 }
+  .case p small { float: right; font-size: 17px; font-weight: 400; line-height: 26px; color: var(--c-muted) }
+  .case p small.lost-note { color: var(--c-fail) }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; font: 600 19px "Martian Mono"; font-stretch: 80%; text-align: center }
+  .grid span { padding: 12px 0; border: 1px solid var(--c-line); border-radius: 8px; background: var(--c-sunken) }
+  .grid .head { border-color: var(--c-line-strong); background: var(--c-raised); color: var(--c-muted) }
+  .grid .lost { border: 1.5px dashed var(--c-fail); background: none; color: var(--c-fail) }
+  .grid .ok { border-color: var(--c-ok); background: var(--c-ok-soft); color: var(--c-ok) }
+  .grid .bad { border-color: var(--c-fail); background: var(--c-fail-soft); color: var(--c-fail) }
+  .beam { height: 3px; margin: 28px -44px 24px; border-radius: 2px; background: var(--c-scan); box-shadow: 0 0 26px 7px rgb(242 181 68 / .4) }
 </style></head><body>
-<div class="lattice"></div><div class="glow"></div>
+<div class="ledger-grid-ink"></div>
 <div class="case">
-  <p>PDF oficial</p>
+  <p>PDF oficial <small>último dígito del RUC</small></p>
   <div class="grid">${digits.map((h) => `<span class="head">${h}</span>`).join("")}${official.join("")}</div>
-  <p>Lo que leyó el OCR</p>
+  <div class="beam"></div>
+  <p>Lo que leyó el OCR <small class="lost-note">sin cabecera</small></p>
   <div class="grid">${digits.map(() => `<span class="lost">?</span>`).join("")}${ocr.join("")}</div>
 </div>
 <div class="copy">
-  <div class="eyebrow">RAG · evaluado a mano · 100 % local</div>
-  <h1>Cuando el PDF es difícil, ¿dónde <em>se pierde la respuesta?</em></h1>
+  <div class="eyebrow">RAG local · evaluado a mano</div>
+  <h1>Cuando el PDF<br>es difícil, <em>¿dónde<br>se pierde<br>la respuesta?</em></h1>
   <p class="lead">Documentos de la SUNAT: escaneados,<br>columnas y tablas.</p>
 </div>
 <div class="logo">${logo}</div>
-<div class="rule"></div>
 <script>
   // the brand file has generous margins: crop to the drawing so the logo aligns with the text
   const svg = document.querySelector(".logo svg"), box = svg.getBBox();

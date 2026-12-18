@@ -86,7 +86,7 @@ Same logo and menu as the first project; its own colors, type and motif, drawn f
 
 ## Share image and icons
 
-`node scripts/brand-images.mjs` draws them again from the data. It needs Google Chrome and a connection.
+`node scripts/brand-images.mjs` draws them again from the data, with the colors of `globals.css`. It needs Google Chrome and a connection.
 
 ## Architecture
 

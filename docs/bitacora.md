@@ -564,3 +564,10 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Gráficos:** `scripts/readme_images.py` los dibuja desde `web/data/`; un test falla si quedan desactualizados.
 - **Playbook:** no se tocaba desde el 16/12. Se agregan las fases, la lectura de PDF, el cálculo por código, la corrida ciega, el set de demo y la publicación.
 - **Pendiente:** la imagen para compartir del sitio conserva la paleta anterior (bermellón y azul marino).
+
+## Viernes 18/12/2026 (9) · Imagen para compartir con el diseño actual (web/share-image)
+
+- **Causa:** `web/scripts/brand-images.mjs` tenía los colores y las fuentes escritos a mano, así que el rediseño no llegó a la imagen.
+- **Arreglo:** toma los colores y la retícula de `globals.css`, y las cifras del caso de `web/data/`. Las fuentes y los textos siguen escritos en el script: si cambian en el sitio, hay que cambiarlos ahí.
+- **Imagen:** la misma fila del cronograma, antes y después del OCR, con el haz del escáner. Son celdas dibujadas, no el escaneo.
+- **Pendiente:** volver a desplegar el sitio.
