@@ -19,7 +19,7 @@ function Value({ value, after = false }: { value: string; after?: boolean }) {
 function ExperimentCard({ experiment: e }: { experiment: Experiment }) {
   const { cls, icon } = DECISION_STYLE[e.decision];
   return (
-    <Card className="flex h-full flex-col gap-4">
+    <Card className="reveal flex h-full flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <h3 className="leading-snug font-semibold">{e.name}</h3>
         <span className={cx("inline-flex shrink-0 gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", cls)}>

@@ -27,7 +27,7 @@ const TALLY = [
 
 function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyof Evaluation] }) {
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="reveal flex h-full flex-col">
       <h3 className="eyebrow">{SET_LABELS[id]}</h3>
       <p className="figure mt-5 text-6xl">
         <CountUp value={result.ok} />
@@ -37,7 +37,7 @@ function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyo
       <div aria-hidden="true" className="bg-sunken mt-5 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
         {TALLY.map((t) =>
           result[t.key] ? (
-            <span key={t.key} className={t.fill} style={{ width: `${(result[t.key] / result.questions) * 100}%` }} />
+            <span key={t.key} className={cx("bar-grow", t.fill)} style={{ width: `${(result[t.key] / result.questions) * 100}%` }} />
           ) : null,
         )}
       </div>
@@ -59,7 +59,7 @@ function LayerLoss({ questions }: { questions: SiteData["questions"] }) {
     <ol className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {lossesByLayer(questions).map(({ layer, sets }, i) => (
         <li key={layer} className="relative">
-          <Card className="flex h-full flex-col">
+          <Card className="reveal flex h-full flex-col">
             <p className="text-bronze font-mono text-xs">{String(i + 1).padStart(2, "0")}</p>
             <h3 className="display mt-2 text-xl">{LAYER_LABELS[layer]}</h3>
             <p className="text-muted mt-2 text-sm leading-relaxed">{LAYER_DETAIL[layer]}</p>

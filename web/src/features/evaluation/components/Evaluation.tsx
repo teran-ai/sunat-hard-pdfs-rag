@@ -115,7 +115,7 @@ function SetBlock({
   const label = SET_LABELS[id];
   return (
     <section aria-labelledby={`set-${id}`}>
-      <Card className="grid gap-8 sm:p-8">
+      <Card className="reveal grid gap-8 sm:p-8">
         <div>
           <h3 id={`set-${id}`} className="display text-2xl">
             {label}
@@ -182,7 +182,7 @@ export function Evaluation({ data }: { data: Pick<SiteData, "evaluation"> }) {
         <ul className="grid gap-4 sm:grid-cols-2">
           {CRITERIA.map((c) => (
             <li key={c.title}>
-              <Card className="h-full">
+              <Card className="reveal h-full">
                 <h3 className="font-semibold">{c.title}</h3>
                 <p className="text-muted mt-2 text-sm leading-relaxed">{c.body}</p>
               </Card>
