@@ -59,6 +59,11 @@ Blind set by type:
   changes. The questions are not published.
 - Details: `docs/plan-blind-run.md` (in Spanish).
 
+## Public site
+
+`web/` holds a static site (Next.js) with the questions, the answers, the failures by layer and the experiments. See
+`web/README.md`.
+
 ## Known limitations
 
 - **False premises, generation (3 rows):** it does not correct the premise although the source is in the context. In Q7 (dev set) and Q19 (demo set) it answers that the documents do not cover the question; in Q20 (demo set) it answers as if the premise were true. Of the 4 questions of this type in the three sets, only the blind set's was correct.

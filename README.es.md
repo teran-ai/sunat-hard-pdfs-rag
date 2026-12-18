@@ -60,6 +60,11 @@ Set ciego por tipo:
   mínimos del prompt. Las preguntas no se publican.
 - Detalle: `docs/plan-blind-run.md`.
 
+## Sitio público
+
+`web/` contiene un sitio estático (Next.js) con las preguntas, las respuestas, los fallos por capa y los experimentos. Ver
+`web/README.es.md`.
+
 ## Limitaciones conocidas
 
 - **Premisas falsas, generación (3 filas):** no corrige la premisa aunque la fuente está en el contexto. En la Q7 (dev-set) y la Q19 (set de demo) dice que los documentos no cubren la pregunta; en la Q20 (set de demo) responde como si la premisa fuera cierta. De las 4 preguntas de este tipo en los tres sets, solo acertó la del set ciego.

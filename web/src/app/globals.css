@@ -1,0 +1,740 @@
+@import "tailwindcss";
+
+/* Dark by default; data-theme="light" on <html> when the visitor picks light. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* ── Design tokens ────────────────────────────────────────────────────────────
+   Direction "Gaceta": ink and paper with the TERÁN turquoise as the only accent. Red means a failed answer and nothing
+   else; amber is the scanner's light. Components use only these names (bg-surface, text-muted, text-accent…), never raw
+   colors. Every text/background pair (bg, surface, sunken, raised, accent-soft, the status softs) was computed and passes
+   WCAG AA; ratios in comments are against --c-surface unless said otherwise.
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Dark is the default: the brand's home scheme, whatever the system prefers. */
+  color-scheme: dark;
+  --c-bg: #060b0c; /* near-black ink with a turquoise cast */
+  --c-surface: #121f22; /* 1.17:1 against bg: cards stand off the page */
+  --c-sunken: #0a1214;
+  --c-raised: #182a2d;
+  --c-fg: #f4f6f3; /* 15.9:1 */
+  --c-muted: #a7b8b9; /* 8.2:1 (7.2:1 on raised) */
+  --c-line: #2a3f43;
+  --c-line-strong: #43595d;
+  --c-accent: #3fe0cf; /* 10.3:1; links, buttons, key figures */
+  --c-accent-fg: #02201d; /* on accent, 10.4:1 */
+  --c-accent-soft: #0c3331;
+  --c-bronze: #c9b78f; /* labels and numbering, 9.2:1 */
+  --c-ok: #5cf29a; /* 8.1:1 on ok-soft */
+  --c-ok-soft: #0b4127;
+  --c-partial: #ffd24d; /* 8.4:1 on partial-soft */
+  --c-partial-soft: #47330a;
+  --c-fail: #ff6e64; /* 4.9:1 on fail-soft, 6.2:1 on surface */
+  --c-fail-soft: #561a1d;
+  --c-ok-fill: #22e07a; /* bars and dots, never text: saturated, 5:1 or more on surface */
+  --c-partial-fill: #ffb800;
+  --c-fail-fill: #ff4a3d;
+  --c-focus: #3fe0cf;
+  --c-pattern: rgb(150 196 196 / 0.075);
+  --c-shadow: 0 0 0;
+  --c-grain: 0.05;
+  --c-depth: 0.55; /* strength of card shadows */
+  --c-rim: 0.07; /* light catching the top edge of a card */
+  --c-sheen: 0.035; /* the top of a card a little lighter than its foot */
+  --c-glow: rgb(63 224 207 / 0.09); /* turquoise light behind the top of every page */
+  --c-bar-glow: 1; /* status bars glow in their own color */
+  --c-accent-2: #a6f6ec; /* lighter stop of the accent gradient in titles, 14.8:1 */
+  --c-brand: #187f82; /* TERÁN mineral teal: only inside the logo */
+  --c-scan: #f2b544; /* the scanner's light: beam, handle, its button; never small text */
+  --c-scan-fg: #1d1404; /* on scan, 9.9:1 */
+  --c-ocr: #3fe0cf; /* what the OCR detected: the system's color, as the accent */
+  --c-ocr-soft: rgb(63 224 207 / 0.1);
+}
+
+/* Light, only when the visitor picks it with the toggle (saved in localStorage). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f2efe7; /* paper */
+  --c-surface: #ffffff;
+  --c-sunken: #e9e5da;
+  --c-raised: #ffffff;
+  --c-fg: #071113; /* ink, 19.1:1 */
+  --c-muted: #3f4c4f; /* 8.9:1 */
+  --c-line: #d3cab8;
+  --c-line-strong: #ada28b;
+  --c-accent: #006b68; /* 6.4:1; links, buttons, key figures */
+  --c-accent-fg: #ffffff; /* on accent, 6.4:1 */
+  --c-accent-soft: #d5eeeb;
+  --c-bronze: #6a5630; /* labels and numbering, 7.0:1 */
+  --c-ok: #0f6a2f; /* 5.5:1 on ok-soft */
+  --c-ok-soft: #c9f2d6;
+  --c-partial: #6b4500; /* 6.7:1 on partial-soft */
+  --c-partial-soft: #fde2a0;
+  --c-fail: #a3170f; /* 5.6:1 on fail-soft */
+  --c-fail-soft: #fdd0ca;
+  --c-ok-fill: #0fa34a; /* bars and dots, never text: saturated, 3.3:1 or more on white */
+  --c-partial-fill: #b07a00;
+  --c-fail-fill: #e5301f;
+  --c-focus: #006b68;
+  --c-pattern: rgb(7 17 19 / 0.065);
+  --c-shadow: 7 17 19;
+  --c-grain: 0.035;
+  --c-depth: 0.16;
+  --c-rim: 0.9;
+  --c-sheen: 0;
+  --c-glow: rgb(0 107 104 / 0.07);
+  --c-bar-glow: 0;
+  --c-accent-2: #0a8580; /* lighter stop for titles only: large text, 3.9:1 */
+  --c-brand: #13747c; /* TERÁN teal as in the light-background logo files */
+  --c-scan: #a86f00; /* 4.3:1, enough for the handle and the beam */
+  --c-scan-fg: #1d1404; /* on scan, 4.3:1 (bold glyph only) */
+  --c-ocr: #006b68;
+  --c-ocr-soft: rgb(0 107 104 / 0.08);
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-raised: var(--c-raised);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-bronze: var(--c-bronze);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-partial: var(--c-partial);
+  --color-partial-soft: var(--c-partial-soft);
+  --color-fail: var(--c-fail);
+  --color-fail-soft: var(--c-fail-soft);
+  --color-ok-fill: var(--c-ok-fill);
+  --color-partial-fill: var(--c-partial-fill);
+  --color-fail-fill: var(--c-fail-fill);
+  --color-brand: var(--c-brand);
+  --color-scan: var(--c-scan);
+  --color-scan-fg: var(--c-scan-fg);
+  --color-ocr: var(--c-ocr);
+  --color-ocr-soft: var(--c-ocr-soft);
+
+  /* Three voices: Bricolage speaks (titles, big figures), Onest informs (text, UI), Martian Mono quotes what was read. */
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / var(--c-rim)),
+    0 1px 2px rgb(var(--c-shadow) / calc(var(--c-depth) * 0.4)),
+    0 14px 32px -16px rgb(var(--c-shadow) / var(--c-depth));
+  --shadow-lift:
+    inset 0 1px 0 rgb(255 255 255 / var(--c-rim)),
+    0 2px 4px rgb(var(--c-shadow) / calc(var(--c-depth) * 0.5)),
+    0 28px 56px -22px rgb(var(--c-shadow) / calc(var(--c-depth) * 1.5));
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Martian Mono is wide: narrow it to 87.5 %. The other faces load no width axis, so only it changes. */
+html {
+  font-stretch: 87.5%;
+}
+
+/* ── Type roles ─────────────────────────────────────────────────────────────── */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+/* Accent words of a title: <em> inside any .display, in the accent (no italics in the display face). */
+.display em {
+  font-style: normal;
+  color: var(--c-accent);
+}
+
+/* Big figures (metrics, scores): Bricolage, tight, tabular. */
+@utility figure {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-bronze);
+}
+@utility measure {
+  max-width: 66ch;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-fg);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 8.5rem; /* sticky header with its notice */
+  }
+  body {
+    /* Decorative layers slide in from the sides; never a horizontal scroll */
+    overflow-x: clip;
+    /* A turquoise light behind the top of every page, so no page starts flat. */
+    background-image: radial-gradient(70rem 32rem at 18% -6rem, var(--c-glow), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Cards: the top a shade lighter than the foot, as if lit from above (dark only; --c-sheen is 0 in light). */
+.rounded-card {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / var(--c-sheen)), transparent 60%);
+}
+
+/* Film grain so flat surfaces never look plastic. Decorative only. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--c-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Ledger motif ─────────────────────────────────────────────────────────────
+   The signature of this site: the grid of a tax schedule (columns, a header row, rows with short data strokes), drawn
+   per 96×192px tile, our own drawing. Used behind the hero; the color comes from --c-pattern and a radial mask fades it
+   out behind the text.
+   ─────────────────────────────────────────────────────────────────────────── */
+.ledger-grid-ink {
+  background: var(--c-pattern);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='192' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M.5 0v192M0 .5h96M0 32.5h96'/%3E%3Cpath d='M0 64.5h96M0 96.5h96M0 128.5h96M0 160.5h96' opacity='.45'/%3E%3Cpath d='M12 16.5h40' stroke-width='3' opacity='.7'/%3E%3Cpath d='M12 48.5h22M12 80.5h34M12 112.5h18M12 144.5h28M12 176.5h14' stroke-width='3' opacity='.35'/%3E%3C/svg%3E")
+      0 0 / 96px 192px,
+    radial-gradient(ellipse 75% 70% at 70% 40%, #000 25%, transparent 75%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='192' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M.5 0v192M0 .5h96M0 32.5h96'/%3E%3Cpath d='M0 64.5h96M0 96.5h96M0 128.5h96M0 160.5h96' opacity='.45'/%3E%3Cpath d='M12 16.5h40' stroke-width='3' opacity='.7'/%3E%3Cpath d='M12 48.5h22M12 80.5h34M12 112.5h18M12 144.5h28M12 176.5h14' stroke-width='3' opacity='.35'/%3E%3C/svg%3E")
+      0 0 / 96px 192px,
+    radial-gradient(ellipse 75% 70% at 70% 40%, #000 25%, transparent 75%);
+  mask-composite: intersect;
+}
+
+/* ── The scanner (home: ScannerStage) ─────────────────────────────────────────
+   The scan lies on a desk in perspective (from lg up; flat and slightly turned below). A beam crosses it every
+   --scan-loop; each box the OCR found lights when the beam reaches its top (--d, set inline from its position), the
+   digit header lights as lost, and the cells of the case stay marked. PlayOnView pauses it out of view.
+   ─────────────────────────────────────────────────────────────────────────── */
+.scanner {
+  --scan-loop: 5200ms;
+  --scan-cross: 0.55; /* share of the loop the beam takes to cross */
+}
+.scanner-sheet {
+  transform: rotate(-2deg);
+  animation: sheet-land 1400ms var(--ease-out-soft) 150ms both;
+}
+@keyframes sheet-land {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) rotate(-5deg);
+  }
+}
+@media (min-width: 64rem) {
+  .scanner {
+    perspective: 1600px;
+  }
+  .scanner-sheet {
+    transform: rotateX(46deg) rotateZ(-14deg);
+    transform-origin: 50% 50%;
+  }
+  @keyframes sheet-land {
+    from {
+      opacity: 0;
+      transform: rotateX(60deg) rotateZ(-4deg) translateY(-60px);
+    }
+  }
+}
+:root:not([data-theme="light"]) .scanner-sheet img,
+:root:not([data-theme="light"]) .xray img {
+  filter: brightness(0.86) contrast(1.05);
+}
+.scan-beam {
+  position: absolute;
+  inset-inline: -3%;
+  top: 0;
+  height: 3px;
+  background: var(--c-scan);
+  box-shadow:
+    0 0 30px 10px color-mix(in oklab, var(--c-scan) 45%, transparent),
+    0 0 4px 1px rgb(255 255 255 / 0.5);
+  animation: scan-beam var(--scan-loop) cubic-bezier(0.45, 0, 0.55, 1) 1200ms infinite both;
+}
+.scan-beam::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  height: 90px;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--c-scan) 22%, transparent),
+    transparent
+  );
+}
+@keyframes scan-beam {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  55% {
+    top: 100%;
+    opacity: 1;
+  }
+  60%,
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+/* A box the OCR found: lights as the beam passes, holds, fades before the next pass. */
+.scan-box {
+  position: absolute;
+  border: 1.5px solid var(--c-ocr);
+  background: var(--c-ocr-soft);
+  border-radius: 2px;
+  opacity: 0;
+  animation: scan-box var(--scan-loop) linear calc(1200ms + var(--d)) infinite;
+}
+.scan-box[data-state="lost"] {
+  border: 1.5px dashed var(--c-fail);
+  background: color-mix(in oklab, var(--c-fail) 16%, transparent);
+}
+.scan-box[data-state="fail"] {
+  border-color: var(--c-fail);
+  background: color-mix(in oklab, var(--c-fail) 34%, transparent);
+}
+.scan-box[data-state="ok"] {
+  border-color: var(--c-ok);
+  background: color-mix(in oklab, var(--c-ok) 30%, transparent);
+}
+@keyframes scan-box {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  72% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+/* The "?" that jumps off each lost header cell. */
+.scan-lost {
+  position: absolute;
+  font: 600 13px var(--font-mono);
+  color: var(--c-fail);
+  opacity: 0;
+  translate: -50% 0;
+  animation: scan-lost var(--scan-loop) linear calc(1200ms + var(--d)) infinite;
+}
+@keyframes scan-lost {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(-120%);
+  }
+  72% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translateY(-200%);
+  }
+}
+.scan-card {
+  animation: card-in 700ms var(--ease-out-soft) var(--card-at, 400ms) both;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}
+.scan-wire {
+  stroke-dasharray: 4 6;
+  animation: wire 1200ms linear infinite;
+}
+@keyframes wire {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* ── The star case (StarCase): the OCR column read row by row, then the answered date and the right one. ── */
+.scan-flag {
+  animation: scan-flag 700ms var(--ease-out-soft) calc(var(--scan-start, 1100ms) + 1500ms) both;
+}
+.scan-flag-late {
+  animation-delay: calc(var(--scan-start, 1100ms) + 2100ms);
+}
+@keyframes scan-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* The marks beside a lit cell ("✕ La que respondió") arrive with it. */
+.scan-appear {
+  animation: scan-appear 400ms ease-out calc(var(--scan-start, 1100ms) + 1500ms) both;
+}
+.scan-appear.scan-flag-late {
+  animation-delay: calc(var(--scan-start, 1100ms) + 2100ms);
+}
+/* No fill: before and after, the cell is itself. */
+.scan-pass {
+  animation: scan-pass 420ms ease-out calc(300ms + var(--j) * 150ms);
+}
+.scan-pass.scan-flag {
+  animation:
+    scan-pass 420ms ease-out calc(300ms + var(--j) * 150ms),
+    scan-flag 700ms var(--ease-out-soft) calc(var(--scan-start, 1100ms) + 1500ms) both;
+}
+@keyframes scan-pass {
+  from {
+    background-color: var(--c-accent-soft);
+    box-shadow: inset 0 -2px 0 var(--c-accent);
+  }
+}
+@keyframes scan-flag {
+  0% {
+    background-color: transparent;
+    border-color: var(--c-line);
+    color: var(--c-fg);
+  }
+  60% {
+    box-shadow: 0 0 0 5px color-mix(in oklab, currentColor 25%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ── X-ray (ScanXRay): the scan, and over it from --x to the right, what the OCR read. ── */
+.xray-view {
+  container-type: inline-size;
+}
+.xray-machine {
+  clip-path: inset(0 0 0 var(--x));
+  background-color: var(--c-sunken);
+  background-image:
+    linear-gradient(var(--c-ocr-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-ocr-soft) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.xray-cell {
+  font: 500 clamp(7px, 0.92cqw, 11.5px) / 1.2 var(--font-mono);
+}
+
+/* Problem illustrations (ProblemIllustration): strokes trace themselves, dashed ones fade in, the fix comes last. */
+.ill-draw {
+  stroke-dasharray: 1;
+  animation: ill-draw 900ms var(--ease-out-soft) 250ms both;
+}
+@keyframes ill-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.ill-fade {
+  animation: scan-appear 600ms ease-out 250ms both;
+}
+.ill-late {
+  animation-delay: 1000ms;
+}
+
+/* PlayOnView holds every animation inside until the block is in view. */
+[data-held] *,
+[data-held] *::before,
+[data-held] *::after {
+  animation-play-state: paused !important;
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.rise {
+  animation: rise 700ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Bars grow from the left the first time they are drawn. */
+.bar-grow {
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease-out-soft) 200ms both;
+}
+
+/* Scroll reveals with CSS scroll timelines, no JavaScript. Without support, everything is simply in place.
+   Movement only, never opacity: the progress follows the scroll, so a fade would leave text half visible (and
+   under AA contrast) wherever the visitor stops. Fixed length, so tall cards settle as fast as short ones. */
+@keyframes settle {
+  from {
+    transform: translateY(36px) scale(0.985);
+  }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: settle var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 220px;
+  }
+}
+
+/* Pipeline flow: the rail fills and each node lights up as the flow scrolls through the viewport. */
+@keyframes rail-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Off or on, with nothing in between: both states keep AA contrast for the number. */
+/* Icon ring: the site's one icon style. A turquoise ring on a soft tint, cut out of whatever is behind it (page or
+   card) by a thin band of that color, with a halo. The pipeline nodes share it. */
+.icon-ring,
+.flow-node {
+  box-shadow:
+    0 0 0 4px var(--ring-cut, var(--c-bg)),
+    0 0 26px -6px color-mix(in srgb, var(--c-accent) 70%, transparent);
+}
+.icon-ring {
+  border: 2px solid var(--c-accent);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  border-radius: 9999px;
+}
+.rounded-card {
+  --ring-cut: var(--c-surface);
+}
+@keyframes node-on {
+  from {
+    background: var(--c-surface);
+    color: var(--c-muted);
+    border-color: var(--c-line-strong);
+  }
+}
+@supports (animation-timeline: view()) {
+  .flow {
+    view-timeline-name: --flow;
+  }
+  .flow-rail {
+    animation: rail-fill linear both;
+    animation-timeline: --flow;
+    animation-range: entry 30% exit 40%;
+  }
+  .flow-node {
+    animation: node-on steps(1, end) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+}
+
+/* A fragment reached from a citation link glows for a moment. */
+@keyframes target-glow {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--c-accent);
+  }
+}
+.chunk:target {
+  animation: target-glow 1.6s var(--ease-out-soft);
+}
+
+/* Page transitions (React <ViewTransition>, see shared/ui/PageTransition). A short fade with a lift. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page) {
+  animation: 160ms ease-in both vt-out;
+}
+::view-transition-new(.page) {
+  animation: 320ms var(--ease-out-soft) 60ms both vt-in;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ── Fine motion: bars, verdicts, hover, accent words ─────────────────────── */
+/* Status bars glow faintly in their own color in dark (--c-bar-glow is 0 in light). */
+.bg-ok-fill {
+  --tone: var(--c-ok-fill);
+}
+.bg-partial-fill {
+  --tone: var(--c-partial-fill);
+}
+.bg-fail-fill {
+  --tone: var(--c-fail-fill);
+}
+.bar-grow {
+  box-shadow: 0 0 calc(12px * var(--c-bar-glow)) calc(-2px * var(--c-bar-glow))
+    var(--tone, transparent);
+}
+/* Bars grow as they come into view, not when the page loads far above them. */
+@supports (animation-timeline: view()) {
+  .bar-grow {
+    animation: grow-x var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+/* A verdict's disc lands like a stamp the first time it scrolls into view. Scale only, never opacity. */
+@keyframes stamp {
+  from {
+    transform: scale(0.4) rotate(-25deg);
+  }
+  70% {
+    transform: scale(1.15) rotate(4deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  .verdict-dot {
+    animation: stamp var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+/* Cards that lead somewhere: on hover a turquoise edge and halo. */
+.rounded-card[class*="hover:-translate-y"]:hover {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  box-shadow:
+    var(--shadow-lift),
+    0 0 0 1px color-mix(in srgb, var(--c-accent) 18%, transparent),
+    0 18px 48px -20px color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+
+/* Primary button: a light sweeps across it on hover. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out-soft);
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* Accent words of titles: a turquoise gradient that slides through once. Large text: 3:1 or more at every stop. */
+@keyframes ink-slide {
+  from {
+    background-position: 100% 0;
+  }
+}
+.display em {
+  background: linear-gradient(90deg, var(--c-accent), var(--c-accent-2), var(--c-accent)) 0 0 / 200%
+    100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ink-slide 1600ms var(--ease-out-soft) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow,
+  .verdict-dot,
+  .display em {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .flow-rail,
+  .flow-node {
+    animation: none !important;
+  }
+  /* The scanner holds its last pass: every box found, the header lost, no beam. */
+  .scan-box,
+  .scan-lost {
+    animation: none !important;
+    opacity: 1;
+  }
+  .scan-lost {
+    transform: translateY(-120%);
+  }
+  .scan-beam {
+    display: none;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}

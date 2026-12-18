@@ -527,3 +527,30 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Capas de los 11 fallos (aprobadas por Carlos):** generación 5, recuperación 4, extracción 2.
 - **Set ciego:** solo sus cifras y la frase sobre B3 del README. Excepción del chequeo de fugas: las líneas de sus respuestas no se buscan en `chunks.json`, que solo tiene texto oficial, porque una respuesta que cita una norma coincide con ella.
 - **`--check` en verde**, sin Ollama: 40 preguntas, iguales a los Excel.
+
+## Viernes 18/12/2026 (4) · Identidad visual del sitio (web/visual)
+
+- **Por qué:** el sitio heredó tal cual el estilo del proyecto 1 y se sentía repetido y sin imágenes. Decisión (Carlos): misma marca, motivo propio.
+- **Cambios:** cuadrícula de cronograma en lugar de la celosía andina; caso estrella animado en la portada y en `/pdf-dificiles/` (el OCR pierde la cabecera, luego se marcan la fecha respondida y la correcta); un pictograma SVG por problema; tarjetas y barras que se asientan al hacer scroll en el resto.
+- **Imágenes:** dibujadas en SVG, sin recortes de los escaneos ni cifras escritas a mano. Excepción aprobada por Carlos: el recorte del escaneo sintético del #5 en la portada (`scripts/export_web_scan.py`), rotulado como de prueba.
+- **Revisado** a 390 y 1280 px, claro y oscuro, y con movimiento reducido (cuadro final). Sin dependencias nuevas.
+
+## Viernes 18/12/2026 (5) · Escáner y rayos X (web/visual)
+
+- **Por qué:** las maquetas planas se veían genéricas y por debajo del portafolio y del sitio de SUNEDU. Se tomó su lenguaje: una pieza firma con profundidad, el objeto real enmarcado e interacción con sentido.
+- **Decisión (Carlos):** dos prototipos, los dos al sitio. Portada: el escaneo en perspectiva cruzado por un escáner, con las cajas del OCR y la respuesta equivocada. Caso estrella: visor antes/después entre el escaneo y lo que leyó el OCR.
+- **Datos:** el visor muestra las 84 fechas tal como se indexaron (`chunks.json`), con sus errores; de la cabecera solo quedó «RUC OBLIGACIÓN 4y5», sin columna. La cuadrícula del escaneo se midió sobre sus píxeles.
+- **Estilos:** el ámbar entra solo como color del escáner; el acento del sitio se decide al final.
+
+## Viernes 18/12/2026 (6) · Paleta Gaceta y tipografía propia (web/visual)
+
+- **Por qué:** el sitio seguía con la marca del proyecto de SUNEDU (bermellón, azul marino, Syne y Sora), y el acento era el mismo rojo que «Fallo» (tono 5° contra 5°, contraste 1,1–1,3 entre ellos): botones, enlaces y etiquetas de capa se leían como errores.
+- **Decisión (Carlos):** entre tres hojas de propuesta, tipografía de «Laboratorio» (Bricolage Grotesque, Onest, Martian Mono) con la paleta «Gaceta A · Profunda»: tinta, papel y turquesa TERÁN como único acento.
+- **Cambios:** el rojo queda solo para fallos; etiquetas de capa neutras; veredictos con disco sólido; barras en segmentos; manija del visor a 4,3:1 en claro (antes 2,8:1).
+- **Control:** todo par de texto y fondo cumple AA (mínimo 5,1:1 en claro, 7,1:1 en oscuro); 7 páginas revisadas en 390 y 1280 px, oscuro y claro.
+
+## Viernes 18/12/2026 (7) · Íconos, movimiento y estados más vivos (web/visual)
+
+- **Por qué:** Carlos veía el sitio plano fuera de la portada: barras pastel, sin íconos, y los nodos del pipeline en claro eran círculos sólidos pesados.
+- **Cambios:** colores de estado más saturados (todos AA); `lucide-react` (ISC) para íconos en cabeceras, sets, capas, pasos del pipeline y criterios; nodos del pipeline como anillos con el ícono del paso; barras que crecen al entrar en pantalla; sellos en los veredictos; halo al pasar el mouse.
+- **Control:** 41 tests, build y capturas en claro y oscuro; con movimiento reducido nada se mueve.
