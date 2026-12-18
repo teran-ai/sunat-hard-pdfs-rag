@@ -24,15 +24,15 @@
   --c-accent-fg: #02201d; /* on accent, 10.4:1 */
   --c-accent-soft: #0c3331;
   --c-bronze: #c9b78f; /* labels and numbering, 9.2:1 */
-  --c-ok: #6eeaa0; /* 8.5:1 on ok-soft */
-  --c-ok-soft: #0c3a22;
-  --c-partial: #ffcc4d; /* 9.0:1 on partial-soft */
-  --c-partial-soft: #3d2c05;
-  --c-fail: #ff7d73; /* 6.0:1 on fail-soft */
-  --c-fail-soft: #4a1519;
-  --c-ok-fill: #2fd47c; /* bars and dots, never text: saturated, 5.3:1 or more on surface */
-  --c-partial-fill: #ffb21f;
-  --c-fail-fill: #ff5449;
+  --c-ok: #5cf29a; /* 8.1:1 on ok-soft */
+  --c-ok-soft: #0b4127;
+  --c-partial: #ffd24d; /* 8.4:1 on partial-soft */
+  --c-partial-soft: #47330a;
+  --c-fail: #ff6e64; /* 4.9:1 on fail-soft, 6.2:1 on surface */
+  --c-fail-soft: #561a1d;
+  --c-ok-fill: #22e07a; /* bars and dots, never text: saturated, 5:1 or more on surface */
+  --c-partial-fill: #ffb800;
+  --c-fail-fill: #ff4a3d;
   --c-focus: #3fe0cf;
   --c-pattern: rgb(150 196 196 / 0.075);
   --c-shadow: 0 0 0;
@@ -41,6 +41,8 @@
   --c-rim: 0.07; /* light catching the top edge of a card */
   --c-sheen: 0.035; /* the top of a card a little lighter than its foot */
   --c-glow: rgb(63 224 207 / 0.09); /* turquoise light behind the top of every page */
+  --c-bar-glow: 1; /* status bars glow in their own color */
+  --c-accent-2: #a6f6ec; /* lighter stop of the accent gradient in titles, 14.8:1 */
   --c-brand: #187f82; /* TERÁN mineral teal: only inside the logo */
   --c-scan: #f2b544; /* the scanner's light: beam, handle, its button; never small text */
   --c-scan-fg: #1d1404; /* on scan, 9.9:1 */
@@ -63,15 +65,15 @@
   --c-accent-fg: #ffffff; /* on accent, 6.4:1 */
   --c-accent-soft: #d5eeeb;
   --c-bronze: #6a5630; /* labels and numbering, 7.0:1 */
-  --c-ok: #14632f; /* 6.2:1 on ok-soft */
-  --c-ok-soft: #d2f3dd;
-  --c-partial: #6e4a00; /* 6.6:1 on partial-soft */
-  --c-partial-soft: #fde8b6;
-  --c-fail: #a11d16; /* 5.9:1 on fail-soft */
-  --c-fail-soft: #fdd9d4;
-  --c-ok-fill: #13a049; /* bars and dots, never text: saturated, 3.4:1 or more on white */
-  --c-partial-fill: #b97f00;
-  --c-fail-fill: #e2392c;
+  --c-ok: #0f6a2f; /* 5.5:1 on ok-soft */
+  --c-ok-soft: #c9f2d6;
+  --c-partial: #6b4500; /* 6.7:1 on partial-soft */
+  --c-partial-soft: #fde2a0;
+  --c-fail: #a3170f; /* 5.6:1 on fail-soft */
+  --c-fail-soft: #fdd0ca;
+  --c-ok-fill: #0fa34a; /* bars and dots, never text: saturated, 3.3:1 or more on white */
+  --c-partial-fill: #b07a00;
+  --c-fail-fill: #e5301f;
   --c-focus: #006b68;
   --c-pattern: rgb(7 17 19 / 0.065);
   --c-shadow: 7 17 19;
@@ -80,6 +82,8 @@
   --c-rim: 0.9;
   --c-sheen: 0;
   --c-glow: rgb(0 107 104 / 0.07);
+  --c-bar-glow: 0;
+  --c-accent-2: #0a8580; /* lighter stop for titles only: large text, 3.9:1 */
   --c-brand: #13747c; /* TERÁN teal as in the light-background logo files */
   --c-scan: #a86f00; /* 4.3:1, enough for the handle and the beam */
   --c-scan-fg: #1d1404; /* on scan, 4.3:1 (bold glyph only) */
@@ -530,6 +534,12 @@ body::after {
   }
 }
 /* Off or on, with nothing in between: both states keep AA contrast for the number. */
+/* A ring of page color cuts the node out of the rail; the halo says the step is lit. */
+.flow-node {
+  box-shadow:
+    0 0 0 5px var(--c-bg),
+    0 0 26px -6px color-mix(in srgb, var(--c-accent) 70%, transparent);
+}
 @keyframes node-on {
   from {
     background: var(--c-surface);
@@ -584,6 +594,103 @@ body::after {
   from {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+
+/* ── Fine motion: bars, verdicts, hover, accent words ─────────────────────── */
+/* Status bars glow faintly in their own color in dark (--c-bar-glow is 0 in light). */
+.bg-ok-fill {
+  --tone: var(--c-ok-fill);
+}
+.bg-partial-fill {
+  --tone: var(--c-partial-fill);
+}
+.bg-fail-fill {
+  --tone: var(--c-fail-fill);
+}
+.bar-grow {
+  box-shadow: 0 0 calc(12px * var(--c-bar-glow)) calc(-2px * var(--c-bar-glow))
+    var(--tone, transparent);
+}
+/* Bars grow as they come into view, not when the page loads far above them. */
+@supports (animation-timeline: view()) {
+  .bar-grow {
+    animation: grow-x var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 30%;
+  }
+}
+
+/* A verdict's disc lands like a stamp the first time it scrolls into view. Scale only, never opacity. */
+@keyframes stamp {
+  from {
+    transform: scale(0.4) rotate(-25deg);
+  }
+  70% {
+    transform: scale(1.15) rotate(4deg);
+  }
+}
+@supports (animation-timeline: view()) {
+  .verdict-dot {
+    animation: stamp var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+/* Cards that lead somewhere: on hover a turquoise edge and halo. */
+.rounded-card[class*="hover:-translate-y"]:hover {
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
+  box-shadow:
+    var(--shadow-lift),
+    0 0 0 1px color-mix(in srgb, var(--c-accent) 18%, transparent),
+    0 18px 48px -20px color-mix(in srgb, var(--c-accent) 45%, transparent);
+}
+
+/* Primary button: a light sweeps across it on hover. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.45) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 700ms var(--ease-out-soft);
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* Accent words of titles: a turquoise gradient that slides through once. Large text: 3:1 or more at every stop. */
+@keyframes ink-slide {
+  from {
+    background-position: 100% 0;
+  }
+}
+.display em {
+  background: linear-gradient(90deg, var(--c-accent), var(--c-accent-2), var(--c-accent)) 0 0 / 200%
+    100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ink-slide 1600ms var(--ease-out-soft) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-grow,
+  .verdict-dot,
+  .display em {
+    animation: none !important;
   }
 }
 
