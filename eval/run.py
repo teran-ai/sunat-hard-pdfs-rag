@@ -41,8 +41,10 @@ from src import config as cfg
 from src.index import load_chunks
 
 DEV_SET = cfg.ROOT / "eval" / "dev-set.xlsx"
+DEMO_SET = cfg.ROOT / "eval" / "demo-set.xlsx"
 RUNS_DIR = cfg.ROOT / "eval" / "runs"
 RESULTS_DIR = cfg.ROOT / "eval" / "results"                  # versioned: only for the dev set
+DEMO_RESULTS_DIR = cfg.ROOT / "eval" / "demo-results"        # versioned: only for the demo set, which is published
 PRIVATE_RESULTS_DIR = cfg.ROOT / "eval" / "blind-results"    # in .gitignore: any other set, such as the blind one
 FROZEN = "CONGELADO"
 VERDICTS = "✅,⚠️,❌"
@@ -68,9 +70,11 @@ def is_dev_set(path: Path) -> bool:
 
 
 def results_dir(questions: Path) -> Path:
-    """Where the workbook of a run goes. It holds the questions and the expected answers, so only the dev set's is
-    versioned."""
-    return RESULTS_DIR if is_dev_set(questions) else PRIVATE_RESULTS_DIR
+    """Where the workbook of a run goes. It holds the questions and the expected answers, so only those of the dev set
+    and the demo set are versioned. Decided by the file and not by an option, so no flag can publish the blind set."""
+    if is_dev_set(questions):
+        return RESULTS_DIR
+    return DEMO_RESULTS_DIR if questions.resolve() == DEMO_SET.resolve() else PRIVATE_RESULTS_DIR
 
 
 def git_commit() -> str:
@@ -376,8 +380,8 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--label", required=True)
     p.add_argument("--questions", type=Path, default=DEV_SET,
-                   help="workbook of questions (default: the dev set); the results of any other go to "
-                        "eval/blind-results/, which git ignores")
+                   help="workbook of questions (default: the dev set); the results of eval/demo-set.xlsx go to "
+                        "eval/demo-results/ and those of any other to eval/blind-results/, which git ignores")
     p.add_argument("--ids", help="comma-separated row ids, e.g. 1,4 (default: every frozen row)")
     p.add_argument("--top-k", type=int, default=cfg.TOP_K)
     p.add_argument("--num-ctx", type=int, default=cfg.LLM_NUM_CTX)

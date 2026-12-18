@@ -229,8 +229,18 @@ def test_git_ignores_the_workbooks_and_the_records_of_another_set():
         assert subprocess.run(["git", "check-ignore", "-q", path], cwd=run_mod.cfg.ROOT).returncode == 0
 
 
+def test_the_demo_set_has_its_own_versioned_folder(tmp_path):
+    import subprocess
+    assert run_mod.results_dir(run_mod.DEMO_SET) == run_mod.DEMO_RESULTS_DIR
+    assert run_mod.results_dir(tmp_path / "demo-set.xlsx") == run_mod.PRIVATE_RESULTS_DIR    # same name, another file
+    assert run_mod.results_dir(run_mod.cfg.ROOT / "eval" / "blind-set.xlsx") == run_mod.PRIVATE_RESULTS_DIR
+    path = (run_mod.DEMO_RESULTS_DIR / "2026-01-01_0000_x.xlsx").relative_to(run_mod.cfg.ROOT).as_posix()
+    assert subprocess.run(["git", "check-ignore", "-q", path], cwd=run_mod.cfg.ROOT).returncode == 1
+
+
 def run_main(monkeypatch, tmp_path, questions):
     monkeypatch.setattr(run_mod, "RESULTS_DIR", tmp_path / "results")
+    monkeypatch.setattr(run_mod, "DEMO_RESULTS_DIR", tmp_path / "demo")
     monkeypatch.setattr(run_mod, "PRIVATE_RESULTS_DIR", tmp_path / "private")
     monkeypatch.setattr(run_mod, "RUNS_DIR", tmp_path / "runs")
     monkeypatch.setattr(run_mod, "config_meta", lambda *a, **k: {"label": "x"})
@@ -249,6 +259,16 @@ def test_a_run_of_another_set_leaves_nothing_in_the_versioned_folder(monkeypatch
     assert [c.value for c in wb["results"][1]][-3:] == ["Veredicto", "Nota", "Error de cita"]
     meta = {row[0].value: row[1].value for row in wb["summary"].iter_rows()}
     assert meta["question_set"].startswith("other.xlsx sha256 ")
+
+
+def test_a_run_of_the_demo_set_writes_only_to_its_folder_with_the_citation_column(monkeypatch, tmp_path):
+    path = tmp_path / "demo-set.xlsx"
+    monkeypatch.setattr(run_mod, "DEMO_SET", path)
+    write_set(path, [[1, "¿Inventada?", "guide", "x", "", None, "", None, "CONGELADO"]])
+    run_main(monkeypatch, tmp_path, path)
+    assert not (tmp_path / "results").exists() and not (tmp_path / "private").exists()
+    [out] = (tmp_path / "demo").glob("*_x.xlsx")
+    assert load_workbook(out)["results"][1][-1].value == "Error de cita"
 
 
 def test_a_set_without_frozen_rows_does_not_run(monkeypatch, tmp_path):

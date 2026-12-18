@@ -231,5 +231,5 @@ eval/runs/
 # Blind set: written apart, run once at the end of the project, never versioned (docs/playbook.md)
 eval/blind-set.xlsx
 
-# Workbooks of any set other than the dev set (eval.run --questions): they hold its questions and answers
+# Workbooks of any set other than the dev set and the demo set (eval.run --questions): they hold its questions and answers
 eval/blind-results/

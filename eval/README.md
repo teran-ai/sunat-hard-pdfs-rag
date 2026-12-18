@@ -36,6 +36,7 @@ su veredicto en las filas sin cambio, así que solo se califican las filas que c
 .venv/Scripts/python -m eval.show_changed --label <etiqueta> [--always 12,13]
 ```
 
-`--questions <archivo.xlsx>` corre otro set con las mismas columnas (solo las filas `CONGELADO`). Su Excel va a
-`eval/blind-results/`, que git ignora, porque contiene las preguntas y las respuestas. Añade la columna manual «Error de
+`--questions <archivo.xlsx>` corre otro set con las mismas columnas (solo las filas `CONGELADO`). El Excel de
+`eval/demo-set.xlsx` va a `eval/demo-results/`, que se versiona; el de cualquier otro, a `eval/blind-results/`, que git
+ignora, porque contiene las preguntas y las respuestas. Añade la columna manual «Error de
 cita» (sí/no), que no cambia el veredicto, y en `summary` la tabla por tipo con los conteos que se publican.
