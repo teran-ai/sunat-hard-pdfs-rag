@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { readSiteData } from "@/shared/data/load";
 import { passageBlocks } from "@/shared/lib/passages";
 
-import { Inline, PassageText } from "./RichText";
+import { AnswerText, Inline, PassageText } from "./RichText";
 
 const data = readSiteData(join(__dirname, "../../../data"));
 
@@ -44,11 +44,21 @@ describe("rendered passages", () => {
   it("leaves no raw mark, separator or bold in any published text", () => {
     const passages = [
       ...Object.values(data.chunks).flatMap((c) => [c.text, c.route]),
-      ...data.questions.flatMap((q) => [q.answer, ...q.retrieved.flatMap((r) => r.excerpt ?? [])]),
+      ...data.questions.flatMap((q) => q.retrieved.flatMap((r) => r.excerpt ?? [])),
     ];
     for (const text of passages) {
       const { container, unmount } = render(<PassageText text={text} />);
       expect(container.textContent).not.toMatch(/\[\^|\|\s*-{3,}|\*\*/);
+      unmount();
+    }
+  });
+
+  it("links every citation of every answer and leaves no raw markup", () => {
+    for (const q of data.questions) {
+      const { container, unmount } = render(<AnswerText text={q.answer} refs={q.citations} href={(id) => `#${id}`} />);
+      expect(container.textContent, q.key).not.toMatch(/\*\*|\[\^/);
+      const linked = new Set([...container.querySelectorAll("a")].map((a) => `(${a.textContent})`));
+      expect(linked, q.key).toEqual(new Set(q.citations.map((c) => c.citation)));
       unmount();
     }
   });

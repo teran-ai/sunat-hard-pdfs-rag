@@ -1,8 +1,9 @@
+import Link from "next/link";
+
 import type { CorpusDoc, StarCase as StarCaseData } from "@/shared/data/schema";
 import { LAYER_LABELS, SET_LABELS } from "@/shared/lib/labels";
-import { answerBlocks } from "@/shared/lib/text";
 import { Card, cx, ExternalLink, Section, Tag, VerdictBadge } from "@/shared/ui";
-import { Inline } from "@/shared/ui/RichText";
+import { AnswerText } from "@/shared/ui/RichText";
 
 import type { ScheduleCell, StarRow } from "../model";
 
@@ -74,22 +75,8 @@ function StarQuestion({ row }: { row: StarRow }) {
         <div className="mt-auto grid gap-4">
           <div>
             <h4 className="eyebrow">Respuesta del sistema</h4>
-            <blockquote className="border-line-strong mt-2 grid gap-2 border-l-2 pl-4 text-sm leading-relaxed">
-              {answerBlocks(q.answer).map((b, i) =>
-                b.kind === "paragraph" ? (
-                  <p key={i}>
-                    <Inline text={b.text} />
-                  </p>
-                ) : (
-                  <ul key={i} className="list-disc pl-5">
-                    {b.items.map((item, j) => (
-                      <li key={j}>
-                        <Inline text={item} />
-                      </li>
-                    ))}
-                  </ul>
-                ),
-              )}
+            <blockquote className="mt-2 border-l-2 border-line-strong pl-4 text-sm">
+              <AnswerText text={q.answer} />
             </blockquote>
           </div>
           {q.note && (
@@ -98,6 +85,12 @@ function StarQuestion({ row }: { row: StarRow }) {
               <p className="text-muted mt-2 text-sm leading-relaxed">{q.note}</p>
             </div>
           )}
+          <Link
+            href={`/preguntas/${q.key}/`}
+            className="text-accent justify-self-start text-sm underline underline-offset-4"
+          >
+            Ver la pregunta completa
+          </Link>
         </div>
       </Card>
     </li>
@@ -126,7 +119,7 @@ export function StarCase({ star, rows, doc }: { star: StarCaseData; rows: StarRo
         La primera respuesta reconoce que no tiene la fecha. La segunda es peor: da un día equivocado, con su cita, y
         parece correcta.
       </p>
-      <p className="measure mt-3 text-sm leading-relaxed text-muted">
+      <p className="measure text-muted mt-3 text-sm leading-relaxed">
         El escaneado es de prueba: se hizo desde el PDF oficial, con ruido, desenfoque y rotación, para poder medir
         cuánto pierde el OCR. El original: <ExternalLink href={doc.url}>{doc.title}</ExternalLink>.
       </p>
