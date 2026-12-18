@@ -68,6 +68,11 @@ export function SiteFooter({ generatedOn, commit }: { generatedOn: string; commi
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/pipeline/#corpus" className="text-muted transition-colors hover:text-fg">
+                  Documentos y fuentes oficiales
+                </Link>
+              </li>
               {site.repoPublic && (
                 <li>
                   <ExternalLink href={site.repoUrl}>Código en GitHub</ExternalLink>

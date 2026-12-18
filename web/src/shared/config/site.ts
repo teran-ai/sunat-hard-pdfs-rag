@@ -16,4 +16,7 @@ export const nav = [
   { href: "/", label: "Inicio" },
   { href: "/pdf-dificiles/", label: "PDF difíciles" },
   { href: "/preguntas/", label: "Preguntas" },
+  { href: "/evaluacion/", label: "Evaluación" },
+  { href: "/experimentos/", label: "Experimentos" },
+  { href: "/pipeline/", label: "Pipeline" },
 ] as const;
