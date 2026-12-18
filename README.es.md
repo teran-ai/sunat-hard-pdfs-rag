@@ -27,13 +27,18 @@ El modelo de embeddings y el reranker se cargan en las revisiones fijadas en `sr
 
 ## Resultados
 
-Calificados a mano con el mismo criterio en los dos sets: ✅ correcta, ⚠️ parcial, ❌ incorrecta. Una cita ausente o
+Calificados a mano con el mismo criterio en los tres sets: ✅ correcta, ⚠️ parcial, ❌ incorrecta. Una cita ausente o
 equivocada no cambia el veredicto; se cuenta aparte.
 
 | Set | n | ✅ | ⚠️ | ❌ |
 |---|---|---|---|---|
 | Set ciego, una sola corrida con el sistema congelado (2026-12-17) | 15 | 9 | 4 | 2 |
 | Dev-set, usado para ajustar el sistema | 18 | 12 | 3 | 3 |
+| Set de demo, una sola corrida con el sistema congelado (2026-12-18); **no es ciego** | 22 | 17 | 1 | 4 |
+
+El set de demo se reporta aparte y no se suma a los otros: lo escribió quien ya conocía el corpus, el dev-set y los fallos
+del sistema. Se publica entero: preguntas en `eval/demo-set.xlsx`, respuestas en `eval/demo-results/` y plan en
+`docs/plan-demo-set.md`.
 
 Set ciego por tipo:
 
@@ -57,6 +62,6 @@ Set ciego por tipo:
 
 ## Limitaciones conocidas
 
-- **Q7 (dev-set), generación:** responde que los documentos no cubren la pregunta, en vez de corregir su premisa falsa, aunque la fuente está en el contexto.
+- **Premisas falsas, generación (3 filas):** no corrige la premisa aunque la fuente está en el contexto. En la Q7 (dev-set) y la Q19 (set de demo) dice que los documentos no cubren la pregunta; en la Q20 (set de demo) responde como si la premisa fuera cierta. De las 4 preguntas de este tipo en los tres sets, solo acertó la del set ciego.
 - **`cartilla-2025-0016`, fragmentación:** el fragmento termina en la frase que introduce una lista, y el siguiente empieza la lista sin ella.
 - **B3 (set ciego), generación:** presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la derogación.
