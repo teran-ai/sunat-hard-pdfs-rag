@@ -53,3 +53,9 @@ Blind set by type:
   small: types with 1 or 2 rows support no conclusion. It is a single run of a system that is sensitive to small prompt
   changes. The questions are not published.
 - Details: `docs/plan-blind-run.md` (in Spanish).
+
+## Known limitations
+
+- **Q7 (dev set), generation:** it answers that the documents do not cover the question instead of correcting its false premise, although the source is in the context.
+- **`cartilla-2025-0016`, chunking:** the chunk ends at the sentence that introduces a list, and the next one starts the list without it.
+- **B3 (blind set), generation:** it presents a repealed article as in force, although the passage it received states the repeal.

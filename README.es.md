@@ -54,3 +54,9 @@ Set ciego por tipo:
   pequeño: los tipos con 1 o 2 filas no permiten conclusiones. Es una sola corrida de un sistema sensible a cambios
   mínimos del prompt. Las preguntas no se publican.
 - Detalle: `docs/plan-blind-run.md`.
+
+## Limitaciones conocidas
+
+- **Q7 (dev-set), generación:** responde que los documentos no cubren la pregunta, en vez de corregir su premisa falsa, aunque la fuente está en el contexto.
+- **`cartilla-2025-0016`, fragmentación:** el fragmento termina en la frase que introduce una lista, y el siguiente empieza la lista sin ella.
+- **B3 (set ciego), generación:** presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la derogación.
