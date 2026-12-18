@@ -53,6 +53,16 @@ From the repo root:
 - **Guides:** excerpts of at most 300 characters with the link to the official PDF. The norms go whole.
 - **Scans:** they are synthetic, made from the official PDF. The site says so where they appear.
 
+## Visual identity
+
+Same brand as the first project (colors, fonts, logo, menu); its own motif, drawn from what this RAG is about:
+
+- **Ledger grid** behind the hero (`.ledger-grid-ink`), in place of the Andean lattice of the first project.
+- **Scan to text:** the star case on the home page and on `/pdf-dificiles/` shows the OCR losing the header, then the
+  answered date and the right one (`.scan-*`). `PlayOnView` holds it until it is on screen.
+- **One pictogram per hard-PDF problem** (`ProblemIllustration`), our own drawings: no figure, no text of the documents.
+- Pure CSS and inline SVG, no new dependency. With reduced motion every animation shows its last frame.
+
 ## Share image and icons
 
 `node scripts/brand-images.mjs` draws them again from the data. It needs Google Chrome and a connection.

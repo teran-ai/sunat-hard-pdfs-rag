@@ -53,6 +53,18 @@ raíz del repo:
 - **Guías:** extractos de hasta 300 caracteres con enlace al PDF oficial. Las normas van completas.
 - **Escaneados:** son de prueba, hechos desde el PDF oficial. El sitio lo dice donde aparecen.
 
+## Identidad visual
+
+La misma marca del primer proyecto (colores, fuentes, logo, menú); un motivo propio, sacado del tema de este RAG:
+
+- **Cuadrícula de cronograma** detrás de la portada (`.ledger-grid-ink`), en lugar de la celosía andina del primer
+  proyecto.
+- **Del escaneo al texto:** el caso estrella en la portada y en `/pdf-dificiles/` muestra al OCR perdiendo la cabecera,
+  y luego la fecha respondida y la correcta (`.scan-*`). `PlayOnView` lo detiene hasta que está en pantalla.
+- **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
+  documentos.
+- Solo CSS y SVG en línea, sin dependencias nuevas. Con movimiento reducido, cada animación muestra su último cuadro.
+
 ## Imagen al compartir e iconos
 
 `node scripts/brand-images.mjs` los vuelve a crear desde los datos. Necesita Google Chrome y conexión.

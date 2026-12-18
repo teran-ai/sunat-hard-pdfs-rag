@@ -527,3 +527,10 @@ Los encontró Carlos al revisar la muestra del enriquecimiento. Conteos de solo 
 - **Capas de los 11 fallos (aprobadas por Carlos):** generación 5, recuperación 4, extracción 2.
 - **Set ciego:** solo sus cifras y la frase sobre B3 del README. Excepción del chequeo de fugas: las líneas de sus respuestas no se buscan en `chunks.json`, que solo tiene texto oficial, porque una respuesta que cita una norma coincide con ella.
 - **`--check` en verde**, sin Ollama: 40 preguntas, iguales a los Excel.
+
+## Viernes 18/12/2026 (4) · Identidad visual del sitio (web/visual)
+
+- **Por qué:** el sitio heredó tal cual el estilo del proyecto 1 y se sentía repetido y sin imágenes. Decisión (Carlos): misma marca, motivo propio.
+- **Cambios:** cuadrícula de cronograma en lugar de la celosía andina; caso estrella animado en la portada y en `/pdf-dificiles/` (el OCR pierde la cabecera, luego se marcan la fecha respondida y la correcta); un pictograma SVG por problema; tarjetas y barras que se asientan al hacer scroll en el resto.
+- **Imágenes:** dibujadas en SVG, sin recortes de los escaneos ni cifras escritas a mano. Carlos autorizó capturas del escaneo sintético para la portada; quedan para después de revisar esta versión.
+- **Revisado** a 390 y 1280 px, claro y oscuro, y con movimiento reducido (cuadro final). Sin dependencias nuevas.
