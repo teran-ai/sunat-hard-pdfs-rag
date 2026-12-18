@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+/* Dark by default; data-theme="light" on <html> when the visitor picks light. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* ── Design tokens ────────────────────────────────────────────────────────────
+   Direction "Expediente TERÁN": the navy, ivory and bronze of the TERÁN brand, with a vermilion
+   inspired by (not copied from) the Peruvian flag. Components use only these names
+   (bg-surface, text-muted, text-accent…), never raw colors. Ratios in comments are against --c-bg; every text/background
+   pair (bg, surface, sunken, accent-soft) was computed and passes WCAG AA (min 4.6:1 light, 5.9:1 dark).
+   ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* Dark is the default: the brand's home scheme, whatever the system prefers. */
+  color-scheme: dark;
+  --c-bg: #0b1624;
+  --c-surface: #111f31;
+  --c-sunken: #0e1a2a;
+  --c-raised: #15263b;
+  --c-fg: #f3f0e8; /* 16.0:1 */
+  --c-muted: #a3adbd; /* 8.0:1 */
+  --c-line: #22324a;
+  --c-line-strong: #34486a;
+  --c-accent: #ff6b5e; /* 6.5:1 */
+  --c-accent-fg: #1a0705; /* on accent, 7.0:1 */
+  --c-accent-soft: #3a1a1f;
+  --c-bronze: #c9ad7d; /* 8.5:1 */
+  --c-ok: #74d39c;
+  --c-ok-soft: #12301f;
+  --c-partial: #f0c463;
+  --c-partial-soft: #33280f;
+  --c-fail: #ff8f85;
+  --c-fail-soft: #3b1a1b;
+  --c-ok-fill: #74d39c; /* bars and dots, never text */
+  --c-partial-fill: #f0c463;
+  --c-fail-fill: #ff8f85;
+  --c-focus: #ff6b5e;
+  --c-pattern: rgb(152 162 182 / 0.09);
+  --c-shadow: 0 0 0;
+  --c-grain: 0.05;
+  --c-brand: #187f82; /* TERÁN mineral teal: only inside the logo */
+}
+
+/* Light, only when the visitor picks it with the toggle (saved in localStorage). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: #f6f3ec; /* architectural ivory */
+  --c-surface: #fffdf8;
+  --c-sunken: #ece7dc;
+  --c-raised: #ffffff;
+  --c-fg: #0c1826; /* midnight navy, 16.1:1 */
+  --c-muted: #4a5466; /* 6.9:1 */
+  --c-line: #d9d1c1;
+  --c-line-strong: #b9ae98;
+  --c-accent: #b3261e; /* vermilion, 5.9:1; links, buttons, key figures */
+  --c-accent-fg: #ffffff; /* on accent, 6.5:1 */
+  --c-accent-soft: #f7e3dd;
+  --c-bronze: #7a6337; /* labels, numbering, 5.2:1 */
+  --c-ok: #1e6b3a;
+  --c-ok-soft: #dff0e4;
+  --c-partial: #7a5300;
+  --c-partial-soft: #f8ecd0;
+  --c-fail: #a3271f;
+  --c-fail-soft: #f8e1de;
+  --c-ok-fill: #2f9159; /* bars and dots, never text: brighter than the text tones */
+  --c-partial-fill: #bd8010;
+  --c-fail-fill: #d2483c;
+  --c-focus: #b3261e;
+  --c-pattern: rgb(12 24 38 / 0.07);
+  --c-shadow: 12 24 38;
+  --c-grain: 0.035;
+  --c-brand: #13747c; /* TERÁN teal as in the light-background logo files */
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-raised: var(--c-raised);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-accent: var(--c-accent);
+  --color-accent-fg: var(--c-accent-fg);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-bronze: var(--c-bronze);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-partial: var(--c-partial);
+  --color-partial-soft: var(--c-partial-soft);
+  --color-fail: var(--c-fail);
+  --color-fail-soft: var(--c-fail-soft);
+  --color-ok-fill: var(--c-ok-fill);
+  --color-partial-fill: var(--c-partial-fill);
+  --color-fail-fill: var(--c-fail-fill);
+  --color-brand: var(--c-brand);
+
+  /* Three voices: Syne speaks (titles), Sora informs (text, UI, big figures), Plex Mono quotes data. */
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(var(--c-shadow) / 0.06), 0 8px 24px -12px rgb(var(--c-shadow) / 0.18);
+  --shadow-lift: 0 2px 4px rgb(var(--c-shadow) / 0.08), 0 22px 44px -18px rgb(var(--c-shadow) / 0.35);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Type roles ─────────────────────────────────────────────────────────────── */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+}
+/* Accent words of a title: <em> inside any .display, in vermilion (Syne has no italic). */
+.display em {
+  font-style: normal;
+  color: var(--c-accent);
+}
+
+/* Big figures (metrics, scores): Sora, tight, tabular. */
+@utility figure {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-bronze);
+}
+@utility measure {
+  max-width: 66ch;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-fg);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 8.5rem; /* sticky header with its notice */
+  }
+  body {
+    /* Decorative layers slide in from the sides; never a horizontal scroll */
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-accent-fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Film grain so flat surfaces never look plastic. Decorative only. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--c-grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Andean motif ─────────────────────────────────────────────────────────────
+   A stepped (chakana-like) lattice drawn with two 1px strokes per 48px tile, our own drawing.
+   Used behind the hero; the color comes from --c-pattern and a radial mask fades it out behind the text.
+   ─────────────────────────────────────────────────────────────────────────── */
+.andean-lattice-ink {
+  background: var(--c-pattern);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 24h8v-8h8V8h8V0M48 24h-8v8h-8v8h-8v8'/%3E%3Cpath d='M24 0v8h8v8h8v8h8M24 48v-8h-8v-8H8v-8H0' opacity='.45'/%3E%3C/svg%3E")
+      0 0 / 48px 48px,
+    radial-gradient(ellipse 75% 70% at 70% 40%, #000 25%, transparent 75%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='black' stroke-width='1'%3E%3Cpath d='M0 24h8v-8h8V8h8V0M48 24h-8v8h-8v8h-8v8'/%3E%3Cpath d='M24 0v8h8v8h8v8h8M24 48v-8h-8v-8H8v-8H0' opacity='.45'/%3E%3C/svg%3E")
+      0 0 / 48px 48px,
+    radial-gradient(ellipse 75% 70% at 70% 40%, #000 25%, transparent 75%);
+  mask-composite: intersect;
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.rise {
+  animation: rise 700ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Bars grow from the left the first time they are drawn. */
+.bar-grow {
+  transform-origin: left;
+  animation: grow-x 900ms var(--ease-out-soft) 200ms both;
+}
+
+/* Scroll reveals with CSS scroll timelines, no JavaScript. Without support, everything is simply in place.
+   Movement only, never opacity: the progress follows the scroll, so a fade would leave text half visible (and
+   under AA contrast) wherever the visitor stops. Fixed length, so tall cards settle as fast as short ones. */
+@keyframes settle {
+  from {
+    transform: translateY(36px) scale(0.985);
+  }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: settle var(--ease-out-soft) both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 220px;
+  }
+}
+
+/* Pipeline flow: the rail fills and each node lights up as the flow scrolls through the viewport. */
+@keyframes rail-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Off or on, with nothing in between: both states keep AA contrast for the number. */
+@keyframes node-on {
+  from {
+    background: var(--c-surface);
+    color: var(--c-muted);
+    border-color: var(--c-line-strong);
+  }
+}
+@supports (animation-timeline: view()) {
+  .flow {
+    view-timeline-name: --flow;
+  }
+  .flow-rail {
+    animation: rail-fill linear both;
+    animation-timeline: --flow;
+    animation-range: entry 30% exit 40%;
+  }
+  .flow-node {
+    animation: node-on steps(1, end) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+}
+
+/* A fragment reached from a citation link glows for a moment. */
+@keyframes target-glow {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--c-accent);
+  }
+}
+.chunk:target {
+  animation: target-glow 1.6s var(--ease-out-soft);
+}
+
+/* Page transitions (React <ViewTransition>, see shared/ui/PageTransition). A short fade with a lift. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page) {
+  animation: 160ms ease-in both vt-out;
+}
+::view-transition-new(.page) {
+  animation: 320ms var(--ease-out-soft) 60ms both vt-in;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .flow-rail,
+  .flow-node {
+    animation: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}
