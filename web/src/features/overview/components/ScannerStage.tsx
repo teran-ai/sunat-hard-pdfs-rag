@@ -102,7 +102,7 @@ export function ScannerStage({ row }: { row: StarRow }) {
   const digits = row.cells.filter((c) => /^\d/.test(c.digit));
   const q = row.question;
   return (
-    <PlayOnView watch className="scanner relative grid gap-5 lg:block lg:h-[47rem]">
+    <PlayOnView watch className="scanner relative grid gap-5 lg:block lg:h-[49.5rem]">
       <div className="scanner-sheet relative lg:absolute lg:top-36 lg:left-0 lg:w-[118%]">
         <div className="shadow-lift ring-line-strong relative overflow-hidden rounded-sm ring-1">
           <Image
@@ -117,9 +117,9 @@ export function ScannerStage({ row }: { row: StarRow }) {
         </div>
       </div>
 
-      <p className="text-muted flex items-center gap-2 font-mono text-[0.7rem] lg:absolute lg:bottom-3 lg:left-0">
+      <p className="text-muted flex items-center gap-2 font-mono text-[0.7rem] lg:absolute lg:right-0 lg:bottom-0">
         <span aria-hidden="true" className="bg-muted h-px w-6" />
-        Escaneado de prueba, hecho desde el PDF oficial
+        Escaneado de prueba, hecho del PDF oficial
       </p>
 
       <svg
@@ -160,7 +160,7 @@ export function ScannerStage({ row }: { row: StarRow }) {
       </div>
 
       <figure
-        className={cx(card, "scan-card lg:absolute lg:right-0 lg:bottom-0 lg:w-[23rem]")}
+        className={cx(card, "scan-card lg:absolute lg:right-0 lg:bottom-10 lg:w-[23rem]")}
         style={{ "--card-at": "2000ms" } as CSSProperties}
       >
         <div className="flex flex-wrap items-center gap-2 font-mono text-[0.68rem]">
