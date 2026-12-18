@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 368" role="img">
+<title>En qué capa se perdió cada respuesta</title>
+<rect x="1" y="1" width="1198" height="366" rx="22" fill="#060b0c" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="48" y="62" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="800" fill="#f4f6f3" text-anchor="start" letter-spacing="-0.5">En qué capa se perdió cada respuesta</text>
+<rect x="48" y="92" width="258" height="214" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="70" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="700" fill="#f4f6f3" text-anchor="start">Extracción</text>
+<text x="70" y="155" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">el PDF se leyó mal</text>
+<text x="70" y="196" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de desarrollo</text>
+<text x="284" y="200" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">1</text>
+<rect x="70" y="208" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<text x="70" y="252" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de demo</text>
+<text x="284" y="256" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">1</text>
+<rect x="70" y="264" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<rect x="330" y="92" width="258" height="214" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="352" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="700" fill="#f4f6f3" text-anchor="start">Fragmentación</text>
+<text x="352" y="155" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">partida entre fragmentos</text>
+<text x="352" y="196" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de desarrollo</text>
+<text x="566" y="200" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#a7b8b9" text-anchor="end">0</text>
+<text x="352" y="252" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de demo</text>
+<text x="566" y="256" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#a7b8b9" text-anchor="end">0</text>
+<rect x="612" y="92" width="258" height="214" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="634" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="700" fill="#f4f6f3" text-anchor="start">Recuperación</text>
+<text x="634" y="155" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">no llegó al modelo</text>
+<text x="634" y="196" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de desarrollo</text>
+<text x="848" y="200" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">3</text>
+<rect x="634" y="208" width="24" height="10" rx="5" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="664" y="208" width="24" height="10" rx="5" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="694" y="208" width="24" height="10" rx="5" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<text x="634" y="252" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de demo</text>
+<text x="848" y="256" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">1</text>
+<rect x="634" y="264" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<rect x="894" y="92" width="258" height="214" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="916" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="21" font-weight="700" fill="#f4f6f3" text-anchor="start">Generación</text>
+<text x="916" y="155" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">llegó y respondió mal</text>
+<text x="916" y="196" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de desarrollo</text>
+<text x="1130" y="200" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">2</text>
+<rect x="916" y="208" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<rect x="946" y="208" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<text x="916" y="252" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Set de demo</text>
+<text x="1130" y="256" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="800" fill="#f4f6f3" text-anchor="end">3</text>
+<rect x="916" y="264" width="24" height="10" rx="5" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="946" y="264" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<rect x="976" y="264" width="24" height="10" rx="5" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<circle cx="54" cy="336" r="5" fill="#ffb800"/>
+<text x="65" y="341" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">parciales</text>
+<circle cx="150" cy="336" r="5" fill="#ff4a3d"/>
+<text x="161" y="341" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">fallos</text>
+<text x="232" y="341" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#a7b8b9" text-anchor="start">Parciales y fallos por capa. El set ciego no se desglosa: sus respuestas no se publican.</text>
+</svg>

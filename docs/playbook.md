@@ -5,7 +5,41 @@
 How the work on this RAG is done, step by step, and the working prompts that guided it, generalized so they can be
 reused in another RAG. The log of what was done and decided, with the figures, is `docs/bitacora.md` (in Spanish).
 
+## The phases
+
+| Phase | What comes out | The gate to the next one |
+|---|---|---|
+| 1. Corpus | Official documents with a pinned sha256, and which ones are hard and why | The list is frozen, with its date |
+| 2. Extraction | Text, columns, tables and OCR, measured against a reference | The numbers of the text survive; the tables were reviewed by hand |
+| 3. Chunking | Chunks with their route and pages | The automatic checks pass and a person read a sample |
+| 4. Baseline | One graded run with the configuration of the previous project | Every failed row has a layer |
+| 5. Experiments | One change at a time, adopted or discarded with its figures | The remaining ideas only move noise |
+| 6. Blind run | One run with everything frozen | None: nothing is tuned after it |
+| 7. Demo set and site | Questions that can be published, with their failures | The exported data passes its checks |
+
 ## Ingestion
+
+### Reading hard PDFs
+
+1. **Keep a reference.** To measure OCR you need the exact text. Here the current documents all had a text layer, so two of
+   them were rasterized (200 dpi, noise, slight rotation, fixed seed) and only the scan was indexed. Say they are synthetic
+   wherever one is shown.
+2. **Measure the numbers, not only the characters.** The scanned decree had a character error rate of 0.4% and had lost 26%
+   of its numbers: `°` was read as `9`. In legal text, number recall is the figure that matters.
+3. **Correct only what went through OCR**, with general rules and never on a text layer. Then validate on a scan that was not
+   used to write the rule (here 93.5% → 97.1%, with 1 false correction) and write the false positive down.
+4. **Columns are set per document** (`layout="columns"` in `src/corpus.py`), with no automatic detection.
+5. **Tables are extracted apart** and removed from the text flow, so they come out neither twice nor broken. A table carries
+   the paragraph that introduces it: two schedules were identical except for the dates.
+6. **OCR is the last resort:** only for scans and pages without text. A text layer that exists is better than its OCR.
+7. **If nothing fixes it, leave it open.** The header of the scanned schedule was not recovered by any option that kept the
+   other scan intact. It is a known limitation, with a question in the development set that is expected to fail.
+
+### Reviewing the chunks by hand
+
+Size metrics do not see errors of meaning. A person read a sample of 40 chunks (tables, OCR, random and suspicious ones) and
+found what no check had: cut titles, footnote numbers stuck to a law number, wrong routes. Each finding became a general rule
+with a test, never a special case for one chunk.
 
 ### Personal data (a standard step)
 
@@ -122,6 +156,39 @@ retrieval variants without the LLM.
   reranker was deterministic for the same candidates. Measure each stage across separate processes before blaming
   one, and with a small corpus prefer an exact dense search (a 297-chunk matrix product).
 
+- Record the version of the runtime, not only of the model. Ollama updated itself between two runs and 8 of 18 answers
+  changed with the same model digest and the same context. Automatic updates are now off and each run records the version.
+- A correct fix may lower the score. Separating the footnote marks from the cells cost one row and was adopted, because the
+  text it replaced was wrong. The opposite also happens: a row improved with a fix that had nothing to do with it.
+- Stop when changes only shuffle answers. Three prompt rules changed 10, 11 and 12 of 18 answers and none was adopted:
+  another one would have been overfitting to the development set.
+
+### Moving a step from the model to the code
+
+When the model has the data and fails at the operation, do not insist with the prompt. Here it had both tax rates in its
+context and left one out. The steps (`src/calc.py`, design in `docs/exp-calc.md`, in Spanish):
+
+1. Confirm it is a generation failure: the data must be in the context.
+2. Write a closed catalogue of calculations, from the norm and the development set. Never from the blind set.
+3. Each parameter points to the chunk that states it, and a check fails if that chunk stops saying it.
+4. With no match, the prompt is byte for byte the previous one. That way only the target rows can change.
+
+### The blind run
+
+1. Write the plan first and get it approved: what is frozen (commit, sha256 of chunks, prompt and set, model digest, runtime
+   version), the checks before running, and the only reason to repeat it, a technical failure.
+2. Run it once. Grade it with the same criterion as the development set, reading the answer before the automatic checks.
+3. Publish the totals and the table by type, with the caveats: here the set had been read to verify it and to design the
+   calculation, so it is not fully blind.
+4. Change nothing afterwards to improve it. From that moment it is no longer blind.
+
+### A set that can be published
+
+The blind set cannot be shown, and the development set flatters the system. For the site, 22 new questions were written from
+the PDFs, without asking the system. `scripts/check_overlap.py` flags the ones too close to another set, and
+`scripts/check_evidence.py` looks for each quote on its page. They ran once, with the system frozen, and everything was
+published: the failures too. It is reported apart and never added to the others.
+
 ### Working prompts (evaluation)
 
 Prompts that guided this phase, generalized. Placeholders in `<angle brackets>`.
@@ -150,3 +217,40 @@ Experiment <name>. Conditions:
 4. Report the before/after table of every expected source, including the rows graded correct.
 5. If it passes in retrieval, run the LLM with --label <name> --compare <graded run>; I grade only the changed rows.
 6. If it fails, log it as discarded with its cause, and propose the next experiment without implementing it.
+```
+
+**Plan a single run that cannot be repeated**
+
+```
+Write the plan of the <blind/demo> run. Do not run anything yet. Include:
+1. What is frozen, with its version or sha256: code, chunks, prompt, question set, models, runtime.
+2. The checks before running; if one fails, it is not run.
+3. The only reason to repeat it: a technical failure, written down. Never the content of an answer.
+4. How it is graded and what gets published. Do not quote the questions in the plan.
+Wait for my approval, and then for my go-ahead after the checks.
+```
+
+## Publishing
+
+### The site
+
+- **Static, with pregenerated answers.** The system needs a GPU; the site does not. A fixed notice says that visitors cannot
+  ask their own questions.
+- **The site does not write figures.** `scripts/export_web.py` takes them from the graded workbooks, without the LLM, so each
+  verdict belongs to that exact text. The build fails if the data does not add up.
+- **Decide what can be shown before exporting.** Norms go whole; guides, as excerpts of at most 300 characters with a link to
+  the official PDF. A name in running text was found at this step: look for personal data again in what is published.
+- **Show the failures first.** The question of the site is where the answer gets lost, and each failure has its layer.
+- **Its own identity.** Reusing the style of the previous project made it look like a copy. What made it distinct was drawing
+  the real object: the scan, the boxes of the OCR and the wrong answer they lead to.
+
+### Deploying
+
+`pnpm dlx vercel --prod` from `web/`. The Hobby plan does not deploy private repos of an organization, so the repo is not
+connected and a merge does not update the site. Afterwards, check the public address: pages, share image, phone and both
+themes.
+
+### The images of the README
+
+`.venv/Scripts/python -m scripts.readme_images` draws them from `web/data/`, in two languages and two themes. A test fails
+if they no longer match the data. Run it after each export.

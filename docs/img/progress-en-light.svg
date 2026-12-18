@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 458" role="img">
+<title>Development set, after each adopted change</title>
+<rect x="1" y="1" width="1198" height="456" rx="22" fill="#f2efe7" stroke="#d3cab8" stroke-width="1.5"/>
+<text x="48" y="62" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="800" fill="#071113" text-anchor="start" letter-spacing="-0.5">Development set, after each adopted change</text>
+<rect x="80.9" y="258" width="92" height="125" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="126.85714285714286" y="326.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">8</text>
+<rect x="80.9" y="194" width="92" height="61" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="126.85714285714286" y="230.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">4</text>
+<rect x="80.9" y="98" width="92" height="93" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="126.85714285714286" y="150.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">6</text>
+<text x="126.85714285714286" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Baseline</text>
+<rect x="238.6" y="226" width="92" height="157" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="284.57142857142856" y="310.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">10</text>
+<rect x="238.6" y="194" width="92" height="29" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="284.57142857142856" y="214.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">2</text>
+<rect x="238.6" y="98" width="92" height="93" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="284.57142857142856" y="150.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">6</text>
+<text x="284.57142857142856" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Top 10</text>
+<text x="284.57142857142856" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">chunks</text>
+<rect x="396.3" y="210" width="92" height="173" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="442.28571428571433" y="302.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">11</text>
+<rect x="396.3" y="178" width="92" height="29" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="442.28571428571433" y="198.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">2</text>
+<rect x="396.3" y="98" width="92" height="77" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="442.28571428571433" y="142.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">5</text>
+<text x="442.28571428571433" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Context</text>
+<text x="442.28571428571433" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">of tables</text>
+<rect x="554.0" y="194" width="92" height="189" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="600.0" y="294.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">12</text>
+<rect x="554.0" y="178" width="92" height="13" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="600.0" y="190.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">1</text>
+<rect x="554.0" y="98" width="92" height="77" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="600.0" y="142.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">5</text>
+<text x="600.0" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Tax</text>
+<text x="600.0" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">in code</text>
+<rect x="711.7" y="194" width="92" height="189" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="757.7142857142858" y="294.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">12</text>
+<rect x="711.7" y="146" width="92" height="45" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="757.7142857142858" y="174.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">3</text>
+<rect x="711.7" y="98" width="92" height="45" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="757.7142857142858" y="126.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">3</text>
+<text x="757.7142857142858" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Pinned</text>
+<text x="757.7142857142858" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">rates</text>
+<rect x="869.4" y="194" width="92" height="189" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="915.4285714285716" y="294.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">12</text>
+<rect x="869.4" y="162" width="92" height="29" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="915.4285714285716" y="182.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">2</text>
+<rect x="869.4" y="98" width="92" height="61" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="915.4285714285716" y="134.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">4</text>
+<text x="915.4285714285716" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Notes</text>
+<text x="915.4285714285716" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">in cells</text>
+<rect x="1027.1" y="194" width="92" height="189" rx="5" fill="#0fa34a" stroke="none" stroke-width="1.5"/>
+<text x="1073.142857142857" y="294.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">12</text>
+<rect x="1027.1" y="146" width="92" height="45" rx="5" fill="#b07a00" stroke="none" stroke-width="1.5"/>
+<text x="1073.142857142857" y="174.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">3</text>
+<rect x="1027.1" y="98" width="92" height="45" rx="5" fill="#e5301f" stroke="none" stroke-width="1.5"/>
+<text x="1073.142857142857" y="126.0" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="800" fill="#f2efe7" text-anchor="middle">3</text>
+<text x="1073.142857142857" y="412" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">Two-column</text>
+<text x="1073.142857142857" y="432" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15.5" font-weight="400" fill="#3f4c4f" text-anchor="middle">definitions</text>
+<circle cx="852" cy="56" r="5" fill="#0fa34a"/>
+<text x="863" y="61" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#071113" text-anchor="start">correct</text>
+<circle cx="958" cy="56" r="5" fill="#b07a00"/>
+<text x="969" y="61" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#071113" text-anchor="start">partial</text>
+<circle cx="1064" cy="56" r="5" fill="#e5301f"/>
+<text x="1075" y="61" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#071113" text-anchor="start">wrong</text>
+</svg>
