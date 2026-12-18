@@ -1,3 +1,4 @@
+import { FileStack } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -246,7 +247,7 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
 
       <Section
         id="fragmentos"
-        eyebrow={`${q.retrieved.length} fragmentos`}
+        eyebrow={`${q.retrieved.length} fragmentos`} icon={FileStack}
         title={
           <>
             Lo que recibió <em>el modelo</em>

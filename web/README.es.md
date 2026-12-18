@@ -80,8 +80,8 @@ El mismo logo y menú del primer proyecto; colores, tipografía y motivo propios
   lado.
 - **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
   documentos.
-- **Íconos** (`lucide-react`, `src/shared/ui/icons.tsx`): uno por cabecera de página, set, capa, paso del pipeline y
-  criterio de calificación, siempre sobre una pastilla turquesa suave y siempre junto a las palabras que dicen lo mismo
+- **Íconos** (`lucide-react`, `src/shared/ui/icons.tsx`): uno por cabecera de página, sección, set, capa, paso del pipeline y
+  criterio de calificación, siempre en el mismo anillo turquesa con halo que los nodos del pipeline y siempre junto a las palabras que dicen lo mismo
   (ocultos para lectores de pantalla). Una capa tiene el mismo ícono en todo el sitio.
 - **Movimiento fino:** las barras crecen al entrar en pantalla y brillan en oscuro, el disco de cada veredicto cae como un
   sello, las tarjetas que llevan a otra página se encienden al pasar el mouse, el botón principal tiene un destello y las

@@ -1,4 +1,4 @@
-import { Hand, Quote, Sigma, VolumeX } from "lucide-react";
+import { Hand, Layers, Quote, Scale, Sigma, VolumeX } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { SiteData } from "@/shared/data/load";
@@ -160,6 +160,7 @@ export function Evaluation({ data }: { data: Pick<SiteData, "evaluation"> }) {
       <Section
         id="resultados"
         eyebrow="Tres sets"
+        icon={Layers}
         title={
           <>
             Cada set, <em>por separado</em>
@@ -186,6 +187,7 @@ export function Evaluation({ data }: { data: Pick<SiteData, "evaluation"> }) {
       <Section
         id="criterio"
         eyebrow="Criterio"
+        icon={Scale}
         title={
           <>
             Cómo se <em>calificó</em>

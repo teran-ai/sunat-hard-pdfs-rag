@@ -1,3 +1,4 @@
+import { CircleCheck, CircleX } from "lucide-react";
 import type { Decision, Experiment } from "@/shared/data/schema";
 import { DECISION_LABELS, VERDICT_BY_ICON } from "@/shared/lib/labels";
 import { Card, cx, formatDate, Section, Tag, VerdictBadge } from "@/shared/ui";
@@ -72,7 +73,7 @@ export function Experiments({ experiments }: { experiments: Experiment[] }) {
     <div>
       <Section
         id="adoptados"
-        eyebrow={`${adopted.length} adoptados`}
+        eyebrow={`${adopted.length} adoptados`} icon={CircleCheck}
         title={
           <>
             Lo que <em>se quedó</em>
@@ -84,7 +85,7 @@ export function Experiments({ experiments }: { experiments: Experiment[] }) {
       </Section>
       <Section
         id="descartados"
-        eyebrow={`${rejected.length} descartados`}
+        eyebrow={`${rejected.length} descartados`} icon={CircleX}
         title={
           <>
             Lo que <em>no funcionó</em>

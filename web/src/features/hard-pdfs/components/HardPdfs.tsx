@@ -1,3 +1,4 @@
+import { ArrowLeftRight } from "lucide-react";
 import type { SiteData } from "@/shared/data/load";
 import { Section } from "@/shared/ui";
 
@@ -25,6 +26,7 @@ export function HardPdfs({
       <Section
         id="problemas"
         eyebrow="Antes y después"
+        icon={ArrowLeftRight}
         title={
           <>
             Lo que <em>sí se arregló</em>

@@ -534,11 +534,22 @@ body::after {
   }
 }
 /* Off or on, with nothing in between: both states keep AA contrast for the number. */
-/* A ring of page color cuts the node out of the rail; the halo says the step is lit. */
+/* Icon ring: the site's one icon style. A turquoise ring on a soft tint, cut out of whatever is behind it (page or
+   card) by a thin band of that color, with a halo. The pipeline nodes share it. */
+.icon-ring,
 .flow-node {
   box-shadow:
-    0 0 0 5px var(--c-bg),
+    0 0 0 4px var(--ring-cut, var(--c-bg)),
     0 0 26px -6px color-mix(in srgb, var(--c-accent) 70%, transparent);
+}
+.icon-ring {
+  border: 2px solid var(--c-accent);
+  background: var(--c-accent-soft);
+  color: var(--c-accent);
+  border-radius: 9999px;
+}
+.rounded-card {
+  --ring-cut: var(--c-surface);
 }
 @keyframes node-on {
   from {

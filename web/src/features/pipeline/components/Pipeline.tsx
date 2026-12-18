@@ -1,4 +1,4 @@
-import { Circle } from "lucide-react";
+import { Circle, HardDrive, Library, MessageCircleQuestion, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import type { Meta } from "@/shared/data/schema";
@@ -125,6 +125,7 @@ export function Pipeline({ meta }: { meta: Meta }) {
       <Section
         id="preparar"
         eyebrow="Una vez"
+        icon={HardDrive}
         title={
           <>
             Del PDF <em>al índice</em>
@@ -146,6 +147,7 @@ export function Pipeline({ meta }: { meta: Meta }) {
       <Section
         id="responder"
         eyebrow="En cada pregunta"
+        icon={MessageCircleQuestion}
         title={
           <>
             De la pregunta <em>a la cita</em>
@@ -159,6 +161,7 @@ export function Pipeline({ meta }: { meta: Meta }) {
       <Section
         id="corpus"
         eyebrow="Corpus"
+        icon={Library}
         title={
           <>
             Documentos <em>públicos</em>
@@ -195,7 +198,7 @@ export function Pipeline({ meta }: { meta: Meta }) {
         </ul>
       </Section>
 
-      <Section id="limites" eyebrow="Límites" title="Lo que no hace bien">
+      <Section id="limites" eyebrow="Límites" icon={TriangleAlert} title="Lo que no hace bien">
         <ul className="grid gap-4 md:grid-cols-3">
           <li>
             <Card className="text-muted h-full text-sm leading-relaxed">

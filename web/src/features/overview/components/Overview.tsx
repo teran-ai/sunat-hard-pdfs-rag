@@ -1,3 +1,4 @@
+import { ChartColumn, Crosshair } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -37,7 +38,7 @@ function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyo
     <Card className="reveal flex h-full flex-col">
       <div className="flex items-center justify-between gap-3">
         <h3 className="eyebrow">{SET_LABELS[id]}</h3>
-        <IconChip icon={SET_ICONS[id]} className="size-9" />
+        <IconChip icon={SET_ICONS[id]} size="sm" />
       </div>
       <p className="figure mt-5 text-6xl">
         <CountUp value={result.ok} />
@@ -165,6 +166,7 @@ export function Overview({ data }: { data: SiteData }) {
         <Section
           id="cifras"
           eyebrow="Resultados"
+          icon={ChartColumn}
           title={
             <>
               Tres sets, <em>sin sumarlos</em>
@@ -192,6 +194,7 @@ export function Overview({ data }: { data: SiteData }) {
         <Section
           id="capas"
           eyebrow="La pregunta de fondo"
+          icon={Crosshair}
           title={
             <>
               ¿En qué capa <em>se pierde</em>?

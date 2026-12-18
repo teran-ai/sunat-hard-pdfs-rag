@@ -1,3 +1,4 @@
+import { ScanSearch } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
@@ -154,6 +155,7 @@ export function StarCase({
     <Section
       id="caso-estrella"
       eyebrow="Caso estrella · sin resolver"
+      icon={ScanSearch}
       title={star.title}
       lead={
         <>

@@ -30,7 +30,7 @@ export function PageHeader({
     <header className="border-line mb-10 border-b pb-10">
       {eyebrow && (
         <div className="rise mb-5 flex items-center gap-3">
-          {icon && <IconChip icon={icon} className="size-11 rounded-2xl" />}
+          {icon && <IconChip icon={icon} size="lg" />}
           <p className="eyebrow flex items-center gap-2">
             {!icon && <span aria-hidden="true" className="bg-accent h-px w-6" />}
             {eyebrow}
@@ -115,6 +115,7 @@ export function Section({
   id,
   eyebrow,
   lead,
+  icon,
   children,
 }: {
   /** May hold an <em> for the italic accent of the display face. */
@@ -123,13 +124,20 @@ export function Section({
   /** Small mono kicker above the title, e.g. "01 · El problema". */
   eyebrow?: string;
   lead?: ReactNode;
+  /** The section's icon, in a ring next to the eyebrow. Decorative. */
+  icon?: LucideIcon;
   children: ReactNode;
 }) {
   const headingId = id ? `${id}-titulo` : undefined;
   return (
     <section id={id} aria-labelledby={headingId} className="mt-20 first:mt-0 sm:mt-28">
       <div className="reveal mb-8">
-        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+        {eyebrow && (
+          <div className="mb-4 flex items-center gap-3">
+            {icon && <IconChip icon={icon} size="sm" />}
+            <p className="eyebrow">{eyebrow}</p>
+          </div>
+        )}
         <h2 id={headingId} className="display text-3xl text-balance sm:text-4xl">
           {title}
         </h2>
