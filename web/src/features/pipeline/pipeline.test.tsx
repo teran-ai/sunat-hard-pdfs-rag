@@ -12,7 +12,12 @@ const { meta } = readSiteData(join(__dirname, "../../../data"));
 
 describe("runConfig", () => {
   it("reads the models and figures of the run", () => {
-    expect(runConfig(meta.config)).toMatchObject({ candidates: "50", topK: "10", llm: "gemma4:26b", seed: "42" });
+    expect(runConfig(meta.config)).toMatchObject({
+      candidates: "50",
+      topK: "10",
+      llm: "gemma4:26b",
+      seed: "42",
+    });
   });
 
   it("fails if the export changes their form", () => {

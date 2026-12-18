@@ -1,7 +1,10 @@
+import type { LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 
 import type { Verdict } from "@/shared/data/schema";
 import { VERDICT_LABELS } from "@/shared/lib/labels";
+
+import { IconChip } from "./icons";
 
 function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -15,18 +18,24 @@ export function PageHeader({
   title,
   lead,
   eyebrow,
+  icon,
 }: {
   title: ReactNode;
   lead?: ReactNode;
   eyebrow?: string;
+  /** The page's own icon, on a tile next to the eyebrow. Decorative. */
+  icon?: LucideIcon;
 }) {
   return (
     <header className="border-line mb-10 border-b pb-10">
       {eyebrow && (
-        <p className="eyebrow rise mb-4 flex items-center gap-2">
-          <span aria-hidden="true" className="bg-accent h-px w-6" />
-          {eyebrow}
-        </p>
+        <div className="rise mb-5 flex items-center gap-3">
+          {icon && <IconChip icon={icon} className="size-11 rounded-2xl" />}
+          <p className="eyebrow flex items-center gap-2">
+            {!icon && <span aria-hidden="true" className="bg-accent h-px w-6" />}
+            {eyebrow}
+          </p>
+        </div>
       )}
       <h1
         className="display rise text-4xl text-balance sm:text-5xl lg:text-6xl"
@@ -185,7 +194,7 @@ export function VerdictBadge({ verdict }: { verdict: Verdict }) {
       <span
         aria-hidden="true"
         className={cx(
-          "text-surface grid size-4 place-items-center rounded-full text-[0.62rem] leading-none font-bold",
+          "verdict-dot text-surface grid size-4 place-items-center rounded-full text-[0.62rem] leading-none font-bold",
           dot,
         )}
       >

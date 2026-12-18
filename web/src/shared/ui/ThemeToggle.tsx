@@ -40,10 +40,17 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={next === "dark" ? "Cambiar a modo oscuro" : "Cambiar a modo claro"}
       title={next === "dark" ? "Modo oscuro" : "Modo claro"}
-      className="grid size-9 place-items-center rounded-full border border-line text-muted transition hover:border-line-strong hover:text-fg"
+      className="border-line text-muted hover:border-line-strong hover:text-fg grid size-9 place-items-center rounded-full border transition"
     >
       {/* Before hydration the theme is unknown: show a neutral icon instead of guessing */}
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      >
         {theme === "dark" ? (
           <>
             <circle cx="12" cy="12" r="4" />

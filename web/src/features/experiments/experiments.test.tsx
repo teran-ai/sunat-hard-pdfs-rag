@@ -16,7 +16,9 @@ describe("Experiments", () => {
       const card = screen.getByRole("heading", { name: e.name }).closest("li")!;
       expect(within(card).getByText(`${e.cause}.`, { exact: false })).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Adoptado")).toHaveLength(experiments.filter((e) => e.decision === "adopted").length);
+    expect(screen.getAllByText("Adoptado")).toHaveLength(
+      experiments.filter((e) => e.decision === "adopted").length,
+    );
     expect(container.textContent).not.toMatch(/✅|⚠️|❌/);
   });
 });

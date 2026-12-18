@@ -1,3 +1,4 @@
+import { FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Experiments } from "@/features/experiments";
@@ -7,13 +8,15 @@ import { Page } from "@/shared/ui/PageTransition";
 
 export const metadata: Metadata = {
   title: "Experimentos",
-  description: "Los cambios que se probaron, adoptados y descartados, con su cifra antes y después y su causa.",
+  description:
+    "Los cambios que se probaron, adoptados y descartados, con su cifra antes y después y su causa.",
 };
 
 export default function ExperimentsPage() {
   return (
     <Page>
       <PageHeader
+        icon={FlaskConical}
         eyebrow="Un cambio a la vez"
         title={
           <>

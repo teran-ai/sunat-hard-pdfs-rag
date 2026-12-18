@@ -1,3 +1,4 @@
+import { FileScan } from "lucide-react";
 import type { Metadata } from "next";
 
 import { HardPdfs } from "@/features/hard-pdfs";
@@ -7,13 +8,15 @@ import { Page } from "@/shared/ui/PageTransition";
 
 export const metadata: Metadata = {
   title: "PDF difíciles",
-  description: "Qué se pierde al leer escaneados, columnas, tablas y notas al pie, y qué se arregló, con cifras.",
+  description:
+    "Qué se pierde al leer escaneados, columnas, tablas y notas al pie, y qué se arregló, con cifras.",
 };
 
 export default function HardPdfsPage() {
   return (
     <Page>
       <PageHeader
+        icon={FileScan}
         eyebrow="Escaneados · columnas · tablas · notas"
         title={
           <>

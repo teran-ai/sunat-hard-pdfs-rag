@@ -80,7 +80,14 @@ El mismo logo y menú del primer proyecto; colores, tipografía y motivo propios
   lado.
 - **Un pictograma por problema de PDF difícil** (`ProblemIllustration`), dibujos propios: sin cifras ni texto de los
   documentos.
-- Solo CSS y SVG en línea, sin dependencias nuevas. Con movimiento reducido, cada animación muestra su último cuadro.
+- **Íconos** (`lucide-react`, `src/shared/ui/icons.tsx`): uno por cabecera de página, set, capa, paso del pipeline y
+  criterio de calificación, siempre sobre una pastilla turquesa suave y siempre junto a las palabras que dicen lo mismo
+  (ocultos para lectores de pantalla). Una capa tiene el mismo ícono en todo el sitio.
+- **Movimiento fino:** las barras crecen al entrar en pantalla y brillan en oscuro, el disco de cada veredicto cae como un
+  sello, las tarjetas que llevan a otra página se encienden al pasar el mouse, el botón principal tiene un destello y las
+  palabras de acento de los títulos recorren un degradado una vez.
+- El movimiento es solo CSS (líneas de tiempo de scroll donde el navegador las tiene). Con movimiento reducido, cada
+  animación muestra su último cuadro.
 
 ## Imagen al compartir e iconos
 

@@ -76,7 +76,13 @@ Same logo and menu as the first project; its own colors, type and motif, drawn f
 - **Scanner colors:** `scan` (amber, the beam and the handle) and `ocr` (what the OCR found, the accent turquoise).
 - **Verdicts:** a solid disc with its icon plus the word; score bars split into segments, with the numbers next to them.
 - **One pictogram per hard-PDF problem** (`ProblemIllustration`), our own drawings: no figure, no text of the documents.
-- Pure CSS and inline SVG, no new dependency. With reduced motion every animation shows its last frame.
+- **Icons** (`lucide-react`, `src/shared/ui/icons.tsx`): one per page header, set, layer, pipeline step and grading
+  criterion, always on a soft turquoise tile and always next to the words that say the same (hidden from screen
+  readers). A layer has the same icon everywhere.
+- **Fine motion:** bars grow as they scroll into view and glow in dark, verdict discs land like a stamp, cards that lead
+  somewhere light up on hover, the main button has a sweep and the accent words of titles slide in a gradient once.
+- Motion is CSS only (scroll timelines where the browser has them). With reduced motion every animation shows its last
+  frame.
 
 ## Share image and icons
 

@@ -1,3 +1,4 @@
+import { Workflow } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Pipeline } from "@/features/pipeline";
@@ -7,13 +8,15 @@ import { Page } from "@/shared/ui/PageTransition";
 
 export const metadata: Metadata = {
   title: "Pipeline",
-  description: "Cómo pasa un PDF de la SUNAT a una respuesta con cita, con los modelos y parámetros usados.",
+  description:
+    "Cómo pasa un PDF de la SUNAT a una respuesta con cita, con los modelos y parámetros usados.",
 };
 
 export default function PipelinePage() {
   return (
     <Page>
       <PageHeader
+        icon={Workflow}
         eyebrow="Extracción · búsqueda · respuesta"
         title={
           <>

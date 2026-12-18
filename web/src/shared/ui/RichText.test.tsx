@@ -55,7 +55,9 @@ describe("rendered passages", () => {
 
   it("links every citation of every answer and leaves no raw markup", () => {
     for (const q of data.questions) {
-      const { container, unmount } = render(<AnswerText text={q.answer} refs={q.citations} href={(id) => `#${id}`} />);
+      const { container, unmount } = render(
+        <AnswerText text={q.answer} refs={q.citations} href={(id) => `#${id}`} />,
+      );
       expect(container.textContent, q.key).not.toMatch(/\*\*|\[\^/);
       const linked = new Set([...container.querySelectorAll("a")].map((a) => `(${a.textContent})`));
       expect(linked, q.key).toEqual(new Set(q.citations.map((c) => c.citation)));

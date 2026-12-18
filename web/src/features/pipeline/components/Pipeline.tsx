@@ -1,8 +1,10 @@
+import { Circle } from "lucide-react";
 import Link from "next/link";
 
 import type { Meta } from "@/shared/data/schema";
 import { runConfig } from "@/shared/lib/config";
 import { Card, ExternalLink, Section, Tag } from "@/shared/ui";
+import { STEP_ICONS } from "@/shared/ui/icons";
 
 type Step = { title: string; detail: string; chips?: string[] };
 
@@ -21,29 +23,37 @@ function Flow({ label, steps, start = 1 }: { label: string; steps: Step[]; start
         aria-hidden="true"
         className="flow-rail bg-accent absolute top-3 bottom-3 left-[1.15rem] w-0.5 origin-top rounded-full sm:left-[1.65rem]"
       />
-      {steps.map((s, i) => (
-        <li key={s.title} className="relative min-w-0">
-          <span
-            aria-hidden="true"
-            className="flow-node figure border-accent bg-accent text-accent-fg shadow-card absolute top-4 -left-14 grid size-10 place-items-center rounded-full border-2 text-sm sm:-left-20 sm:size-14 sm:text-base"
-          >
-            {String(start + i).padStart(2, "0")}
-          </span>
-          <Card className="reveal">
-            <h3 className="font-semibold">{s.title}</h3>
-            <p className="text-muted mt-2 text-sm leading-relaxed">{s.detail}</p>
-            {s.chips && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {s.chips.map((chip) => (
-                  <li key={chip} className="min-w-0 break-words">
-                    <Tag>{chip}</Tag>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </li>
-      ))}
+      {steps.map((s, i) => {
+        const Icon = STEP_ICONS[s.title] ?? Circle;
+        return (
+          <li key={s.title} className="relative min-w-0">
+            <span
+              aria-hidden="true"
+              className="flow-node border-accent bg-accent-soft text-accent absolute top-4 -left-14 grid size-10 place-items-center rounded-full border-2 sm:-left-20 sm:size-14"
+            >
+              <Icon className="size-[18px] sm:size-6" strokeWidth={1.75} />
+            </span>
+            <Card className="reveal">
+              <h3 className="flex items-baseline gap-2.5 font-semibold">
+                <span className="text-bronze font-mono text-xs">
+                  {String(start + i).padStart(2, "0")}
+                </span>
+                {s.title}
+              </h3>
+              <p className="text-muted mt-2 text-sm leading-relaxed">{s.detail}</p>
+              {s.chips && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {s.chips.map((chip) => (
+                    <li key={chip} className="min-w-0 break-words">
+                      <Tag>{chip}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -95,7 +105,13 @@ export function Pipeline({ meta }: { meta: Meta }) {
       title: "Respuesta",
       detail:
         "El modelo responde solo con los fragmentos que recibe, cita cada afirmación y dice qué parte no cubren los documentos.",
-      chips: [c.llm, "Ollama", `temperatura ${c.temperature}`, `seed ${c.seed}`, `contexto ${c.numCtx}`],
+      chips: [
+        c.llm,
+        "Ollama",
+        `temperatura ${c.temperature}`,
+        `seed ${c.seed}`,
+        `contexto ${c.numCtx}`,
+      ],
     },
     {
       title: "Citas por código",
@@ -152,7 +168,10 @@ export function Pipeline({ meta }: { meta: Meta }) {
       >
         <ul className="divide-line rounded-card border-line bg-surface shadow-card divide-y overflow-hidden border">
           {meta.corpus.map((d) => (
-            <li key={d.num} className="grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6">
+            <li
+              key={d.num}
+              className="grid gap-3 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6"
+            >
               <div className="min-w-0">
                 <p className="leading-snug font-medium">
                   <span className="text-bronze mr-2 font-mono text-xs">#{d.num}</span>
@@ -181,19 +200,24 @@ export function Pipeline({ meta }: { meta: Meta }) {
           <li>
             <Card className="text-muted h-full text-sm leading-relaxed">
               <h3 className="text-fg mb-2 text-base font-semibold">Premisas falsas</h3>
-              Suele no corregir una pregunta que parte de un dato falso, aunque la fuente esté en el contexto.
+              Suele no corregir una pregunta que parte de un dato falso, aunque la fuente esté en el
+              contexto.
             </Card>
           </li>
           <li>
             <Card className="text-muted h-full text-sm leading-relaxed">
-              <h3 className="text-fg mb-2 text-base font-semibold">Cabeceras de tablas escaneadas</h3>
-              Si el OCR pierde la cabecera, las cifras quedan sin significado y la respuesta puede ser falsa.
+              <h3 className="text-fg mb-2 text-base font-semibold">
+                Cabeceras de tablas escaneadas
+              </h3>
+              Si el OCR pierde la cabecera, las cifras quedan sin significado y la respuesta puede
+              ser falsa.
             </Card>
           </li>
           <li>
             <Card className="text-muted h-full text-sm leading-relaxed">
               <h3 className="text-fg mb-2 text-base font-semibold">Solo estos documentos</h3>
-              No conoce otras normas ni cambios posteriores. No reemplaza el texto oficial ni a un contador.
+              No conoce otras normas ni cambios posteriores. No reemplaza el texto oficial ni a un
+              contador.
             </Card>
           </li>
         </ul>

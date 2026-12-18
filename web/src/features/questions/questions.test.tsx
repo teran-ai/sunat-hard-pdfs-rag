@@ -15,7 +15,12 @@ const items = toSummaries(data.questions);
 
 describe("filterQuestions", () => {
   it("combines set, verdict and layer", () => {
-    const keys = filterQuestions(items, { ...EMPTY_FILTERS, set: "demo", layer: "extraction", verdict: "fail" });
+    const keys = filterQuestions(items, {
+      ...EMPTY_FILTERS,
+      set: "demo",
+      layer: "extraction",
+      verdict: "fail",
+    });
     expect(keys.map((q) => q.key)).toEqual(["demo-11"]);
   });
 });
@@ -23,10 +28,16 @@ describe("filterQuestions", () => {
 describe("QuestionExplorer", () => {
   it("filters as the visitor types and picks, announces the count and clears", async () => {
     render(<QuestionExplorer items={items} />);
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Capa del fallo" }), "extraction");
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Capa del fallo" }),
+      "extraction",
+    );
     expect(screen.getByText(/de 40 preguntas/)).toHaveTextContent("2 de 40 preguntas");
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Set" }), "dev");
-    expect(screen.getByRole("link")).toHaveAttribute("href", expect.stringMatching(/^\/preguntas\/dev-11\/?$/));
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/preguntas\/dev-11\/?$/),
+    );
     await userEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
     await userEvent.type(screen.getByRole("searchbox", { name: "Buscar" }), "zzz");
     expect(screen.getByText("Ninguna pregunta coincide con los filtros.")).toBeInTheDocument();
@@ -38,14 +49,18 @@ describe("verdict counts", () => {
     render(<QuestionExplorer items={items} />);
     expect(screen.getByRole("button", { name: "Acierto" })).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByRole("combobox", { name: "Set" }), "demo");
-    expect(screen.getByRole("button", { name: /^Acierto/ })).toHaveTextContent(`Acierto${data.evaluation.demo.ok}`);
+    expect(screen.getByRole("button", { name: /^Acierto/ })).toHaveTextContent(
+      `Acierto${data.evaluation.demo.ok}`,
+    );
   });
 });
 
 describe("QuestionDetail", () => {
   const detail = (key: string) => {
     const question = data.questions.find((q) => q.key === key)!;
-    const view = render(<QuestionDetail question={question} chunks={data.chunks} corpus={data.meta.corpus} />);
+    const view = render(
+      <QuestionDetail question={question} chunks={data.chunks} corpus={data.meta.corpus} />,
+    );
     return { question, ...view };
   };
 

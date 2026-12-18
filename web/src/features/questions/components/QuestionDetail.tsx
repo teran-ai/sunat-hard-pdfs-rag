@@ -27,7 +27,17 @@ function SideCard({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Passage({ r, chunk: c, doc, topScore }: { r: Retrieved; chunk: Chunk; doc?: CorpusDoc; topScore: number }) {
+function Passage({
+  r,
+  chunk: c,
+  doc,
+  topScore,
+}: {
+  r: Retrieved;
+  chunk: Chunk;
+  doc?: CorpusDoc;
+  topScore: number;
+}) {
   return (
     <li
       id={anchor(r.chunk_id)}
@@ -61,9 +71,15 @@ function Passage({ r, chunk: c, doc, topScore }: { r: Retrieved; chunk: Chunk; d
             </span>
           </span>
           <span className="col-start-2 flex items-center gap-3 sm:col-start-auto">
-            <span aria-hidden="true" className="bg-sunken h-1.5 flex-1 overflow-hidden rounded-full">
+            <span
+              aria-hidden="true"
+              className="bg-sunken h-1.5 flex-1 overflow-hidden rounded-full"
+            >
               <span
-                className={cx("block h-full rounded-full", r.cited ? "bg-accent" : "bg-line-strong")}
+                className={cx(
+                  "block h-full rounded-full",
+                  r.cited ? "bg-accent" : "bg-line-strong",
+                )}
                 style={{ width: `${Math.max(2, (r.score / topScore) * 100)}%` }}
               />
             </span>
@@ -91,7 +107,15 @@ function Passage({ r, chunk: c, doc, topScore }: { r: Retrieved; chunk: Chunk; d
   );
 }
 
-function NeighborLink({ to, label, right = false }: { to: Neighbor; label: string; right?: boolean }) {
+function NeighborLink({
+  to,
+  label,
+  right = false,
+}: {
+  to: Neighbor;
+  label: string;
+  right?: boolean;
+}) {
   return (
     <Link
       href={`/preguntas/${to.key}/`}
@@ -134,7 +158,10 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
         >
           {q.question}
         </h1>
-        <div className="rise mt-6 flex flex-wrap items-center gap-2" style={{ "--i": 2 } as CSSProperties}>
+        <div
+          className="rise mt-6 flex flex-wrap items-center gap-2"
+          style={{ "--i": 2 } as CSSProperties}
+        >
           <VerdictBadge verdict={q.verdict} />
           <Tag>{TYPE_LABELS[q.type]}</Tag>
           {q.layer && <Tag>Capa: {LAYER_LABELS[q.layer]}</Tag>}
@@ -161,7 +188,9 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
               aria-labelledby="nota-titulo"
               className={cx(
                 "rounded-card border p-5 sm:p-6",
-                q.verdict === "fail" ? "border-fail/40 bg-fail-soft" : "border-partial/40 bg-partial-soft",
+                q.verdict === "fail"
+                  ? "border-fail/40 bg-fail-soft"
+                  : "border-partial/40 bg-partial-soft",
               )}
             >
               <h2 id="nota-titulo" className="font-semibold">
@@ -214,7 +243,9 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
                     <span>
                       {s}
                       <span className="text-muted block text-xs">
-                        {missing.has(s) ? "no llegó al contexto" : "en el contexto, según el control automático"}
+                        {missing.has(s)
+                          ? "no llegó al contexto"
+                          : "en el contexto, según el control automático"}
                       </span>
                     </span>
                   </li>
@@ -239,7 +270,9 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
             ) : (
               <p className="text-ok">✓ Todos pasan</p>
             )}
-            <p className="text-muted mt-2 text-xs">Solo orientan y pueden equivocarse. El veredicto se pone a mano.</p>
+            <p className="text-muted mt-2 text-xs">
+              Solo orientan y pueden equivocarse. El veredicto se pone a mano.
+            </p>
           </SideCard>
         </aside>
       </div>
@@ -257,7 +290,15 @@ export function QuestionDetail({ question: q, chunks, corpus, prev, next }: Prop
         <ol className="grid gap-3">
           {q.retrieved.map((r) => {
             const c = chunks[r.chunk_id];
-            return <Passage key={r.chunk_id} r={r} chunk={c} doc={docs.get(c.doc_id)} topScore={topScore} />;
+            return (
+              <Passage
+                key={r.chunk_id}
+                r={r}
+                chunk={c}
+                doc={docs.get(c.doc_id)}
+                topScore={topScore}
+              />
+            );
           })}
         </ol>
       </Section>

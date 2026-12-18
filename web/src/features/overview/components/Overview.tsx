@@ -7,6 +7,7 @@ import { SETS, type Evaluation } from "@/shared/data/schema";
 import { LAYER_LABELS, SET_LABELS } from "@/shared/lib/labels";
 import { Card, Container, cx, Section, VerdictBadge } from "@/shared/ui";
 import { CountUp } from "@/shared/ui/CountUp";
+import { IconChip, LAYER_ICONS, SET_ICONS } from "@/shared/ui/icons";
 import { PageTransition } from "@/shared/ui/PageTransition";
 
 import { lossesByLayer } from "../model";
@@ -34,7 +35,10 @@ const TALLY = [
 function SetCard({ id, result }: { id: keyof Evaluation; result: Evaluation[keyof Evaluation] }) {
   return (
     <Card className="reveal flex h-full flex-col">
-      <h3 className="eyebrow">{SET_LABELS[id]}</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="eyebrow">{SET_LABELS[id]}</h3>
+        <IconChip icon={SET_ICONS[id]} className="size-9" />
+      </div>
       <p className="figure mt-5 text-6xl">
         <CountUp value={result.ok} />
         <span className="text-muted ml-2 text-[0.45em] tracking-normal">de {result.questions}</span>
@@ -71,8 +75,11 @@ function LayerLoss({ questions }: { questions: SiteData["questions"] }) {
       {lossesByLayer(questions).map(({ layer, sets }, i) => (
         <li key={layer} className="relative">
           <Card className="reveal flex h-full flex-col">
-            <p className="text-bronze font-mono text-xs">{String(i + 1).padStart(2, "0")}</p>
-            <h3 className="display mt-2 text-xl">{LAYER_LABELS[layer]}</h3>
+            <div className="flex items-center justify-between gap-3">
+              <IconChip icon={LAYER_ICONS[layer]} />
+              <p className="text-bronze font-mono text-xs">{String(i + 1).padStart(2, "0")}</p>
+            </div>
+            <h3 className="display mt-4 text-xl">{LAYER_LABELS[layer]}</h3>
             <p className="text-muted mt-2 text-sm leading-relaxed">{LAYER_DETAIL[layer]}</p>
             <dl className="mt-auto grid gap-4 pt-6">
               {SETS.map((set) => (
@@ -134,7 +141,7 @@ export function Overview({ data }: { data: SiteData }) {
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ "--i": 3 } as CSSProperties}>
               <Link
                 href="/pdf-dificiles/"
-                className="bg-accent text-accent-fg shadow-card hover:shadow-lift rounded-full px-6 py-3 font-medium transition"
+                className="btn-shine bg-accent text-accent-fg shadow-card hover:shadow-lift rounded-full px-6 py-3 font-medium transition"
               >
                 Ver los PDF difíciles
               </Link>

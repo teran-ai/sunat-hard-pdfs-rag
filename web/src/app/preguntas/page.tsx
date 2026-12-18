@@ -1,3 +1,4 @@
+import { MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 
 import { QuestionExplorer, toSummaries } from "@/features/questions";
@@ -7,7 +8,8 @@ import { Page } from "@/shared/ui/PageTransition";
 
 export const metadata: Metadata = {
   title: "Preguntas",
-  description: "Las preguntas de evaluación, con la respuesta del sistema, sus citas, los fragmentos y el veredicto.",
+  description:
+    "Las preguntas de evaluación, con la respuesta del sistema, sus citas, los fragmentos y el veredicto.",
 };
 
 export default function QuestionsPage() {
@@ -15,6 +17,7 @@ export default function QuestionsPage() {
   return (
     <Page>
       <PageHeader
+        icon={MessagesSquare}
         eyebrow={`${questions.length} preguntas · dos sets`}
         title={
           <>

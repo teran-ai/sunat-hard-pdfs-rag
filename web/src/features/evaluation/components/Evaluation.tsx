@@ -1,32 +1,45 @@
+import { Hand, Quote, Sigma, VolumeX } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { SiteData } from "@/shared/data/load";
-import { LAYERS, QUESTION_TYPES, type Evaluation as EvaluationData, type Layer } from "@/shared/data/schema";
+import {
+  LAYERS,
+  QUESTION_TYPES,
+  type Evaluation as EvaluationData,
+  type Layer,
+} from "@/shared/data/schema";
 import { LAYER_LABELS, SET_LABELS, TYPE_LABELS } from "@/shared/lib/labels";
 import { Card, Section, VerdictBar } from "@/shared/ui";
+import { IconChip } from "@/shared/ui/icons";
 import { Inline } from "@/shared/ui/RichText";
 
 const CRITERIA = [
   {
+    icon: Hand,
     title: "A mano",
     body: "Cada respuesta se compara con la esperada, que lleva su evidencia en el PDF oficial: acierto, parcial o fallo. Los controles automáticos solo orientan.",
   },
   {
+    icon: VolumeX,
     title: "Callar también es fallar",
     body: "Decir «los documentos no cubren» cuando el dato sí está en los documentos es un fallo, aunque suene prudente.",
   },
   {
+    icon: Quote,
     title: "La cita, aparte",
     body: "Una cita ausente o equivocada no cambia el veredicto: se cuenta como error de cita.",
   },
   {
+    icon: Sigma,
     title: "Cifras pequeñas",
     body: "Son pocas preguntas. Los tipos con una o dos filas no permiten conclusiones.",
   },
 ];
 
-const th = "border-b border-line-strong px-1 py-2 sm:px-2 text-right font-medium first:pl-0 first:text-left last:pr-0";
-const td = "border-b border-line px-1 py-2 sm:px-2 text-right font-mono first:pl-0 first:text-left first:font-sans last:pr-0";
+const th =
+  "border-b border-line-strong px-1 py-2 sm:px-2 text-right font-medium first:pl-0 first:text-left last:pr-0";
+const td =
+  "border-b border-line px-1 py-2 sm:px-2 text-right font-mono first:pl-0 first:text-left first:font-sans last:pr-0";
 
 function TypeTable({ result, label }: { result: EvaluationData["dev" | "blind"]; label: string }) {
   return (
@@ -182,9 +195,12 @@ export function Evaluation({ data }: { data: Pick<SiteData, "evaluation"> }) {
         <ul className="grid gap-4 sm:grid-cols-2">
           {CRITERIA.map((c) => (
             <li key={c.title}>
-              <Card className="reveal h-full">
-                <h3 className="font-semibold">{c.title}</h3>
-                <p className="text-muted mt-2 text-sm leading-relaxed">{c.body}</p>
+              <Card className="reveal flex h-full gap-4">
+                <IconChip icon={c.icon} />
+                <div>
+                  <h3 className="font-semibold">{c.title}</h3>
+                  <p className="text-muted mt-2 text-sm leading-relaxed">{c.body}</p>
+                </div>
               </Card>
             </li>
           ))}
