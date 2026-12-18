@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 356" role="img">
+<title>Tres sets, sin sumarlos</title>
+<rect x="1" y="1" width="1198" height="354" rx="22" fill="#060b0c" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="48" y="62" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="28" font-weight="800" fill="#f4f6f3" text-anchor="start" letter-spacing="-0.5">Tres sets, sin sumarlos</text>
+<rect x="48" y="92" width="352" height="232" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="72" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#f4f6f3" text-anchor="start">Set ciego</text>
+<text x="72" y="154" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">una corrida, no se publica</text>
+<text x="72" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="58" font-weight="800" fill="#f4f6f3" text-anchor="start" letter-spacing="-2">9</text>
+<text x="115" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="600" fill="#a7b8b9" text-anchor="start">de 15</text>
+<rect x="72" y="246" width="177.6" height="12" rx="6" fill="#22e07a" stroke="none" stroke-width="1.5"/>
+<rect x="253.6" y="246" width="78.9" height="12" rx="6" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="336.5" y="246" width="39.5" height="12" rx="6" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<circle cx="78" cy="288" r="5" fill="#22e07a"/>
+<text x="89" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">9 aciertos</text>
+<circle cx="182" cy="288" r="5" fill="#ffb800"/>
+<text x="193" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">4 parciales</text>
+<circle cx="286" cy="288" r="5" fill="#ff4a3d"/>
+<text x="297" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">2 fallos</text>
+<rect x="424" y="92" width="352" height="232" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="448" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#f4f6f3" text-anchor="start">Set de demo</text>
+<text x="448" y="154" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">una corrida, no es ciego</text>
+<text x="448" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="58" font-weight="800" fill="#f4f6f3" text-anchor="start" letter-spacing="-2">17</text>
+<text x="524" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="600" fill="#a7b8b9" text-anchor="start">de 22</text>
+<rect x="448" y="246" width="228.7" height="12" rx="6" fill="#22e07a" stroke="none" stroke-width="1.5"/>
+<rect x="680.7" y="246" width="13.5" height="12" rx="6" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="698.2" y="246" width="53.8" height="12" rx="6" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<circle cx="454" cy="288" r="5" fill="#22e07a"/>
+<text x="465" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">17 aciertos</text>
+<circle cx="558" cy="288" r="5" fill="#ffb800"/>
+<text x="569" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">1 parcial</text>
+<circle cx="662" cy="288" r="5" fill="#ff4a3d"/>
+<text x="673" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">4 fallos</text>
+<rect x="800" y="92" width="352" height="232" rx="18" fill="#121f22" stroke="#2a3f43" stroke-width="1.5"/>
+<text x="824" y="130" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="700" fill="#f4f6f3" text-anchor="start">Set de desarrollo</text>
+<text x="824" y="154" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="16" font-weight="400" fill="#a7b8b9" text-anchor="start">usado para ajustar el sistema</text>
+<text x="824" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="58" font-weight="800" fill="#f4f6f3" text-anchor="start" letter-spacing="-2">12</text>
+<text x="900" y="222" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="600" fill="#a7b8b9" text-anchor="start">de 18</text>
+<rect x="824" y="246" width="197.3" height="12" rx="6" fill="#22e07a" stroke="none" stroke-width="1.5"/>
+<rect x="1025.3" y="246" width="49.3" height="12" rx="6" fill="#ffb800" stroke="none" stroke-width="1.5"/>
+<rect x="1078.7" y="246" width="49.3" height="12" rx="6" fill="#ff4a3d" stroke="none" stroke-width="1.5"/>
+<circle cx="830" cy="288" r="5" fill="#22e07a"/>
+<text x="841" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">12 aciertos</text>
+<circle cx="934" cy="288" r="5" fill="#ffb800"/>
+<text x="945" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">3 parciales</text>
+<circle cx="1038" cy="288" r="5" fill="#ff4a3d"/>
+<text x="1049" y="293" font-family="'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="15" font-weight="400" fill="#f4f6f3" text-anchor="start">3 fallos</text>
+</svg>

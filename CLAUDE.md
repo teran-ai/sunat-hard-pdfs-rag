@@ -36,5 +36,6 @@ TESSERACT_CMD="C:/Program Files/Tesseract-OCR/tesseract.exe" \
 HF_HUB_OFFLINE=1 .venv/Scripts/python -m src.index    # chunks -> Chroma (data/index/), pinned bge-m3
 .venv/Scripts/python -m pytest -q tests/<affected test file>
 .venv/Scripts/python -m scripts.export_web            # graded runs -> web/data/ (--check: only checks, no LLM)
+.venv/Scripts/python -m scripts.readme_images         # web/data/ -> docs/img/ (run after each export_web)
 # Public site (Next.js): web/CLAUDE.md
 ```
