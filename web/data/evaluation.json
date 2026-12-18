@@ -1,0 +1,194 @@
+{
+ "dev": {
+  "questions": 18,
+  "ok": 12,
+  "partial": 3,
+  "fail": 3,
+  "citation_errors": null,
+  "caveat": "Se usó para ajustar el sistema.",
+  "by_type": {
+   "calc": {
+    "questions": 1,
+    "ok": 1,
+    "partial": 0,
+    "fail": 0
+   },
+   "cross_doc": {
+    "questions": 2,
+    "ok": 0,
+    "partial": 2,
+    "fail": 0
+   },
+   "false_premise": {
+    "questions": 1,
+    "ok": 0,
+    "partial": 0,
+    "fail": 1
+   },
+   "guide": {
+    "questions": 5,
+    "ok": 5,
+    "partial": 0,
+    "fail": 0
+   },
+   "norm": {
+    "questions": 2,
+    "ok": 1,
+    "partial": 1,
+    "fail": 0
+   },
+   "out_of_scope": {
+    "questions": 3,
+    "ok": 3,
+    "partial": 0,
+    "fail": 0
+   },
+   "partial": {
+    "questions": 1,
+    "ok": 0,
+    "partial": 0,
+    "fail": 1
+   },
+   "table": {
+    "questions": 2,
+    "ok": 2,
+    "partial": 0,
+    "fail": 0
+   },
+   "table_ocr_expected_fail": {
+    "questions": 1,
+    "ok": 0,
+    "partial": 0,
+    "fail": 1
+   }
+  },
+  "by_layer": {
+   "extraction": 1,
+   "generation": 2,
+   "retrieval": 3
+  }
+ },
+ "demo": {
+  "questions": 22,
+  "ok": 17,
+  "partial": 1,
+  "fail": 4,
+  "citation_errors": 0,
+  "caveat": "No es ciego: lo escribió quien ya conocía el corpus, el dev-set y los fallos del sistema. Una sola corrida.",
+  "by_type": {
+   "calc": {
+    "questions": 2,
+    "ok": 1,
+    "partial": 0,
+    "fail": 1
+   },
+   "cross_doc": {
+    "questions": 2,
+    "ok": 1,
+    "partial": 0,
+    "fail": 1
+   },
+   "false_premise": {
+    "questions": 2,
+    "ok": 0,
+    "partial": 1,
+    "fail": 1
+   },
+   "guide": {
+    "questions": 5,
+    "ok": 5,
+    "partial": 0,
+    "fail": 0
+   },
+   "norm": {
+    "questions": 4,
+    "ok": 4,
+    "partial": 0,
+    "fail": 0
+   },
+   "out_of_scope": {
+    "questions": 2,
+    "ok": 2,
+    "partial": 0,
+    "fail": 0
+   },
+   "partial": {
+    "questions": 2,
+    "ok": 2,
+    "partial": 0,
+    "fail": 0
+   },
+   "table": {
+    "questions": 3,
+    "ok": 2,
+    "partial": 0,
+    "fail": 1
+   }
+  },
+  "by_layer": {
+   "extraction": 1,
+   "generation": 3,
+   "retrieval": 1
+  }
+ },
+ "blind": {
+  "questions": 15,
+  "ok": 9,
+  "partial": 4,
+  "fail": 2,
+  "citation_errors": 1,
+  "caveat": "Una sola corrida con el sistema congelado. Sus preguntas no se publican. Se leyó para verificarlo y para diseñar el cálculo, así que no es del todo ciego.",
+  "by_type": {
+   "calc": {
+    "questions": 1,
+    "ok": 0,
+    "partial": 1,
+    "fail": 0,
+    "citation_errors": 0
+   },
+   "false_premise": {
+    "questions": 1,
+    "ok": 1,
+    "partial": 0,
+    "fail": 0,
+    "citation_errors": 0
+   },
+   "guide": {
+    "questions": 4,
+    "ok": 2,
+    "partial": 2,
+    "fail": 0,
+    "citation_errors": 1
+   },
+   "norm": {
+    "questions": 4,
+    "ok": 3,
+    "partial": 0,
+    "fail": 1,
+    "citation_errors": 0
+   },
+   "out_of_scope": {
+    "questions": 2,
+    "ok": 2,
+    "partial": 0,
+    "fail": 0,
+    "citation_errors": 0
+   },
+   "partial": {
+    "questions": 2,
+    "ok": 0,
+    "partial": 1,
+    "fail": 1,
+    "citation_errors": 0
+   },
+   "table": {
+    "questions": 1,
+    "ok": 1,
+    "partial": 0,
+    "fail": 0,
+    "citation_errors": 0
+   }
+  },
+  "worst_failure": "**Fallo más grave (B3, `norm`):** la respuesta presenta como vigente un artículo derogado, aunque el fragmento que recibió trae la derogación."
+ }
+}

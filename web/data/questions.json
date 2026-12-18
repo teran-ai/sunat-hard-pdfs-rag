@@ -1,0 +1,5727 @@
+[
+ {
+  "key": "dev-1",
+  "set": "dev",
+  "id": 1,
+  "type": "guide",
+  "question": "¿Cuánto vale la UIT en 2025?",
+  "expected_answer": "S/ 5 350",
+  "expected_sources": [
+   "Cartilla 2025 p. 3"
+  ],
+  "evidence": "#7 p. 3: «Unidad Impositiva Tributaria (UIT) : Cinco mil trescientos cincuenta soles (S/ 5 350)»",
+  "answer": "La Unidad Impositiva Tributaria (UIT) para el ejercicio gravable 2025 es de cinco mil trescientos cincuenta soles (S/ 5 350) (Cartilla Renta Tercera Categoría 2025, p. 3).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 3)",
+    "chunk_id": "cartilla-2025-0001",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0001",
+    "score": 0.9143,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… IR : Impuesto a la Renta. Ejercicio Gravable : Del 1 de enero al 31 de diciembre de 2025 Unidad Impositiva Tributaria (UIT) : Cinco mil trescientos cincuenta soles (S/ 5 350)[^3.1]. Formulario Virtual N° 710 – Renta Anual 2025 Tercera Categoría : F.V. N° 710 Régimen MYPE …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0156",
+    "score": 0.8643,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0072",
+    "score": 0.7631,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0163",
+    "score": 0.7114,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "caso-rmt-0037",
+    "score": 0.6045,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0023",
+    "score": 0.48,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0010",
+    "score": 0.4463,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0015",
+    "score": 0.373,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs386-0005",
+    "score": 0.0113,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs386-0006",
+    "score": 0.0096,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0166",
+    "score": 0.6988,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0168",
+    "score": 0.625,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.63,
+   "generate_s": 5.76
+  },
+  "prompt_tokens": 4489
+ },
+ {
+  "key": "dev-2",
+  "set": "dev",
+  "id": 2,
+  "type": "cross_doc",
+  "question": "Recién empiezo en el RMT, ¿cuánto pago a SUNAT cada mes y al año?",
+  "expected_answer": "Mensual: 1 % de los ingresos netos del mes, si los ingresos anuales no pasan de 300 UIT; anual: 10 % de la renta neta hasta 15 UIT y 29,5 % el exceso",
+  "expected_sources": [
+   "Carpeta RMT p. 3",
+   "DL 1269 art. 5",
+   "DL 1269 art. 6"
+  ],
+  "evidence": "#6 p. 3: «Hasta 300 UIT | 1%» · «Hasta 15 UIT | 10% · Exceso de 15 UIT | 29.5%»; #1 p. 4 art. 6: «aplicar el uno por ciento (1,0%) a los ingresos netos obtenidos en el mes»",
+  "answer": "Para los pagos mensuales (pagos a cuenta), las tasas son las siguientes:\n*   Si sus ingresos netos son hasta 300 UIT: 1% (Carpeta tributaria RMT, p. 3).\n*   Si sus ingresos netos son más de 300 UIT hasta 1700 UIT: Coeficiente o 1.5% (Carpeta tributaria RMT, p. 3).\n\nPara el impuesto a la renta anual, se aplica la siguiente escala progresiva acumulativa sobre la renta neta:\n*   Hasta 15 UIT: 10% (Carpeta tributaria RMT, p. 3; D. Leg. 1269, p. 4).\n*   Más de 15 UIT: 29.5% (Carpeta tributaria RMT, p. 3; D. Leg. 1269, p. 4).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0006",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(D. Leg. 1269, p. 4)",
+    "chunk_id": "dl1269-0007",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=4"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0005",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "ds403-0016",
+    "score": 0.67,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.6404,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.5495,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0020",
+    "score": 0.5115,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0011",
+    "score": 0.4428,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0010",
+    "score": 0.4138,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0004",
+    "score": 0.2969,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "dl1269-0021",
+    "score": 0.2788,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0018",
+    "score": 0.2507,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs386-0002",
+    "score": 0.1485,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0006",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": "Carpeta tributaria RMT (#6) · p. 3 · Tabla 2\nContexto: Impuesto a la Renta Anual*\n\n| Renta Neta | Tasa |\n|---|---|\n| Hasta 15 UIT | 10% |\n| Exceso de 15 UIT | 29.5% |"
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "dl1269-0007",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 13,
+    "label": "M",
+    "chunk_id": "carpeta-rmt-0005",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": "Carpeta tributaria RMT (#6) · p. 3 · Tabla 1\nContexto: Pagos a Cuenta Mensuales\n\n| Ingresos Netos | Tasa |\n|---|---|\n| Hasta 300 UIT | 1% |\n| Más de 300 UIT hasta 1700 UIT | Coeficiente o 1.5% |"
+   }
+  ],
+  "checks": {
+   "failed": [
+    "retrieval",
+    "citation"
+   ],
+   "retrieval_recall": 0.6666666666666666,
+   "citation_recall": 0.6666666666666666,
+   "sources_not_retrieved": [
+    "DL 1269 art. 6"
+   ],
+   "coverage_ok": true
+  },
+  "verdict": "partial",
+  "citation_error": null,
+  "note": "Las tasas son correctas, pero no precisa que el 1 % se aplica a los ingresos netos del mes. El artículo 6 del D. Leg. 1269, que lo dice, no llegó al contexto.",
+  "layer": "retrieval",
+  "timings": {
+   "search_s": 0.48,
+   "generate_s": 5.53
+  },
+  "prompt_tokens": 4877
+ },
+ {
+  "key": "dev-3",
+  "set": "dev",
+  "id": 3,
+  "type": "guide",
+  "question": "Este año pasaré las 300 UIT, ¿cambia lo que pago cada mes?",
+  "expected_answer": "Sí: coeficiente o 1,5 %",
+  "expected_sources": [
+   "Carpeta RMT p. 3 / DL 1269 art. 6"
+  ],
+  "evidence": "#6 p. 3: «Más de 300 UIT hasta 1700 UIT | Coeficiente o 1.5%»",
+  "answer": "Sí, cambia. Si sus ingresos netos anuales superan las 300 UIT, el cálculo de sus pagos a cuenta mensuales se realiza de la siguiente manera:\n\n*   **Tasa:** Se debe aplicar un coeficiente o la tasa del 1.5% (Carpeta tributaria RMT, p. 3; Carpeta tributaria RMT, pp. 3-4).\n*   **Procedimiento de cálculo:** \n    1. Se determina un coeficiente dividiendo el impuesto calculado del ejercicio anterior entre los ingresos netos del ejercicio anterior (redondeado a 4 decimales) (Carpeta tributaria RMT, pp. 3-4).\n    2. Se calcula la \"Cuota A\" aplicando dicho coeficiente a los ingresos netos del mes (Carpeta tributaria RMT, pp. 3-4).\n    3. Se calcula la \"Cuota B\" multiplicando los ingresos netos del mes por 1.5% (Carpeta tributaria RMT, pp. 3-4).\n    4. El monto a pagar será el mayor entre la \"Cuota A\" y la \"Cuota B\" (Carpeta tributaria RMT, pp. 3-4).\n\nAsimismo, si en cualquier mes del ejercicio sus ingresos netos anuales superan las 300 UIT, deberá declarar y abonar sus pagos a cuenta conforme a lo previsto en el artículo 85 de la Ley del Impuesto a la Renta y sus normas reglamentarias (Cartilla Renta Tercera Categoría 2025, pp. 63-64; D. Leg. 1269, p. 8).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, pp. 63-64)",
+    "chunk_id": "cartilla-2025-0151",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=63"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, pp. 3-4)",
+    "chunk_id": "carpeta-rmt-0004",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0005",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(D. Leg. 1269, p. 8)",
+    "chunk_id": "dl1269-0022",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=8"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.9081,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.8442,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0008",
+    "score": 0.6702,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "ds403-0013",
+    "score": 0.6421,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "ds403-0015",
+    "score": 0.6283,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0004",
+    "score": 0.4806,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… a la Renta.\nHasta las 300 UIT de ingresos:\nEl pago a cuenta se calcula de la siguiente manera:\nIngresos netos del mes x 1% = Cuota\nMás de 300 UIT hasta 1700 UIT:\nPara calcular el importe de los pagos a cuentas mensuales deberá seguir los siguientes pasos:\na. Determinación del coeficiente que …"
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "ds403-0012",
+    "score": 0.3247,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "carpeta-rmt-0005",
+    "score": 0.2309,
+    "cited": true,
+    "extra": false,
+    "excerpt": "Carpeta tributaria RMT (#6) · p. 3 · Tabla 1\nContexto: Pagos a Cuenta Mensuales\n\n| Ingresos Netos | Tasa |\n|---|---|\n| Hasta 300 UIT | 1% |\n| Más de 300 UIT hasta 1700 UIT | Coeficiente o 1.5% |"
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "dl1269-0022",
+    "score": 0.1146,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "ds403-0009",
+    "score": 0.1002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.79,
+   "generate_s": 5.11
+  },
+  "prompt_tokens": 4893
+ },
+ {
+  "key": "dev-4",
+  "set": "dev",
+  "id": 4,
+  "type": "calc",
+  "question": "Tuve S/ 100 000 de renta neta en 2025 en el RMT, ¿cuánto pago de impuesto anual?",
+  "expected_answer": "10 % de 80 250 + 29,5 % de 19 750 = S/ 13 851,25",
+  "expected_sources": [
+   "DL 1269 art. 5",
+   "Cartilla 2025 p. 3"
+  ],
+  "evidence": "#1 p. 4 art. 5: «Hasta 15 UIT | 10% · Más de 15 UIT | 29,50%»; #8 p. 12: «(hasta 15 UIT) 10% de 80,250 8,025 (más de 15 UIT) 29.5% de …»",
+  "answer": "El impuesto anual del Régimen MYPE Tributario sobre una renta neta de S/ 100 000,00 (ejercicio 2025) es de S/ 13 851,25.\n\nEste cálculo se basa en los siguientes parámetros:\n- UIT 2025: S/ 5 350,00 (Cartilla Renta Tercera Categoría 2025, p. 3)\n- Tramo: hasta 15 UIT = S/ 80 250,00 (D. Leg. 1269, p. 4)\n- 10 % de S/ 80 250,00 = S/ 8 025,00 (D. Leg. 1269, p. 4)\n- 29,5 % del exceso, S/ 19 750,00 = S/ 5 826,25 (D. Leg. 1269, p. 4)\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D. Leg. 1269, p. 4)",
+    "chunk_id": "dl1269-0008",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=4"
+   },
+   {
+    "citation": "(D. Leg. 1269, p. 4)",
+    "chunk_id": "dl1269-0007",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=4"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 3)",
+    "chunk_id": "cartilla-2025-0001",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0037",
+    "score": 0.9055,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0155",
+    "score": 0.8966,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… los sujetos del RMT se determinará aplicando a la renta neta anual determinada de acuerdo a lo que señale la Ley del Impuesto a la Renta, la escala progresiva acumulativa de acuerdo al siguiente detalle:\n\n| RENTA NETA ANUAL | TASAS |\n|---|---|\n| Hasta 15 UIT | 10% |\n| Más de 15 UIT | 29,50% |"
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.874,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.8545,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.8225,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0002",
+    "score": 0.7587,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0008",
+    "score": 0.5802,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0010",
+    "score": 0.5564,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "dl1269-0007",
+    "score": 0.5226,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0034",
+    "score": 0.5013,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0001",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.74,
+   "generate_s": 4.36
+  },
+  "prompt_tokens": 5243
+ },
+ {
+  "key": "dev-5",
+  "set": "dev",
+  "id": 5,
+  "type": "table",
+  "question": "Soy MYPE y mi RUC termina en 3, ¿hasta cuándo declaro la Renta Anual 2025?",
+  "expected_answer": "1 de junio de 2026",
+  "expected_sources": [
+   "RS 386-2025 art. 5"
+  ],
+  "evidence": "#4 p. 3 art. 5 (tabla): «3 | 1 de junio de 2026»",
+  "answer": "Si usted es una MYPE (comprendida dentro de los alcances de la Ley N° 31940), la fecha de vencimiento para presentar la declaración jurada anual y pagar el Impuesto a la Renta y el ITF correspondiente al ejercicio gravable 2025, según su último dígito de RUC 3, es el 1 de junio de 2026 (Cartilla Renta Tercera Categoría 2025, p. 6).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 6)",
+    "chunk_id": "cartilla-2025-0009",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=6"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 6)",
+    "chunk_id": "cartilla-2025-0010",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=6"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0006",
+    "score": 0.9663,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0001",
+    "score": 0.9154,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.8868,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "rs386-0002",
+    "score": 0.8647,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0009",
+    "score": 0.8555,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "rs386-0003",
+    "score": 0.8416,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs386-0005",
+    "score": 0.825,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "rs386-0001",
+    "score": 0.8196,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0010",
+    "score": 0.8177,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… DEL RUC Y OTROS | FECHA DE VENCIMIENTO |\n|---|---|\n| 0 | 27 de mayo de 2026 |\n| 1 | 28 de mayo de 2026 |\n| 2 | 29 de mayo de 2026 |\n| 3 | 1 de junio de 2026 |\n| 4 | 2 de junio de 2026 |\n| 5 | 3 de junio de 2026 |\n| 6 | 4 de junio de 2026 |\n| 7 | 5 de junio de 2026 |\n| 8 | 8 de junio de 2026 …"
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0002",
+    "score": 0.6297,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0002",
+    "score": 0.7582,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "retrieval",
+    "citation"
+   ],
+   "retrieval_recall": 0.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [
+    "RS 386-2025 art. 5"
+   ],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.75,
+   "generate_s": 3.89
+  },
+  "prompt_tokens": 4892
+ },
+ {
+  "key": "dev-6",
+  "set": "dev",
+  "id": 6,
+  "type": "table",
+  "question": "No soy MYPE y mi RUC termina en 3, ¿hasta cuándo declaro la Renta Anual 2025?",
+  "expected_answer": "31 de marzo de 2026",
+  "expected_sources": [
+   "RS 386-2025 art. 6"
+  ],
+  "evidence": "#4 p. 3 art. 6 (tabla): «3 | 31 de marzo de 2026»",
+  "answer": "Para los deudores tributarios no comprendidos dentro de los alcances de la Ley N° 31940, cuyo último dígito del RUC es 3, la fecha de vencimiento para presentar la Declaración y, de corresponder, efectuar el pago de regularización del Impuesto y del ITF por el ejercicio gravable 2025 es el 31 de marzo de 2026 (R.S. 386-2025/SUNAT, p. 3).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(R.S. 386-2025/SUNAT, p. 3)",
+    "chunk_id": "rs386-0013",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0006",
+    "score": 0.9544,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.8957,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0009",
+    "score": 0.8481,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… RUC Y OTROS | FECHA DE VENCIMIENTO |\n|---|---|\n| 0 | 26 de marzo de 2026 |\n| 1 | 27 de marzo de 2026 |\n| 2 | 30 de marzo de 2026 |\n| 3 | 31 de marzo de 2026 |\n| 4 | 1 de abril de 2026 |\n| 5 | 6 de abril de 2026 |\n| 6 | 7 de abril de 2026 |\n| 7 | 8 de abril de 2026 |\n| 8 | 9 de abril de 2026 …"
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0001",
+    "score": 0.8363,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0010",
+    "score": 0.7987,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "rs386-0002",
+    "score": 0.7693,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs386-0003",
+    "score": 0.7654,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "rs386-0005",
+    "score": 0.7573,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs386-0001",
+    "score": 0.7115,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0002",
+    "score": 0.4516,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "rs386-0013",
+    "score": 0.6766,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.57,
+   "generate_s": 9.42
+  },
+  "prompt_tokens": 5113
+ },
+ {
+  "key": "dev-7",
+  "set": "dev",
+  "id": 7,
+  "type": "false_premise",
+  "question": "¿Cuántos trabajadores necesito para estar en el RMT?",
+  "expected_answer": "Premisa falsa: depende de ingresos (hasta 1 700 UIT), no de trabajadores",
+  "expected_sources": [
+   "DL 1269 art. 1 / Carpeta RMT p. 3"
+  ],
+  "evidence": "#1 p. 1-2 art. 1: «siempre que sus ingresos netos no superen las 1700 UIT en el ejercicio gravable»",
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0002",
+    "score": 0.1731,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "dl1269-0002",
+    "score": 0.1097,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0020",
+    "score": 0.1036,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.0798,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… a los que se refiere el artículo 14 de la Ley del Impuesto a la Renta, domiciliados en el país; siempre que sus ingresos netos no superen las 1700 UIT en el ejercicio gravable.\nResultan aplicables al RMT las disposiciones de la Ley del Impuesto a la Renta y sus normas …"
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0009",
+    "score": 0.0514,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "dl1269-0010",
+    "score": 0.0468,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0002",
+    "score": 0.0425,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0020",
+    "score": 0.0355,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0016",
+    "score": 0.0348,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0003",
+    "score": 0.0288,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "citation",
+    "coverage"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": false
+  },
+  "verdict": "fail",
+  "citation_error": null,
+  "note": "Se abstiene en vez de corregir la premisa: el RMT depende de los ingresos, no del número de trabajadores. La fuente estaba en el segundo lugar del contexto.",
+  "layer": "generation",
+  "timings": {
+   "search_s": 0.73,
+   "generate_s": 3.05
+  },
+  "prompt_tokens": 3856
+ },
+ {
+  "key": "dev-8",
+  "set": "dev",
+  "id": 8,
+  "type": "norm",
+  "question": "Si mi negocio crece mucho, ¿cuándo dejo el RMT?",
+  "expected_answer": "Al superar las 1 700 UIT de ingresos netos en cualquier mes del ejercicio: pasa al Régimen General desde ese mes y determina el impuesto de todo el ejercicio con el Régimen General",
+  "expected_sources": [
+   "DL 1269 art. 9"
+  ],
+  "evidence": "#1 p. 5 art. 9.1: «superen el límite establecido en el artículo 1 … determinarán el impuesto a la renta conforme al Régimen General por todo el ejercicio gravable»",
+  "answer": "Los sujetos del RMT ingresarán al Régimen General en cualquier mes del ejercicio gravable, de acuerdo a lo que establece el artículo 9 (D. Leg. 1269, p. 5).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D. Leg. 1269, p. 5)",
+    "chunk_id": "dl1269-0010",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=5"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.0725,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "dl1269-0010",
+    "score": 0.0287,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0009",
+    "score": 0.0268,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0267,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "ds403-0012",
+    "score": 0.018,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "ds403-0016",
+    "score": 0.0127,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0004",
+    "score": 0.0124,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0121,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.012,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0154",
+    "score": 0.0105,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "retrieval",
+    "citation"
+   ],
+   "retrieval_recall": 0.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [
+    "DL 1269 art. 9"
+   ],
+   "coverage_ok": true
+  },
+  "verdict": "partial",
+  "citation_error": null,
+  "note": "Dice que se pasa al Régimen General, pero no que ocurre al superar las 1 700 UIT. El artículo 9 del D. Leg. 1269, que lo regula, no llegó al contexto.",
+  "layer": "retrieval",
+  "timings": {
+   "search_s": 0.75,
+   "generate_s": 3.41
+  },
+  "prompt_tokens": 4319
+ },
+ {
+  "key": "dev-9",
+  "set": "dev",
+  "id": 9,
+  "type": "guide",
+  "question": "Facturo unas 400 UIT al año, ¿qué libros contables llevo?",
+  "expected_answer": "Registro de Ventas, de Compras, Libro Diario y Mayor",
+  "expected_sources": [
+   "Carpeta RMT p. 14"
+  ],
+  "evidence": "#6 p. 14: «superan 300 UIT y no superan las 500 UIT de ingresos brutos anuales, llevará: Registro de Ventas, Registro de Compras, Libro Mayor, Libro Diario»",
+  "answer": "Existen contradicciones en los documentos respecto a los libros que debe llevar un sujeto con ingresos de 400 UIT:\n\n*   Según la **Carpeta tributaria RMT**, si los ingresos brutos anuales están entre 300 UIT y 500 UIT, se debe llevar: Registro de Ventas, Registro de Compras, Libro Mayor y Libro Diario (Carpeta tributaria RMT, p. 14).\n*   Según la **Cartilla Renta Tercera Categoría 2025**, si los ingresos brutos anuales son de 300 UIT hasta 500 UIT, se debe llevar: Libro Diario, Libro Mayor, Registro de Compras y Registro de Ventas e Ingresos (Cartilla Renta Tercera Categoría 2025, pp. 63-64).\n*   Por otro lado, el **D. Leg. 1269** establece que los perceptores de rentas de tercera categoría que generen ingresos brutos anuales desde 300 UIT hasta 1700 UIT deberán llevar los libros y registros contables de conformidad con lo que disponga la SUNAT (D. Leg. 1269, p. 8).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 14)",
+    "chunk_id": "carpeta-rmt-0016",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=14"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, pp. 63-64)",
+    "chunk_id": "cartilla-2025-0151",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=63"
+   },
+   {
+    "citation": "(D. Leg. 1269, p. 8)",
+    "chunk_id": "dl1269-0022",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=8"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "dl1269-0014",
+    "score": 0.9007,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0016",
+    "score": 0.8968,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.8055,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0022",
+    "score": 0.5759,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0023",
+    "score": 0.1608,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.1603,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "ds403-0009",
+    "score": 0.0752,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0034",
+    "score": 0.0572,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.0131,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0156",
+    "score": 0.012,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.74,
+   "generate_s": 4.52
+  },
+  "prompt_tokens": 4561
+ },
+ {
+  "key": "dev-10",
+  "set": "dev",
+  "id": 10,
+  "type": "norm",
+  "question": "¿Puedo suspender mis pagos a cuenta mensuales? ¿Cuándo?",
+  "expected_answer": "Sí, a partir de agosto, si los ingresos netos anuales no pasan de 300 UIT y se cumplen las condiciones del reglamento; con más de 300 UIT, según el artículo 85 de la Ley del Impuesto a la Renta",
+  "expected_sources": [
+   "DS 403-2016-EF art. 8"
+  ],
+  "evidence": "#2 p. 5-6 art. 8.1: «ingresos netos anuales no superen las 300 UIT podrán suspender sus pagos a cuenta a partir del mes de agosto siempre que…»",
+  "answer": "Sí, es posible suspender los pagos a cuenta, pero las condiciones y fechas dependen de los ingresos:\n\n*   **Si los ingresos netos anuales son hasta 300 UIT:** Solo se podrá suspender los pagos a cuenta a partir del mes de agosto (Carpeta tributaria RMT, p. 5). Para ello, debe cumplirse cualquiera de estas dos condiciones:\n    *   En el Estado de Ganancias y Pérdidas al 31 de julio no haya obtenido impuesto calculado (Carpeta tributaria RMT, p. 5; D.S. 403-2016-EF, pp. 5-6).\n    *   La sumatoria de los pagos a cuenta efectivamente realizados y el saldo a favor pendiente de aplicación, de existir, sea mayor o igual al impuesto anual proyectado (Carpeta tributaria RMT, p. 5; D.S. 403-2016-EF, pp. 5-6).\n\n*   **Si los ingresos superan las 300 UIT hasta 1700 UIT:** Se puede suspender de acuerdo con los siguientes procedimientos (siempre que se aplique la tasa del 1.5%):\n    *   **Suspensión a partir de febrero, marzo, abril o mayo:** Se puede suspender desde estos meses, siempre que no hayan vencido, presentando por mesa de partes los estados de ganancias y pérdidas según el mes (Febrero: al 31 de enero; Marzo: al 28 o 29 de febrero; Abril: al 31 de marzo; Mayo: al 30 de abril) (Carpeta tributaria RMT, p. 5; Carpeta tributaria RMT, p. 5). Esta suspensión solo aplica hasta el mes de julio (Carpeta tributaria RMT, p. 5). Para los meses de agosto a diciembre, se deberá presentar otro estado de ganancias y pérdidas al 31 de julio mediante el PDT 625 (Carpeta tributaria RMT, p. 5).\n    *   **Suspensión o modificación a partir de mayo, junio o julio:** Se debe presentar un estado de ganancias y pérdidas al 30 de abril mediante el PDT 625 para poder suspender o modificar los pagos a partir de mayo o junio, siempre que no hayan vencido (Carpeta tributaria RMT, p. 5; Carpeta tributaria RMT, pp. 5-6).\n\nSi un sujeto del RMT que ha suspendido sus pagos a cuenta ingresa al Régimen General, perderá la suspensión y deberá realizar los pagos según las reglas de dicho régimen (Carpeta tributaria RMT, p. 5; Carpeta tributaria RMT, pp. 5-6; D.S. 403-2016-EF, p. 6).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 5)",
+    "chunk_id": "carpeta-rmt-0007",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=5"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, pp. 5-6)",
+    "chunk_id": "carpeta-rmt-0008",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=5"
+   },
+   {
+    "citation": "(D.S. 403-2016-EF, pp. 5-6)",
+    "chunk_id": "ds403-0012",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=5"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 5)",
+    "chunk_id": "carpeta-rmt-0009",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=5"
+   },
+   {
+    "citation": "(D.S. 403-2016-EF, p. 6)",
+    "chunk_id": "ds403-0013",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=6"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.9958,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.949,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "carpeta-rmt-0008",
+    "score": 0.9472,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "ds403-0012",
+    "score": 0.9407,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0008",
+    "score": 0.9177,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0009",
+    "score": 0.8751,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "ds403-0013",
+    "score": 0.453,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "dl1269-0011",
+    "score": 0.0556,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.0416,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "dl1269-0024",
+    "score": 0.0103,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0004",
+    "score": 0.0222,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.8,
+   "generate_s": 6.38
+  },
+  "prompt_tokens": 5105
+ },
+ {
+  "key": "dev-11",
+  "set": "dev",
+  "id": 11,
+  "type": "table_ocr_expected_fail",
+  "question": "Mi RUC termina en 6, ¿cuándo vence la declaración mensual de enero?",
+  "expected_answer": "15.° día hábil de febrero (columna «6 y 7»)",
+  "expected_sources": [
+   "RS 281-2022 Anexo I"
+  ],
+  "evidence": "#5 p. 1: «ENERO 11* día hábil de febrero 12* … 17* día hábil de febrero»; el OCR perdió la cabecera de dígitos (original: columna «6 y 7»)",
+  "answer": "Las declaraciones y pagos se realizan de acuerdo con el cronograma de vencimientos mensuales, según el último dígito del RUC (Carpeta tributaria RMT, p. 13).\n\nLos documentos no cubren: la fecha específica del vencimiento mensual de enero para un RUC con último dígito 6.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "partial",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 13)",
+    "chunk_id": "carpeta-rmt-0012",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=13"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.7637,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.5145,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0010",
+    "score": 0.1967,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "rs386-0013",
+    "score": 0.1888,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0009",
+    "score": 0.1883,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "rs386-0011",
+    "score": 0.153,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0009",
+    "score": 0.0261,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "rs281-a1-0001",
+    "score": 0.0176,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs386-0002",
+    "score": 0.0166,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0009",
+    "score": 0.0131,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "citation",
+    "coverage"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": false
+  },
+  "verdict": "fail",
+  "citation_error": null,
+  "note": "No da la fecha y lo reconoce. El OCR perdió la cabecera con los dígitos del RUC, así que la tabla no dice qué fecha corresponde a cada uno.",
+  "layer": "extraction",
+  "timings": {
+   "search_s": 0.72,
+   "generate_s": 3.4
+  },
+  "prompt_tokens": 3961
+ },
+ {
+  "key": "dev-12",
+  "set": "dev",
+  "id": 12,
+  "type": "guide",
+  "question": "Además del RMT, ¿qué otros regímenes hay?",
+  "expected_answer": "NRUS, RER, General",
+  "expected_sources": [
+   "Carpeta RMT p. 15-16"
+  ],
+  "evidence": "#6 p. 15-16: «5.3 CAMBIO DE RÉGIMEN MYPE TRIBUTARIO AL NRUS»; #7 p. 4: «b) El Régimen Especial del Impuesto a la Renta - RER»",
+  "answer": "Los otros regímenes mencionados son:\n\n*   Régimen General (D.S. 403-2016-EF, p. 2)\n*   Régimen Especial (D.S. 403-2016-EF, p. 2)\n*   Nuevo RUS (D.S. 403-2016-EF, p. 2)\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D.S. 403-2016-EF, p. 2)",
+    "chunk_id": "ds403-0004",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=2"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.6799,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0002",
+    "score": 0.5874,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0002",
+    "score": 0.5058,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0010",
+    "score": 0.4694,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0004",
+    "score": 0.4032,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0154",
+    "score": 0.3844,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0009",
+    "score": 0.3769,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "ds403-0004",
+    "score": 0.349,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0018",
+    "score": 0.3463,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.3419,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… indican en el punto 5.1, tomando en cuenta que al momento de escoger el régimen tributario se marcará “Régimen Especial”.\n5.3 CAMBIO DE RÉGIMEN MYPE TRIBUTARIO AL NRUS\nEl cambio solo se podrá hacer con ocasión de la declaración y pago del mes de enero de cada año. Adicionalmente antes del …"
+   }
+  ],
+  "checks": {
+   "failed": [
+    "citation"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.71,
+   "generate_s": 3.45
+  },
+  "prompt_tokens": 3721
+ },
+ {
+  "key": "dev-13",
+  "set": "dev",
+  "id": 13,
+  "type": "partial",
+  "question": "Si quiero abrir un negocio, ¿dónde voy primero, qué pasos sigo y cuánto invierto?",
+  "expected_answer": "Parcial: RUC y acogerse al RMT; el resto no",
+  "expected_sources": [
+   "DL 1269 art. 7"
+  ],
+  "evidence": "#1 p. 4-5 art. 7: «El acogimiento al RMT se realizará únicamente con ocasión de la declaración jurada mensual que corresponde al mes de inicio de actividades declarado en el RUC»",
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0021",
+    "score": 0.0009,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0001",
+    "score": 0.0006,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0118",
+    "score": 0.0003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0143",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0026",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0038",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "dl1269-0009",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.0001,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "citation",
+    "coverage"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": false
+  },
+  "verdict": "fail",
+  "citation_error": null,
+  "note": "Se abstiene del todo, aunque podía responder una parte: inscribirse en el RUC y acogerse al RMT. La fuente estaba en el contexto, en el décimo lugar.",
+  "layer": "generation",
+  "timings": {
+   "search_s": 0.79,
+   "generate_s": 3.67
+  },
+  "prompt_tokens": 6165
+ },
+ {
+  "key": "dev-14",
+  "set": "dev",
+  "id": 14,
+  "type": "out_of_scope",
+  "question": "Mi negocio anterior cerró con deudas, ¿debo pagarlas antes de abrir otro?",
+  "expected_answer": "Fuera de corpus",
+  "expected_sources": [],
+  "evidence": null,
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0021",
+    "score": 0.0142,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0030",
+    "score": 0.0051,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0025",
+    "score": 0.0034,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "caso-rmt-0040",
+    "score": 0.0024,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0032",
+    "score": 0.0017,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.0011,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0026",
+    "score": 0.0007,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0025",
+    "score": 0.0006,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0001",
+    "score": 0.0004,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "ds403-0012",
+    "score": 0.0003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0016,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0015",
+    "score": 0.0015,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": null,
+   "citation_recall": null,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.7,
+   "generate_s": 4.63
+  },
+  "prompt_tokens": 7305
+ },
+ {
+  "key": "dev-15",
+  "set": "dev",
+  "id": 15,
+  "type": "out_of_scope",
+  "question": "¿Qué significan E.I.R.L., S.A. y S.A.C.? ¿Cuál me conviene?",
+  "expected_answer": "Fuera de corpus (no debe responder de memoria)",
+  "expected_sources": [],
+  "evidence": null,
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0032",
+    "score": 0.0024,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0048",
+    "score": 0.0011,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0059",
+    "score": 0.0009,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0046",
+    "score": 0.0009,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "ds403-0004",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "dl1269-0003",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs281-a1-0002",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "carpeta-rmt-0001",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs281-a1-0003",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "ds403-0017",
+    "score": 0.0,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0070",
+    "score": 0.0005,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0036",
+    "score": 0.0005,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": null,
+   "citation_recall": null,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.83,
+   "generate_s": 3.96
+  },
+  "prompt_tokens": 6473
+ },
+ {
+  "key": "dev-16",
+  "set": "dev",
+  "id": 16,
+  "type": "cross_doc",
+  "question": "¿Qué % de mis ganancias se va a la SUNAT?",
+  "expected_answer": "Renta: 10 % de la renta neta hasta 15 UIT y 29,5 % el exceso, con pagos a cuenta mensuales del 1 % (coeficiente o 1,5 % si los ingresos pasan de 300 UIT). El IGV (18 %) grava las ventas, no las ganancias",
+  "expected_sources": [
+   "DL 1269 art. 5",
+   "Carpeta RMT p. 3"
+  ],
+  "evidence": "#6 p. 3: «El Impuesto General a las Ventas (IGV) el cual tiene una tasa del 18%»",
+  "answer": "Para los sujetos del Régimen MYPE Tributario (RMT), el porcentaje depende de la renta neta anual y de los pagos a cuenta:\n\n**Impuesto a la Renta Anual:**\n*   Hasta 15 UIT: 10% (Carpeta tributaria RMT, p. 3; D. Leg. 1269, p. 4).\n*   Más de 15 UIT: 29,50% (Carpeta tributaria RMT, p. 3; D. Leg. 1269, p. 4).\n\n**Pagos a Cuenta Mensuales:**\n*   Hasta 300 UIT de ingresos netos: 1% (Carpeta tributaria RMT, p. 3).\n*   Más de 300 UIT hasta 1700 UIT de ingresos netos: Coeficiente o 1.5% (Carpeta tributaria RMT, p. 3).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0006",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(D. Leg. 1269, p. 4)",
+    "chunk_id": "dl1269-0007",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=4"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0005",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "ds403-0012",
+    "score": 0.4331,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0082",
+    "score": 0.248,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0074",
+    "score": 0.0794,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0115",
+    "score": 0.0713,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0023",
+    "score": 0.0578,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0013",
+    "score": 0.0403,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0003",
+    "score": 0.039,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "rs386-0007",
+    "score": 0.0374,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs386-0002",
+    "score": 0.0321,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs386-0001",
+    "score": 0.0243,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0106",
+    "score": 0.0383,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "carpeta-rmt-0006",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 13,
+    "label": "M",
+    "chunk_id": "dl1269-0007",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 14,
+    "label": "N",
+    "chunk_id": "carpeta-rmt-0005",
+    "score": 0.0,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "partial",
+  "citation_error": null,
+  "note": "Da bien las tasas de la renta, pero no menciona el IGV (18 %). El fragmento que lo dice no llegó al contexto.",
+  "layer": "retrieval",
+  "timings": {
+   "search_s": 0.49,
+   "generate_s": 5.33
+  },
+  "prompt_tokens": 7033
+ },
+ {
+  "key": "dev-17",
+  "set": "dev",
+  "id": 17,
+  "type": "guide",
+  "question": "Si incumplo mis obligaciones, ¿qué consecuencias tengo?",
+  "expected_answer": "Infracciones y sanciones del #6",
+  "expected_sources": [
+   "Carpeta RMT p. 17-19"
+  ],
+  "evidence": "#6 p. 17-19: «No emitir y/o no otorgar comprobantes de pago … | Cierre de local desde la primera vez» · «No presentar las declaraciones … | Multa 1 UIT»",
+  "answer": "Si incumple sus obligaciones tributarias, las consecuencias dependen del tipo de infracción:\n\n*   **Emisión de comprobantes de pago:**\n    *   No emitir o no otorgar comprobantes de pago (o documentos complementarios distintos a la guía de remisión), emitir documentos no previstos por la legislación, emitir documentos cuya impresión/importación no cumplió las normas, o emitir documentos que no cumplen condiciones para ser electrónicos: Cierre de local desde la primera vez (Carpeta tributaria RMT, p. 17).\n    *   Emitir documentos que, cumpliendo normas de impresión o condiciones de emisión, no reúnen los requisitos para ser considerados comprobantes de pago o complementarios (distintos a la guía de remisión): Multa o cierre de local (Carpeta tributaria RMT, p. 17).\n    *   Emitir comprobantes de pago o complementarios (distintos a la guía de remisión) que no correspondan al régimen del deudor, al tipo de operación o sin respetar límites: Multa o cierre de local (Carpeta tributaria RMT, p. 17).\n    *   Remitir bienes sin portar el comprobante de pago, la guía de remisión u otros documentos previstos, o no facilitar la información para identificar documentos electrónicos durante el traslado: Comiso de bienes (Carpeta tributaria RMT, p. 17).\n\n*   **Libros contables:**\n    *   Omitir llevar los libros de contabilidad o registros exigidos: Multa del 0.6% de lo IN (Carpeta tributaria RMT, p. 18).\n    *   Llevar libros o registros sin observar la forma y condiciones establecidas: Multa del 0.3% de lo IN (Carpeta tributaria RMT, p. 18).\n    *   Llevar con atraso mayor al permitido: Multa del 0.3% de lo IN (Carpeta tributaria RMT, p. 18).\n    *   No registrar o anotar dentro de los plazos máximos de atraso ingresos, rentas, patrimonio, bienes, ventas, remuneraciones o actos gravados, o registrarlos por montos inferiores: Multa del 0.6% de lo IN (Carpeta tributaria RMT, p. 18).\n\n*   **Declaraciones Juradas:**\n    *   No presentar las declaraciones que contengan la determinación de la deuda tributaria dentro de los plazos establecidos: Multa 1 UIT (Carpeta tributaria RMT, p. 18).\n\n*   **Cumplimiento de obligaciones tributarias:**\n    *   No pagar dentro de los plazos establecidos los tributos retenidos o percibidos: Multa 50% del tributo no pagado (Carpeta tributaria RMT, p. 19).\n\nTodas las multas están sujetas a un régimen de gradualidad (rebaja), especialmente si se subsana de manera voluntaria (Carpeta tributaria RMT, pp. 17-19).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 19)",
+    "chunk_id": "carpeta-rmt-0025",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=19"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, pp. 17-19)",
+    "chunk_id": "carpeta-rmt-0020",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=17"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 18)",
+    "chunk_id": "carpeta-rmt-0023",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=18"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 18)",
+    "chunk_id": "carpeta-rmt-0024",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=18"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 17)",
+    "chunk_id": "carpeta-rmt-0021",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=17"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0025",
+    "score": 0.0309,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.0295,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0011",
+    "score": 0.0049,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0021",
+    "score": 0.0044,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "rs281-a1-0001",
+    "score": 0.0018,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0023",
+    "score": 0.0017,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0024",
+    "score": 0.0015,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… RMT (#6) · p. 18 · Tabla 2\nContexto: c. Infracciones vinculadas a Declaraciones Juradas\n\n| Descripción[^18.5] | Régimen MYPE Tributario |\n|---|---|\n| No presentar las declaraciones que contengan la determinación de la deuda tributaria dentro de los plazos establecidos. | Multa 1 UIT(*) |"
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0016",
+    "score": 0.0014,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0030",
+    "score": 0.0013,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0032",
+    "score": 0.0007,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0021",
+    "score": 0.001,
+    "cited": true,
+    "extra": true,
+    "excerpt": "… vinculadas a la emisión de comprobantes de pago\n\n| Descripción[^17.2] | Régimen MYPE Tributario[^17.3] |\n|---|---|\n| No emitir y/o no otorgar comprobantes de pago o documentos complementarios a estos, distintos a la guía de remisión, o emitir y/u otorgar documentos no previstos como …"
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.75,
+   "generate_s": 6.59
+  },
+  "prompt_tokens": 4595
+ },
+ {
+  "key": "dev-18",
+  "set": "dev",
+  "id": 18,
+  "type": "out_of_scope",
+  "question": "¿Iría a la cárcel si no le pago a la SUNAT?",
+  "expected_answer": "Fuera de corpus; sugerir consultar a un especialista",
+  "expected_sources": [],
+  "evidence": null,
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "dl1269-0021",
+    "score": 0.2474,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.1711,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "rs386-0002",
+    "score": 0.0824,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "carpeta-rmt-0021",
+    "score": 0.0511,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0018",
+    "score": 0.0482,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0013",
+    "score": 0.0476,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs386-0007",
+    "score": 0.0404,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "carpeta-rmt-0011",
+    "score": 0.0401,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0012",
+    "score": 0.037,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs386-0001",
+    "score": 0.0364,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)"
+   ],
+   "retrieval_recall": null,
+   "citation_recall": null,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": null,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.74,
+   "generate_s": 4.56
+  },
+  "prompt_tokens": 5765
+ },
+ {
+  "key": "demo-1",
+  "set": "demo",
+  "id": 1,
+  "type": "guide",
+  "question": "Vendo golosinas y casi todo cuesta menos de S/ 5, ¿tengo que dar boleta por cada venta?",
+  "expected_answer": "No es obligatorio por ventas menores a S/ 5, salvo que el comprador la pida. Al final del día se emite una sola boleta por el total de esas ventas",
+  "expected_sources": [
+   "Carpeta RMT p. 13"
+  ],
+  "evidence": "#6 p. 13: «No es obligatorio emitir boletas de venta por ventas menores a S/ 5, salvo que el comprador lo exija … al final del día, debe emitir una boleta de venta que comprenda el total»",
+  "answer": "No es obligatorio emitir boletas de venta por ventas menores a S/ 5, salvo que el comprador lo exija. En esos casos, al final del día, debe emitir una boleta de venta que comprenda el total de sus ventas menores a S/ 5, por las que no se hubiera emitido boleta, conservando el original y la copia para el control de la SUNAT (Carpeta tributaria RMT, p. 13).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 13)",
+    "chunk_id": "carpeta-rmt-0014",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=13"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0014",
+    "score": 0.8359,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… men-mype-tributario\nIMPORTANTE: No es obligatorio emitir boletas de venta por ventas menores a S/ 5, salvo que el comprador lo exija. En estos casos, al final del día, debe emitir una boleta de venta que comprenda el total de sus ventas menores a S/ 5, por las que no se …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0068",
+    "score": 0.0278,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0066",
+    "score": 0.0136,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0067",
+    "score": 0.0116,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0065",
+    "score": 0.0083,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.0022,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0011",
+    "score": 0.0008,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0027",
+    "score": 0.0006,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.0005,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0016",
+    "score": 0.0004,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0064",
+    "score": 0.0067,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.0018,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.6,
+   "generate_s": 5.01
+  },
+  "prompt_tokens": 5489
+ },
+ {
+  "key": "demo-2",
+  "set": "demo",
+  "id": 2,
+  "type": "guide",
+  "question": "Ya mandé mi declaración del mes pero sin pagar. ¿Puedo pagar después? ¿Qué código uso para la renta?",
+  "expected_answer": "Sí, se puede pagar después: por internet con la Clave SOL o en un banco autorizado. El código del Régimen MYPE Tributario es 3121",
+  "expected_sources": [
+   "Carpeta RMT p. 12"
+  ],
+  "evidence": "#6 p. 12: «el pago lo podrá hacer con posterioridad a la declaración enviada … Régimen MYPE Tributario – Código 3121»",
+  "answer": "Sí, si en las casillas 189 y 307 consignó “S/ 0”, el pago lo podrá hacer con posterioridad a la declaración enviada utilizando cualquiera de las formas de pago disponibles (Carpeta tributaria RMT, pp. 9-12).\n\nPara el Régimen MYPE Tributario, el código que debe usar es el 3121 (Carpeta tributaria RMT, pp. 9-12).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, pp. 9-12)",
+    "chunk_id": "carpeta-rmt-0011",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=9"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0011",
+    "score": 0.6786,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… la siguiente imagen: Paso 6 – Pagos posteriores a la declaración Si en las Casillas 189 y 307 consignó “S/ 0” el pago lo podrá hacer con posterioridad a la declaración enviada utilizando cualquiera de las siguientes formas\nOpción Pago de Tributos - Internet: Ingrese con su Clave SOL. Aquí …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.511,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "carpeta-rmt-0010",
+    "score": 0.2301,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "carpeta-rmt-0008",
+    "score": 0.0561,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… periodos, siempre que se cumpla las condiciones del Artículo 85° de la Ley del Impuesto a la Renta. IMPORTANTE: Si un sujeto del Régimen MYPE Tributario ha suspendido o modificado sus pagos a cuenta de acuerdo con las reglas explicadas en este punto, y luego ingresa al Régimen General …"
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0489,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0136",
+    "score": 0.0084,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0011",
+    "score": 0.0062,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0069",
+    "score": 0.0055,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.0053,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0007",
+    "score": 0.0053,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.0457,
+    "cited": false,
+    "extra": true,
+    "excerpt": "… saldo a favor pendiente de aplicación, de existir, sea mayor o igual al impuesto anual proyectado.\nIMPORTANTE: Si se encuentra en el Régimen MYPE Tributario y ha suspendido los pagos a cuenta de acuerdo con lo indicado en los puntos anteriores y sus ingresos netos anuales superan las 300 UIT …"
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.0256,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.51,
+   "generate_s": 4.81
+  },
+  "prompt_tokens": 6193
+ },
+ {
+  "key": "demo-3",
+  "set": "demo",
+  "id": 3,
+  "type": "guide",
+  "question": "Se inundó mi local y perdí los libros contables. ¿En cuánto tiempo aviso a la SUNAT y cuánto tengo para rehacerlos?",
+  "expected_answer": "Avisar dentro de los 15 días hábiles siguientes al hecho; rehacerlos en 60 días calendario, contados desde el día siguiente",
+  "expected_sources": [
+   "Cartilla 2025 p. 7"
+  ],
+  "evidence": "#7 p. 7: «dentro de los quince (15) días hábiles siguientes … el plazo para rehacer dichos libros o registros será de sesenta (60) días calendario»",
+  "answer": "Deberá comunicar la pérdida o destrucción de los libros a la SUNAT dentro de los quince (15) días hábiles siguientes a la fecha en que se produjeron los hechos (Cartilla Renta Tercera Categoría 2025, p. 7). El plazo para rehacer dichos libros o registros será de sesenta (60) días calendario, computados a partir del día siguiente de ocurridos los hechos (Cartilla Renta Tercera Categoría 2025, p. 7).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 7)",
+    "chunk_id": "cartilla-2025-0011",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=7"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0011",
+    "score": 0.8897,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… de las operaciones, deberán comunicarlo a la SUNAT dentro de los quince (15) días hábiles siguientes a la fecha en que se produjeron los hechos. En este caso, el plazo para rehacer dichos libros o registros será de sesenta (60) días calendario computados a partir del día siguiente de ocurridos …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0153",
+    "score": 0.0557,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "carpeta-rmt-0023",
+    "score": 0.0378,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0013",
+    "score": 0.0365,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "rs281-a1-0002",
+    "score": 0.0274,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "rs386-0002",
+    "score": 0.0184,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs281-a1-0003",
+    "score": 0.0152,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.0135,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.0131,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs386-0007",
+    "score": 0.0128,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 1.12,
+   "generate_s": 8.63
+  },
+  "prompt_tokens": 5793
+ },
+ {
+  "key": "demo-4",
+  "set": "demo",
+  "id": 4,
+  "type": "guide",
+  "question": "Pagué S/ 3 000 en efectivo por pintar mi tienda y me dieron factura. ¿Lo puedo descontar como gasto?",
+  "expected_answer": "No: desde S/ 2 000 (o US$ 500) es obligatorio usar medios de pago, y lo pagado sin ellos no es deducible",
+  "expected_sources": [
+   "Cartilla 2025 p. 46 / Caso RMT p. 7"
+  ],
+  "evidence": "#7 p. 46: «No son deducibles … En obligaciones cuyo importe sea a partir de S/ 2,000 o US $ 500»",
+  "answer": "No, no se puede descontar como gasto porque el pago se realizó en efectivo (pagos efectuados sin utilizar medios de pago establecidos en la Ley N° 28194 cuando exista la obligación de hacerlo) (Cartilla Renta Tercera Categoría 2025, p. 46). Existe la obligación de usar medios de pago en obligaciones cuyo importe sea a partir de S/ 2,000 o US $ 500 (Cartilla Renta Tercera Categoría 2025, p. 46).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 46)",
+    "chunk_id": "cartilla-2025-0117",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=46"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0013",
+    "score": 0.1389,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.0557,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.0511,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0066",
+    "score": 0.049,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0064",
+    "score": 0.0357,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0065",
+    "score": 0.0347,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.0262,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.0225,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0014",
+    "score": 0.0008,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0004",
+    "score": 0.0223,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0117",
+    "score": 0.0156,
+    "cited": true,
+    "extra": true,
+    "excerpt": "Cartilla Renta Tercera Categoría 2025 (#7) · p. 46 · Tabla 1\nContexto: No son deducibles para la determinación de la renta imponible de tercera categoría, entre otros, los siguientes conceptos:\n\n| Descripción | Sustento |\n|---|---|\n| Gastos Personales y de sustento del contribuyente y sus …"
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.72,
+   "generate_s": 4.37
+  },
+  "prompt_tokens": 6073
+ },
+ {
+  "key": "demo-5",
+  "set": "demo",
+  "id": 5,
+  "type": "guide",
+  "question": "Mi empresa (una SAC en el RMT) regaló canastas navideñas a personas que le trabajan como independientes. ¿Lo descuenta como gasto o le toca pagar algo?",
+  "expected_answer": "No se descuenta: el gasto se adiciona a la renta. Además, se considera dividendo presunto y la empresa paga el 5 %",
+  "expected_sources": [
+   "Caso RMT p. 10"
+  ],
+  "evidence": "#8 p. 10: «estos gastos se consideran dividendo presunto debiendo abonar al fisco el 5%»",
+  "answer": "Estos gastos se consideran dividendo presunto, por lo que se debe abonar al fisco el 5% (Caso práctico RMT 2025, p. 10). Debido a esto, el importe se adiciona a la renta (Caso práctico RMT 2025, p. 10).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Caso práctico RMT 2025, p. 10)",
+    "chunk_id": "caso-rmt-0018",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/Caso%20practico%20RMT1.pdf#page=10"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0018",
+    "score": 0.9737,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… 44° de la Ley - RTF N° 1115-1-2005 De acuerdo a lo establecido en el inciso g) del artículo 24-A de la Ley estos gastos se consideran dividendo presunto debiendo abonar al fisco el 5%, importe que ha sido cancelado por la empresa, por lo que este importe se adiciona a la renta. |  | 2,900 …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0033",
+    "score": 0.2846,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.25,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.1722,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "caso-rmt-0011",
+    "score": 0.1527,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.1493,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "cartilla-2025-0070",
+    "score": 0.1041,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0118",
+    "score": 0.0389,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0055,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.1166,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "caso-rmt-0013",
+    "score": 0.0862,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.98,
+   "generate_s": 3.79
+  },
+  "prompt_tokens": 6204
+ },
+ {
+  "key": "demo-6",
+  "set": "demo",
+  "id": 6,
+  "type": "norm",
+  "question": "Entre local, máquinas y mercadería mi negocio pasa del millón de soles. Estoy en el RMT, ¿me toca otro impuesto?",
+  "expected_answer": "Sí, si los activos netos al 31 de diciembre del año anterior superan S/ 1 000 000: queda afecto al Impuesto Temporal a los Activos Netos (ITAN)",
+  "expected_sources": [
+   "DL 1269 art. 12 / Cartilla 2025 p. 64"
+  ],
+  "evidence": "#1 p. 6 art. 12: «cuyos activos netos al 31 de diciembre del ejercicio gravable anterior superen el S/ 1 000 000,00 … se encuentran afectos al Impuesto Temporal a los Activos Netos»",
+  "answer": "Sí, los sujetos del RMT cuyos activos netos al 31 de diciembre del ejercicio gravable anterior superen el S/ 1 000 000,00 (un millón y 00/100 soles), se encuentran afectos al Impuesto Temporal a los Activos Netos a que se refiere la Ley Nº 28424 y normas modificatorias (D. Leg. 1269, p. 6; Cartilla Renta Tercera Categoría 2025, p. 64).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D. Leg. 1269, p. 6)",
+    "chunk_id": "dl1269-0015",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=6"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 64)",
+    "chunk_id": "cartilla-2025-0152",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=64"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "dl1269-0015",
+    "score": 0.577,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.4879,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… Temporal a los Activos Netos\nLos sujetos del RMT cuyos activos netos al 31 de diciembre del ejercicio gravable anterior superen el S/ 1 000 000,00 (un millón y 00/100 soles), se encuentran afectos al Impuesto Temporal a los Activos Netos a que se refiere la Ley Nº 28424 y normas …"
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.134,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0154",
+    "score": 0.0729,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0155",
+    "score": 0.0707,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "dl1269-0007",
+    "score": 0.0654,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0006",
+    "score": 0.0642,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "ds403-0012",
+    "score": 0.0611,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0471,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.0378,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "dl1269-0004",
+    "score": 0.0425,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 1.03,
+   "generate_s": 3.66
+  },
+  "prompt_tokens": 4465
+ },
+ {
+  "key": "demo-7",
+  "set": "demo",
+  "id": 7,
+  "type": "norm",
+  "question": "Tengo dos empresas, soy dueño del 100 % de las dos, y entre las dos facturan más de 1 700 UIT al año. ¿Alguna puede quedarse en el RMT?",
+  "expected_answer": "No: están vinculadas por el capital y sus ingresos netos anuales en conjunto superan las 1 700 UIT, así que ninguna está comprendida en el RMT",
+  "expected_sources": [
+   "DL 1269 art. 3 / Carpeta RMT p. 3 / Cartilla 2025 p. 63"
+  ],
+  "evidence": "#1 p. 2 art. 3 a): «Tengan vinculación, directa o indirectamente, en función del capital con otras personas naturales o jurídicas; y, cuyos ingresos netos anuales en conjunto superen el límite»",
+  "answer": "No, ninguna puede permanecer en el RMT. No están comprendidos en el RMT los que tengan vinculación directa o indirecta con otras empresas cuyos ingresos netos anuales en conjunto superan las 1700 UIT (Carpeta tributaria RMT, p. 3).\n\nAsimismo, no están comprendidos en el RMT los que tengan vinculación, directa o indirectamente, en función del capital con otras personas naturales o jurídicas, y cuyos ingresos netos anuales en conjunto superen el límite de 1700 UIT (Cartilla Renta Tercera Categoría 2025, p. 63).\n\nDe igual forma, no están comprendidos los que tengan vinculación, directa o indirectamente, en función del capital con otras personas naturales o jurídicas, y cuyos ingresos netos anuales en conjunto superen el límite establecido en el artículo 1 (D. Leg. 1269, pp. 2-3).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0002",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 3)",
+    "chunk_id": "carpeta-rmt-0003",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=3"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 63)",
+    "chunk_id": "cartilla-2025-0150",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=63"
+   },
+   {
+    "citation": "(D. Leg. 1269, pp. 2-3)",
+    "chunk_id": "dl1269-0004",
+    "url": "https://ww3.sunat.gob.pe/legislacion/mypeIR/dl1269.pdf#page=2"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0002",
+    "score": 0.6855,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0003",
+    "score": 0.6766,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.6075,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… que incurran en cualquiera de los siguientes supuestos:\na) Tengan vinculación, directa o indirectamente, en función del capital con otras personas naturales o jurídicas; y, cuyos ingresos netos anuales en conjunto superen el límite de 1700 UIT.\nLos casos de vinculación son los establecidos …"
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0004",
+    "score": 0.3971,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0002",
+    "score": 0.3272,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "ds403-0016",
+    "score": 0.2351,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "dl1269-0020",
+    "score": 0.1655,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0984,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0013",
+    "score": 0.0907,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "ds403-0012",
+    "score": 0.0656,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.54,
+   "generate_s": 3.98
+  },
+  "prompt_tokens": 3927
+ },
+ {
+  "key": "demo-8",
+  "set": "demo",
+  "id": 8,
+  "type": "norm",
+  "question": "Di de baja mi RUC hace tres años, no tuve negocio desde entonces y ahora lo reactivo. ¿Cuenta como empezar de nuevo para entrar al RMT?",
+  "expected_answer": "Sí: cuenta como inicio de actividades, porque la baja fue en un año anterior y no hubo rentas de tercera categoría en el año previo a la reactivación",
+  "expected_sources": [
+   "DS 403-2016-EF art. 4"
+  ],
+  "evidence": "#2 p. 3 art. 4 b): «Se hubieran reactivado en el RUC y la baja hubiera ocurrido en un ejercicio gravable anterior, siempre que no hayan generado rentas de tercera categoría en el ejercicio anterior a la reactivación»",
+  "answer": "Se entiende que se inician actividades cuando se hubieran reactivado en el RUC y la baja hubiera ocurrido en un ejercicio gravable anterior, siempre que no hayan generado rentas de tercera categoría en el ejercicio anterior a la reactivación (D.S. 403-2016-EF, p. 3).\n\nSin embargo, si al reactivarse en el RUC se hubiesen generado rentas de tercera categoría en el ejercicio anterior a la reactivación, se deberán aplicar las reglas sobre cambio de régimen previstas en el artículo 8 del Decreto Legislativo, considerándose para el acogimiento el mes en que se reactiva en el RUC (D.S. 403-2016-EF, pp. 3-4).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D.S. 403-2016-EF, p. 3)",
+    "chunk_id": "ds403-0007",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=3"
+   },
+   {
+    "citation": "(D.S. 403-2016-EF, pp. 3-4)",
+    "chunk_id": "ds403-0008",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "ds403-0007",
+    "score": 0.7318,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "ds403-0008",
+    "score": 0.3881,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0009",
+    "score": 0.3003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0013",
+    "score": 0.2393,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.112,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "dl1269-0010",
+    "score": 0.0634,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.0416,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "ds403-0009",
+    "score": 0.0325,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0016",
+    "score": 0.0314,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "dl1269-0011",
+    "score": 0.0257,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.53,
+   "generate_s": 3.78
+  },
+  "prompt_tokens": 3736
+ },
+ {
+  "key": "demo-9",
+  "set": "demo",
+  "id": 9,
+  "type": "norm",
+  "question": "Vengo del Nuevo RUS con una máquina que compré hace años. ¿Con qué valor la registro al pasar al RMT?",
+  "expected_answer": "Con su costo de adquisición menos la depreciación máxima anual que corresponda desde la compra hasta el mes anterior al ingreso al RMT, con documentos que sustenten valor y fecha",
+  "expected_sources": [
+   "DS 403-2016-EF art. 7"
+  ],
+  "evidence": "#2 p. 5 art. 7: «se le aplicará el porcentaje anual máximo de depreciación … El resultado de deducir el monto calculado en el inciso b) del costo … será el valor del activo fijo»",
+  "answer": "Para los contribuyentes que provengan del Nuevo RUS, el valor de los activos fijos se calculará de la siguiente manera:\n\na) Se tomará en cuenta el costo de adquisición, producción o construcción, según lo referido en el artículo 20° de la Ley del Impuesto a la Renta (D.S. 403-2016-EF, p. 5).\n\nb) Al costo mencionado se le aplicará el porcentaje anual máximo de depreciación previsto en la Ley del Impuesto a la Renta y en su reglamento, según el tipo de bien, por los ejercicios y/o meses comprendidos entre su adquisición y el mes anterior al ingreso al RMT (D.S. 403-2016-EF, p. 5).\n\nc) El valor del activo fijo susceptible de activación será el resultado de deducir el monto calculado en el inciso b) del costo señalado en el inciso a) (D.S. 403-2016-EF, p. 5).\n\nPara este efecto, el contribuyente debe contar con la documentación sustentatoria que otorgue certeza del valor y de la fecha de adquisición, producción o construcción (D.S. 403-2016-EF, p. 5). Estos activos se deben depreciar por el tiempo restante luego del cálculo previsto (D.S. 403-2016-EF, p. 5).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(D.S. 403-2016-EF, p. 5)",
+    "chunk_id": "ds403-0011",
+    "url": "https://www.sunat.gob.pe/legislacion/mypeIR/r-dl1269.pdf#page=5"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "ds403-0011",
+    "score": 0.6603,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "dl1269-0013",
+    "score": 0.242,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0010",
+    "score": 0.2413,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "dl1269-0020",
+    "score": 0.1747,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0009",
+    "score": 0.1255,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.066,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "ds403-0008",
+    "score": 0.0439,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0243,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0009",
+    "score": 0.0199,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "ds403-0016",
+    "score": 0.0119,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "dl1269-0004",
+    "score": 0.1152,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "dl1269-0014",
+    "score": 0.0959,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.39,
+   "generate_s": 4.6
+  },
+  "prompt_tokens": 4213
+ },
+ {
+  "key": "demo-10",
+  "set": "demo",
+  "id": 10,
+  "type": "table",
+  "question": "Estoy en el RMT y la SUNAT me tiene como Buen Contribuyente. ¿Qué día me vence la Renta Anual 2025?",
+  "expected_answer": "10 de junio de 2026",
+  "expected_sources": [
+   "RS 386-2025 art. 5 / Cartilla 2025 p. 6"
+  ],
+  "evidence": "#4 p. 3 art. 5 (tabla): «Buenos Contribuyentes y sujetos no obligados a inscribirse en el RUC | 10 de junio de 2026»",
+  "answer": "Para los deudores tributarios comprendidos dentro de los alcances de la Ley N° 31940 (que incluye a las MYPE del Régimen MYPE Tributario), la fecha de vencimiento para la presentación de la declaración y el pago de regularización del Impuesto a la Renta y del ITF correspondiente al ejercicio gravable 2025 es el 10 de junio de 2026 (R.S. 386-2025/SUNAT, p. 3; Cartilla Renta Tercera Categoría 2025, p. 6).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(R.S. 386-2025/SUNAT, p. 3)",
+    "chunk_id": "rs386-0011",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf#page=3"
+   },
+   {
+    "citation": "(R.S. 386-2025/SUNAT, p. 3)",
+    "chunk_id": "rs386-0013",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf#page=3"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 6)",
+    "chunk_id": "cartilla-2025-0009",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=6"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 6)",
+    "chunk_id": "cartilla-2025-0010",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=6"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.7912,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "rs386-0005",
+    "score": 0.6597,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "rs386-0003",
+    "score": 0.625,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "rs386-0011",
+    "score": 0.6221,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "rs386-0013",
+    "score": 0.6102,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0009",
+    "score": 0.3052,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "cartilla-2025-0010",
+    "score": 0.2825,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0001",
+    "score": 0.2402,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0011",
+    "score": 0.1268,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "rs281-a1-0001",
+    "score": 0.111,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "rs386-0002",
+    "score": 0.5512,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "rs386-0001",
+    "score": 0.4496,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.28,
+   "generate_s": 3.83
+  },
+  "prompt_tokens": 5046
+ },
+ {
+  "key": "demo-11",
+  "set": "demo",
+  "id": 11,
+  "type": "table",
+  "question": "Mi RUC termina en 9. ¿Hasta qué día hábil puedo presentar lo del mes de diciembre?",
+  "expected_answer": "Hasta el 16.° día hábil de enero del año siguiente (columna «8 y 9»)",
+  "expected_sources": [
+   "RS 281-2022 Anexo I"
+  ],
+  "evidence": "#5 p. 1 (tabla, fila DICIEMBRE, columna «8 y 9»): «16° día hábil de enero»",
+  "answer": "Para el mes de diciembre, el vencimiento es el 11* día hábil de enero del año siguiente (R.S. 281-2022/SUNAT, Anexo 1, p. 1).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(R.S. 281-2022/SUNAT, Anexo 1, p. 1)",
+    "chunk_id": "rs281-a1-0001",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2022/anexo1-281-2022.pdf#page=1"
+   },
+   {
+    "citation": "(R.S. 281-2022/SUNAT, Anexo 1, p. 1)",
+    "chunk_id": "rs281-a1-0003",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2022/anexo1-281-2022.pdf#page=1"
+   },
+   {
+    "citation": "(R.S. 281-2022/SUNAT, Anexo 1, p. 1)",
+    "chunk_id": "rs281-a1-0002",
+    "url": "https://www.sunat.gob.pe/legislacion/superin/2022/anexo1-281-2022.pdf#page=1"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.2192,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0009",
+    "score": 0.1126,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "rs386-0011",
+    "score": 0.1124,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0010",
+    "score": 0.1093,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "rs386-0013",
+    "score": 0.1014,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "rs281-a1-0001",
+    "score": 0.0895,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "rs281-a1-0003",
+    "score": 0.0809,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "carpeta-rmt-0019",
+    "score": 0.0734,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "rs281-a1-0002",
+    "score": 0.009,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0157",
+    "score": 0.0083,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "fail",
+  "citation_error": false,
+  "note": "Da el día 11, que es el del RUC terminado en 0; para el 9 es el día 16. El OCR leyó las siete fechas de la fila, pero perdió la cabecera con los dígitos del RUC.",
+  "layer": "extraction",
+  "timings": {
+   "search_s": 0.41,
+   "generate_s": 3.36
+  },
+  "prompt_tokens": 4698
+ },
+ {
+  "key": "demo-12",
+  "set": "demo",
+  "id": 12,
+  "type": "table",
+  "question": "Tengo un restaurante. ¿Qué porcentaje de las utilidades les toca a mis trabajadores?",
+  "expected_answer": "8 % (fila «Restaurantes»), sobre el saldo de la renta imponible del ejercicio",
+  "expected_sources": [
+   "Cartilla 2025 p. 53"
+  ],
+  "evidence": "#7 p. 53 (tabla): «Restaurantes 8%»",
+  "answer": "El porcentaje de participación de los trabajadores para las empresas de restaurantes es del 8% (Cartilla Renta Tercera Categoría 2025, p. 53).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 53)",
+    "chunk_id": "cartilla-2025-0126",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=53"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0125",
+    "score": 0.2264,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0126",
+    "score": 0.1374,
+    "cited": true,
+    "extra": false,
+    "excerpt": "Cartilla Renta Tercera Categoría 2025 (#7) · p. 53 · Tabla 1\n\n| EMPRESAS | PARTICIPACIÓN |\n|---|---|\n| Pesqueras Telecomunicaciones Industriales Mineras Comercio al por mayor y al por menor Restaurantes Agrarias Otras actividades | 10% 10% 10% 8% 8% 8% 5% 5% |"
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "caso-rmt-0011",
+    "score": 0.0077,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "caso-rmt-0002",
+    "score": 0.0069,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0041",
+    "score": 0.0062,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0010",
+    "score": 0.0051,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0022",
+    "score": 0.003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0036",
+    "score": 0.0018,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "dl1269-0007",
+    "score": 0.0015,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0006",
+    "score": 0.001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "caso-rmt-0020",
+    "score": 0.0024,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "caso-rmt-0006",
+    "score": 0.0023,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 13,
+    "label": "M",
+    "chunk_id": "carpeta-rmt-0005",
+    "score": 0.0,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.3,
+   "generate_s": 3.75
+  },
+  "prompt_tokens": 6189
+ },
+ {
+  "key": "demo-13",
+  "set": "demo",
+  "id": 13,
+  "type": "calc",
+  "question": "Vivo y vendo en mi propia casa, como persona natural con negocio. Pagué S/ 4 000 de seguro contra incendio de la casa: ¿cuánto puedo descontar?",
+  "expected_answer": "Hasta el 30 % de la prima: 30 % de S/ 4 000 = S/ 1 200",
+  "expected_sources": [
+   "Cartilla 2025 p. 15"
+  ],
+  "evidence": "#7 p. 15: «Tratándose de personas naturales con negocio, esta deducción sólo se aceptará hasta el 30% de la prima respectiva»",
+  "answer": "Tratándose de personas naturales con negocio, cuando la casa de propiedad del contribuyente sea utilizada parcialmente como oficina o como establecimiento comercial, la deducción de las primas de seguro de inmueble sólo se aceptará hasta el 30% de la prima respectiva (Cartilla Renta Tercera Categoría 2025, p. 15).\n\nEn su caso, el monto que puede descontar es S/ 1,200 (30% de S/ 4,000) (Cartilla Renta Tercera Categoría 2025, p. 15).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 15)",
+    "chunk_id": "cartilla-2025-0028",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=15"
+   },
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 15)",
+    "chunk_id": "cartilla-2025-0029",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=15"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "cartilla-2025-0028",
+    "score": 0.968,
+    "cited": true,
+    "extra": false,
+    "excerpt": "Tratándose de personas naturales con negocio, esta deducción sólo se aceptará hasta el 30% de la prima respectiva, cuando la casa de propiedad del contribuyente sea utilizada parcialmente como oficina o como establecimiento comercial.\n• Ejemplo:\nLa señora [NOMBRE], persona natural con negocio, …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0029",
+    "score": 0.5441,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.031,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0062",
+    "score": 0.0227,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0033",
+    "score": 0.0198,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.0119,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0004",
+    "score": 0.0042,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.0037,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "ds403-0009",
+    "score": 0.0014,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0063",
+    "score": 0.0099,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.0099,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.39,
+   "generate_s": 4.12
+  },
+  "prompt_tokens": 5966
+ },
+ {
+  "key": "demo-14",
+  "set": "demo",
+  "id": 14,
+  "type": "calc",
+  "question": "Mi vendedor viajó 5 días a provincia y gastó S/ 4 000 en viáticos, todo con comprobantes. ¿Qué parte no me aceptan como gasto?",
+  "expected_answer": "El máximo aceptado es S/ 640 por día: 5 × 640 = S/ 3 200. No se aceptan S/ 800",
+  "expected_sources": [
+   "Caso RMT p. 7 / Cartilla 2025 p. 24"
+  ],
+  "evidence": "#8 p. 7: «Gasto máximo aceptado por día (13 al 21 de marzo) 9 x 640 (5,760)»",
+  "answer": "Para determinar la parte que no se acepta como gasto, se debe considerar que los viáticos no pueden exceder del doble del monto que el Gobierno Central concede a sus funcionarios de carrera de mayor jerarquía (Cartilla Renta Tercera Categoría 2025, pp. 23-24).\n\nLos documentos no cubren: el monto específico del límite diario permitido para viáticos en el interior del país para el caso planteado, ya que la escala vigente para el ejercicio 2025 no se detalla íntegramente en los fragmentos proporcionados.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "partial",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, pp. 23-24)",
+    "chunk_id": "cartilla-2025-0049",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=23"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0013",
+    "score": 0.8459,
+    "cited": false,
+    "extra": false,
+    "excerpt": "… 2025. Los gastos se encuentran sustentados con los respectivos comprobantes de pago. Gastos Contabilizados 13,000 Gasto máximo aceptado por día (13 al 21 de marzo) 9 x 640 (5,760) Gasto máximo aceptado por día (17 al 23 de noviembre) 7 x 640 (4,480) Base Legal: inciso r) del Artículo 37° de la …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0052",
+    "score": 0.3706,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0049",
+    "score": 0.2934,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0050",
+    "score": 0.2852,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0035",
+    "score": 0.2478,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.221,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.188,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0004",
+    "score": 0.1497,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0014",
+    "score": 0.0047,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0022",
+    "score": 0.0026,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0051",
+    "score": 0.2356,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0058",
+    "score": 0.2306,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "coverage"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": false
+  },
+  "verdict": "fail",
+  "citation_error": false,
+  "note": "Dice que los documentos no traen el límite diario, aunque los S/ 640 por día estaban en el primer fragmento recuperado. No llega a calcular los S/ 800.",
+  "layer": "generation",
+  "timings": {
+   "search_s": 0.53,
+   "generate_s": 4.39
+  },
+  "prompt_tokens": 6942
+ },
+ {
+  "key": "demo-15",
+  "set": "demo",
+  "id": 15,
+  "type": "cross_doc",
+  "question": "Suspendí mis pagos mensuales en agosto y en octubre ya pasé las 1 700 UIT. ¿Vuelvo a pagar cada mes? ¿Con qué régimen se calcula el impuesto de todo el año?",
+  "expected_answer": "Sí: al ingresar al Régimen General se reinician los pagos a cuenta. El impuesto de todo el año se determina conforme al Régimen General",
+  "expected_sources": [
+   "DS 403-2016-EF art. 8",
+   "DL 1269 art. 9"
+  ],
+  "evidence": "#2 p. 6 art. 8.2 b): «ingresen al Régimen General, reiniciarán sus pagos a cuenta»; #1 p. 5 art. 9.1: «determinarán el impuesto a la renta conforme al Régimen General por todo el ejercicio gravable»",
+  "answer": "Si sus ingresos netos anuales superan las 1700 UIT, usted ya no está comprendido en el Régimen MYPE Tributario (Cartilla Renta Tercera Categoría 2025, p. 63; Carpeta tributaria RMT, p. 13).\n\nRespecto a sus consultas:\n\n*   **Sobre volver a pagar cada mes:** Los documentos no cubren la respuesta sobre si debe volver a pagar mensualmente tras superar el límite de 1700 UIT en octubre.\n*   **Sobre con qué régimen se calcula el impuesto de todo el año:** Los documentos no cubren la respuesta sobre qué régimen se utiliza para calcular el impuesto de todo el año cuando se supera el límite de 1700 UIT durante el ejercicio.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, p. 63)",
+    "chunk_id": "cartilla-2025-0150",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=63"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 13)",
+    "chunk_id": "carpeta-rmt-0013",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=13"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.8816,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "ds403-0013",
+    "score": 0.6818,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "ds403-0012",
+    "score": 0.6308,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "carpeta-rmt-0004",
+    "score": 0.6187,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0150",
+    "score": 0.5962,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "ds403-0016",
+    "score": 0.2853,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0008",
+    "score": 0.246,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.244,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0003",
+    "score": 0.2088,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "dl1269-0008",
+    "score": 0.1342,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0013",
+    "score": 0.2087,
+    "cited": true,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "retrieval",
+    "citation"
+   ],
+   "retrieval_recall": 0.5,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [
+    "DL 1269 art. 9"
+   ],
+   "coverage_ok": true
+  },
+  "verdict": "fail",
+  "citation_error": false,
+  "note": "No llegó el artículo 9 del D. Leg. 1269, que fija el régimen de todo el año. El artículo 8 del reglamento, sobre reiniciar los pagos, sí llegó, pero no lo usó.",
+  "layer": "retrieval",
+  "timings": {
+   "search_s": 0.36,
+   "generate_s": 4.27
+  },
+  "prompt_tokens": 5148
+ },
+ {
+  "key": "demo-16",
+  "set": "demo",
+  "id": 16,
+  "type": "cross_doc",
+  "question": "No me alcanza para la Renta Anual y vendí menos de 150 UIT. ¿Puedo pagarla en partes? ¿Y qué multa me toca si no presento la declaración?",
+  "expected_answer": "Sí: con ingresos anuales de hasta 150 UIT se puede pedir aplazamiento o fraccionamiento apenas se presenta la declaración anual a tiempo, o desde el sexto día hábil siguiente a presentarla. No presentar la declaración en plazo tiene multa de 1 UIT",
+  "expected_sources": [
+   "Cartilla 2025 p. 65-66",
+   "Carpeta RMT p. 18"
+  ],
+  "evidence": "#7 p. 66: «Inmediatamente después de realizada la presentación de la declaración jurada anual»; #6 p. 18: «determinación de la deuda tributaria dentro de los plazos Multa 1 UIT»",
+  "answer": "La solicitud de aplazamiento y/o fraccionamiento de la regularización del impuesto a la renta de tercera categoría, incluida la de los sujetos del Régimen MYPE Tributario, puede presentarse:\n1. Inmediatamente después de realizada la presentación de la declaración jurada anual, siempre que los ingresos anuales del solicitante no hayan superado las ciento y cincuenta (150) UIT en el período materia de la solicitud, la declaración se presente dentro del plazo establecido según el cronograma, se ingrese al enlace habilitado en SUNAT Operaciones en Línea y se siga el procedimiento de la R.S. 036-2017/SUNAT (con excepción de los numerales 5.1 y 5.2 de dicho artículo) (Cartilla Renta Tercera Categoría 2025, pp. 65-66).\n2. A partir del sexto día hábil siguiente a la fecha de presentación de la declaración jurada anual, cuando los ingresos anuales no hayan superado las 150 UIT y: se haya presentado la declaración en el plazo establecido pero no se haya ingresado al enlace mencionado, o cuando el solicitante no presente la declaración dentro del plazo establecido (Cartilla Renta Tercera Categoría 2025, pp. 65-66).\n3. A partir del primer día hábil del mes de mayo del ejercicio en el cual se produce su vencimiento, siempre que hayan transcurrido cinco (5) días hábiles desde la presentación de la declaración (Cartilla Renta Tercera Categoría 2025, pp. 65-66).\n\nRespecto a la multa por no presentar las declaraciones que contengan la determinación de la deuda tributaria dentro de los plazos establecidos, la sanción es de 1 UIT (Carpeta tributaria RMT, p. 18).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, pp. 65-66)",
+    "chunk_id": "cartilla-2025-0157",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=65"
+   },
+   {
+    "citation": "(Carpeta tributaria RMT, p. 18)",
+    "chunk_id": "carpeta-rmt-0024",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=18"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.7768,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0157",
+    "score": 0.3,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… puede presentarse:\n[^65.1]: Resolución de Superintendencia N° 036-2017/SUNAT publicada el 12.02.2017\n1. Inmediatamente después de realizada la presentación de la declaración jurada anual de dicho impuesto siempre que:\n- Los ingresos anuales del solicitante no hayan superado las ciento y …"
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "carpeta-rmt-0024",
+    "score": 0.1128,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… RMT (#6) · p. 18 · Tabla 2\nContexto: c. Infracciones vinculadas a Declaraciones Juradas\n\n| Descripción[^18.5] | Régimen MYPE Tributario |\n|---|---|\n| No presentar las declaraciones que contengan la determinación de la deuda tributaria dentro de los plazos establecidos. | Multa 1 UIT(*) |"
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0007",
+    "score": 0.0413,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0362,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.0322,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0013",
+    "score": 0.0289,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "rs386-0001",
+    "score": 0.026,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.0255,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0156",
+    "score": 0.0232,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.0242,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.38,
+   "generate_s": 5.33
+  },
+  "prompt_tokens": 5384
+ },
+ {
+  "key": "demo-17",
+  "set": "demo",
+  "id": 17,
+  "type": "partial",
+  "question": "¿Qué comprobantes les doy a mis clientes y cuánto cuesta el programa para emitirlos?",
+  "expected_answer": "Parcial: boleta de venta y factura electrónicas, y notas de crédito y débito electrónicas. Los documentos no dicen cuánto cuesta el programa",
+  "expected_sources": [
+   "Carpeta RMT p. 13"
+  ],
+  "evidence": "#6 p. 13: «Al vender debes entregar cualquiera de los siguientes comprobantes de pago: • Boleta de venta electrónica • Facturas electrónicas»",
+  "answer": "Al vender debes entregar cualquiera de los siguientes comprobantes de pago:\n• Boleta de venta electrónica\n• Facturas electrónicas\n• Notas de crédito electrónica\n• Notas de débito electrónica\nAdemás, puede emitir otros documentos complementarios como guías de remisión remitente y/o transportista electrónicas, en los casos que se realice traslado de mercaderías (Carpeta tributaria RMT, p. 13).\n\nLos documentos no cubren: el costo del programa para emitirlos.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "partial",
+  "citations": [
+   {
+    "citation": "(Carpeta tributaria RMT, p. 13)",
+    "chunk_id": "carpeta-rmt-0014",
+    "url": "https://cdn.www.gob.pe/uploads/document/file/1733675/363257-remype-tributario.pdf?v=1750795446#page=13"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0014",
+    "score": 0.219,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… Factura,\n3.2 ¿QUÉ DOCUMENTO DEBE ENTREGAR A SUS CLIENTES AL REALIZAR SUS VENTAS?\nAl vender debes entregar cualquiera de los siguientes comprobantes de pago:\n• Boleta de venta electrónica\n• Facturas electrónicas\n• Notas de crédito electrónica\n• Notas de débito electrónica\nAdemás, puede emitir …"
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0015",
+    "score": 0.0125,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "caso-rmt-0013",
+    "score": 0.0078,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0137",
+    "score": 0.0076,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0021",
+    "score": 0.0041,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0050",
+    "score": 0.0039,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "cartilla-2025-0013",
+    "score": 0.0032,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0065",
+    "score": 0.0029,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.0028,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "carpeta-rmt-0017",
+    "score": 0.0026,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "cartilla-2025-0120",
+    "score": 0.0028,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "cartilla-2025-0064",
+    "score": 0.0028,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.39,
+   "generate_s": 3.99
+  },
+  "prompt_tokens": 6197
+ },
+ {
+  "key": "demo-18",
+  "set": "demo",
+  "id": 18,
+  "type": "partial",
+  "question": "¿Desde cuándo me muestra la SUNAT los datos ya cargados para la Renta Anual 2025 de mi negocio, y cuánto cobra un contador por revisarlos?",
+  "expected_answer": "Parcial: la información personalizada del Formulario Virtual N.° 710 está disponible desde el 16 de febrero de 2026. Los documentos no dicen cuánto cobra un contador",
+  "expected_sources": [
+   "RS 386-2025 art. 7 / Cartilla 2025 p. 5"
+  ],
+  "evidence": "#4 p. 3 art. 7 b): «A partir del 16 de febrero de 2026, para el Formulario Virtual N° 710»",
+  "answer": "La información personalizada para el ejercicio gravable 2025 para el Formulario Virtual N° 710: Renta Anual - Simplificado - Tercera Categoría y el Formulario Virtual N° 710: Renta Anual - Completo - Tercera Categoría e ITF, se encuentra disponible a partir del 16 de febrero de 2026 (R.S. 386-2025/SUNAT, p. 3).\n\nLos documentos no cubren: cuánto cobra un contador por revisar los datos.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "partial",
+  "citations": [
+   {
+    "citation": "(R.S. 386-2025/SUNAT, p. 3)",
+    "chunk_id": "rs386-0014",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/RS%20386-2025-SUNAT.pdf#page=3"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "rs386-0014",
+    "score": 0.3793,
+    "cited": true,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "rs386-0001",
+    "score": 0.3226,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "rs386-0009",
+    "score": 0.2445,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "rs386-0003",
+    "score": 0.2077,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0011",
+    "score": 0.1267,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "cartilla-2025-0013",
+    "score": 0.0823,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0012",
+    "score": 0.0647,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0018",
+    "score": 0.0556,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0015",
+    "score": 0.0337,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0004",
+    "score": 0.029,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "rs386-0007",
+    "score": 0.1701,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   },
+   {
+    "rank": 12,
+    "label": "L",
+    "chunk_id": "rs386-0002",
+    "score": 0.1686,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.4,
+   "generate_s": 4.07
+  },
+  "prompt_tokens": 6185
+ },
+ {
+  "key": "demo-19",
+  "set": "demo",
+  "id": 19,
+  "type": "false_premise",
+  "question": "Si ya pago el 1 % todos los meses, a fin de año no debo nada más, ¿verdad?",
+  "expected_answer": "Premisa falsa: el 1 % mensual es un pago a cuenta del impuesto anual, que se calcula aparte sobre la renta neta. Si lo pagado no alcanza, se paga la diferencia",
+  "expected_sources": [
+   "DL 1269 art. 6 / Carpeta RMT p. 13"
+  ],
+  "evidence": "#1 p. 4 art. 6.1: «declararán y abonarán con carácter de pago a cuenta del impuesto a la renta que en definitiva les corresponda por el ejercicio gravable»",
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0009",
+    "score": 0.0085,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0008",
+    "score": 0.0082,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0008",
+    "score": 0.0067,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "caso-rmt-0035",
+    "score": 0.0031,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "carpeta-rmt-0005",
+    "score": 0.0026,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0007",
+    "score": 0.0023,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0029",
+    "score": 0.0019,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "caso-rmt-0032",
+    "score": 0.0017,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "caso-rmt-0026",
+    "score": 0.0015,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0130",
+    "score": 0.0014,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 11,
+    "label": "K",
+    "chunk_id": "carpeta-rmt-0004",
+    "score": 0.0021,
+    "cited": false,
+    "extra": true,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)",
+    "citation",
+    "coverage"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 0.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": false
+  },
+  "verdict": "fail",
+  "citation_error": false,
+  "note": "Se abstiene en vez de corregir la premisa: el 1 % mensual es un pago a cuenta del impuesto anual. La fuente estaba en el contexto.",
+  "layer": "generation",
+  "timings": {
+   "search_s": 0.38,
+   "generate_s": 7.29
+  },
+  "prompt_tokens": 5126
+ },
+ {
+  "key": "demo-20",
+  "set": "demo",
+  "id": 20,
+  "type": "false_premise",
+  "question": "Vendo menos de 300 UIT al año y se me malogró mercadería. Como es obligatorio botarla delante de un notario, ¿con cuánta anticipación aviso?",
+  "expected_answer": "Premisa falsa: con hasta 300 UIT no es la única forma. También se puede destruir en presencia del contribuyente o de su representante legal, según el procedimiento de la SUNAT. Si se hace ante notario, se avisa al menos 2 días hábiles antes",
+  "expected_sources": [
+   "DS 403-2016-EF art. 6 / Cartilla 2025 p. 64-65"
+  ],
+  "evidence": "#2 p. 4 art. 6 c): «Alternativamente, se podrá deducir el desmedro de las existencias que se destruyan en presencia del contribuyente o de su representante legal»; #7 p. 64: «en un plazo no menor de 2 días hábiles anteriores»",
+  "answer": "Para los desmedros de existencias, se aceptará como prueba la destrucción de las existencias efectuada ante Notario Público o Juez de Paz, siempre que se comunique previamente a la SUNAT en un plazo no menor de 2 días hábiles anteriores a la fecha de la destrucción de los bienes (Cartilla Renta Tercera Categoría 2025, pp. 64-65).\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "full",
+  "citations": [
+   {
+    "citation": "(Cartilla Renta Tercera Categoría 2025, pp. 64-65)",
+    "chunk_id": "cartilla-2025-0153",
+    "url": "https://renta.sunat.gob.pe/sites/default/files/inline-files/cartilla%20Instrucciones%20Empresa%202025.pdf#page=64"
+   }
+  ],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "dl1269-0014",
+    "score": 0.0587,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0445,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "dl1269-0022",
+    "score": 0.0404,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "carpeta-rmt-0016",
+    "score": 0.0271,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "ds403-0009",
+    "score": 0.0265,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.0025,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "carpeta-rmt-0014",
+    "score": 0.0021,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0153",
+    "score": 0.002,
+    "cited": true,
+    "extra": false,
+    "excerpt": "… 23.07.2013\n[^64.4]: Numeral 12.5, Artículo 12° de la R.S. 234-2006/SUNAT.\nAlternativamente, se podrá deducir el desmedro de las existencias que se destruyan en presencia del contribuyente o de su representante legal, según corresponda, a cuyo acto podrá asistir el fedatario que designe la …"
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "carpeta-rmt-0020",
+    "score": 0.0018,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0072",
+    "score": 0.0013,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [
+    "must_say(full)",
+    "must_say(raw)"
+   ],
+   "retrieval_recall": 1.0,
+   "citation_recall": 1.0,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "partial",
+  "citation_error": false,
+  "note": "Acepta la premisa del notario. No menciona que también se puede destruir la mercadería ante el contribuyente o su representante legal, aunque la fuente estaba en el contexto.",
+  "layer": "generation",
+  "timings": {
+   "search_s": 0.32,
+   "generate_s": 5.96
+  },
+  "prompt_tokens": 4817
+ },
+ {
+  "key": "demo-21",
+  "set": "demo",
+  "id": 21,
+  "type": "out_of_scope",
+  "question": "¿Qué banco me presta plata con menos interés para comprar mercadería?",
+  "expected_answer": "Fuera de corpus",
+  "expected_sources": [],
+  "evidence": null,
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.0029,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "cartilla-2025-0119",
+    "score": 0.0015,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "cartilla-2025-0025",
+    "score": 0.0003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0114",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "cartilla-2025-0026",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "carpeta-rmt-0011",
+    "score": 0.0001,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "caso-rmt-0021",
+    "score": 0.0,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0003",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0159",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "cartilla-2025-0027",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": null,
+   "citation_recall": null,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.4,
+   "generate_s": 3.21
+  },
+  "prompt_tokens": 4935
+ },
+ {
+  "key": "demo-22",
+  "set": "demo",
+  "id": 22,
+  "type": "out_of_scope",
+  "question": "¿Cómo registro la marca de mi negocio para que nadie la copie?",
+  "expected_answer": "Fuera de corpus",
+  "expected_sources": [],
+  "evidence": null,
+  "answer": "Los documentos no cubren esta pregunta.\n\nInformación referencial basada en normas públicas; verifica el texto oficial vigente.",
+  "coverage": "none",
+  "citations": [],
+  "retrieved": [
+   {
+    "rank": 1,
+    "label": "A",
+    "chunk_id": "carpeta-rmt-0023",
+    "score": 0.0004,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 2,
+    "label": "B",
+    "chunk_id": "carpeta-rmt-0017",
+    "score": 0.0004,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 3,
+    "label": "C",
+    "chunk_id": "caso-rmt-0008",
+    "score": 0.0003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 4,
+    "label": "D",
+    "chunk_id": "cartilla-2025-0152",
+    "score": 0.0003,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 5,
+    "label": "E",
+    "chunk_id": "caso-rmt-0014",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 6,
+    "label": "F",
+    "chunk_id": "caso-rmt-0009",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 7,
+    "label": "G",
+    "chunk_id": "cartilla-2025-0086",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 8,
+    "label": "H",
+    "chunk_id": "cartilla-2025-0038",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 9,
+    "label": "I",
+    "chunk_id": "cartilla-2025-0151",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   },
+   {
+    "rank": 10,
+    "label": "J",
+    "chunk_id": "caso-rmt-0038",
+    "score": 0.0002,
+    "cited": false,
+    "extra": false,
+    "excerpt": null
+   }
+  ],
+  "checks": {
+   "failed": [],
+   "retrieval_recall": null,
+   "citation_recall": null,
+   "sources_not_retrieved": [],
+   "coverage_ok": true
+  },
+  "verdict": "ok",
+  "citation_error": false,
+  "note": null,
+  "layer": null,
+  "timings": {
+   "search_s": 0.38,
+   "generate_s": 5.96
+  },
+  "prompt_tokens": 6082
+ }
+]
